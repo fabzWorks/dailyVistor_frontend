@@ -4,8 +4,9 @@ out
 *.tsbuildinfo
 
 # Private env files (.env.example ko chhor ke)
+# this is test
 .env
 .env.local
-.env.*.local
+.env.*.localx`      `
 
 .DS_Store
