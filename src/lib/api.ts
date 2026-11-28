@@ -1,8 +1,14 @@
 /** Central client for the ASP.NET Core backend. */
 // Uses NEXT_PUBLIC_API_URL when set; otherwise the same host the page was opened on (works for localhost AND a LAN address / phone).
+/** Central client for the ASP.NET Core backend. */
+/** Central client for the ASP.NET Core backend. */
+const LAN_IP_URL = 'http://192.168.0.102:5298';
+const LOCALHOST_URL = 'http://localhost:5298';
+
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ||
-  (typeof window !== 'undefined' && window.location.hostname ? `http://${window.location.hostname}:5298` : 'http://localhost:5298')
+  LAN_IP_URL ||
+  LOCALHOST_URL
 ).replace(/\/$/, '');
 
 export interface SessionUser {
