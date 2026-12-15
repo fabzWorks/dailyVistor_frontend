@@ -18,8 +18,8 @@ const inputCls =
 
 export const UnifiedLogin = ({ onLoginAsVisitor, onLoginAsResident, onBack, onGoToSignup }) => {
   const [showPw, setShowPw] = useState(false);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPw, setLoginPw] = useState('');
+  const [loginEmail, setLoginEmail] = useState('jahanzaib.resident@gmail.com');
+  const [loginPw, setLoginPw] = useState('Password123!');
 
   // Authenticate with the backend; the database determines the user's role.
   const handleLogin = async (e) => {

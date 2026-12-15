@@ -78,7 +78,11 @@ export const sendAlternateInvitation = (requesterId, inviteeId, radiusKm) =>
 export const getAlternateInvitations = (userId) => api(`/api/alternate-workflow/invitations/${userId}`);
 export const cancelAlternateInvitation = (id, userId) =>
   api(`/api/alternate-workflow/invitations/${id}/cancel`, { method: 'PUT', params: { userId } });
-
+// ---------- Nearby neighbours from ResidentNeighboursController ----------
+export const getNearbyNeighbours = (residentId, radiusMeters = 500) =>
+  api(`/api/residents/${residentId}/neighbours`, {
+    params: { radiusMeters }
+  });
 /** status: 'ACCEPTED' | 'REJECTED' */
 export const respondAlternateInvitation = (id, userId, status) =>
   api(`/api/alternate-workflow/invitations/${id}/respond`, { method: 'PUT', data: { userId, status } });
