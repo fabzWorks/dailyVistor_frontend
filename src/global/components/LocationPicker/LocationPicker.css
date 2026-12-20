@@ -76,6 +76,7 @@
   border-bottom-style: var(--border-style);
   border-bottom-width: 1px;
   padding: 0.75rem;
+  padding-top: max(0.75rem, env(safe-area-inset-top));
 }
 
 .location-picker-row-3 {
@@ -104,6 +105,10 @@
 }
 
 .location-picker-button-2 {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
   border-radius: calc(var(--radius) + 4px);
   background-color: oklch(54.6% 0.245 262.881);
   padding-inline: 0.75rem;
@@ -150,6 +155,7 @@
   border-top-width: 1px;
   background-color: #fff;
   padding: 0.75rem;
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
 .location-picker-text-2 {
@@ -176,4 +182,20 @@
 
 .location-picker-button-4:disabled {
   opacity: 40%;
+}
+
+@media (width < 30rem) {
+  .location-picker-row-4 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .location-picker-text-2 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
 }

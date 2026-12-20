@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import 'leaflet/dist/leaflet.css';
 import { PAKISTAN_MAP_OPTIONS, createTileLayer, pinIcon } from '../../../lib/leafletSetup';
@@ -202,8 +203,8 @@ export default function LocationPicker({ value, onChange }) {
         </div>
       </div>
 
-      {open && (
-        <div className="location-picker-column">
+      {open && createPortal(
+        <div className="location-picker-column" role="dialog" aria-modal="true" aria-label="Choose location">
           <div className="location-picker-row-2">
             <div className="location-picker-row-3">
               <input
@@ -211,16 +212,19 @@ export default function LocationPicker({ value, onChange }) {
                 onChange={(event) => setQuery(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') {
+                    event.preventDefault();
                     void searchLocation();
                   }
                 }}
                 placeholder="Search area, street or address"
+                aria-label="Search area, street or address"
                 className="location-picker-field"
               />
 
               <button
                 type="button"
                 onClick={() => void searchLocation()}
+                aria-label="Search"
                 disabled={searching}
                 className="location-picker-button-2"
               >
@@ -247,7 +251,8 @@ export default function LocationPicker({ value, onChange }) {
               Use this location
             </button>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

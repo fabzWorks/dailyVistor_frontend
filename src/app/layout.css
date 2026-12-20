@@ -1,5 +1,6 @@
 .layout-body {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: oklch(98.4% 0.003 247.858);
   color: oklch(20.8% 0.042 265.755);
   -webkit-font-smoothing: antialiased;

@@ -1,5 +1,6 @@
 import { ChevronRight, X } from 'lucide-react';
 import { motion } from 'motion/react';
+import { createPortal } from 'react-dom';
 import './NeighbourSelection.css';
 
 export function NeighbourSelection({
@@ -15,7 +16,7 @@ export function NeighbourSelection({
       .slice(0, 2)
       .join('');
 
-  return (
+  return createPortal(
     <div className="neighbour-selection-row">
       <motion.div
         initial={{ y: 20, opacity: 0 }}
@@ -37,6 +38,7 @@ export function NeighbourSelection({
             type="button"
             onClick={() => cancelNeighbourAllocation(subId)}
             className="neighbour-selection-button"
+            aria-label="Close"
           >
             <X className="neighbour-selection-size-x" />
           </button>
@@ -111,6 +113,7 @@ export function NeighbourSelection({
           )}
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   );
 }

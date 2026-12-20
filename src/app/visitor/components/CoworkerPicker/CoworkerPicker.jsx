@@ -1,5 +1,6 @@
 import { AlertTriangle, ChevronRight, X } from 'lucide-react';
 import { motion } from 'motion/react';
+import { createPortal } from 'react-dom';
 import './CoworkerPicker.css';
 
 export function CoworkerPicker({
@@ -11,7 +12,7 @@ export function CoworkerPicker({
   const matchingProviders = alternates.filter((provider) => provider.linkedUserId && matchesService(provider.profession, sub.serviceType));
   const selectedProvider = alternates.find((provider) => provider.id === serviceAlternateIds[sub.id]);
 
-  return (
+  return createPortal(
     <div className="coworker-picker-row">
       <motion.div
         initial={{ y: 40, opacity: 0 }}
@@ -33,6 +34,7 @@ export function CoworkerPicker({
             type="button"
             onClick={() => cancelProviderFlow(sub.id)}
             className="coworker-picker-button"
+            aria-label="Close"
           >
             <X className="coworker-picker-size-x" />
           </button>
@@ -124,6 +126,7 @@ export function CoworkerPicker({
           )}
         </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body,
   );
 }

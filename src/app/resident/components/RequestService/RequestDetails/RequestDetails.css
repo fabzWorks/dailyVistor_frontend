@@ -486,6 +486,7 @@
 
 .request-details-time-field {
   flex: 1;
+  min-width: 0;
   border-radius: calc(var(--radius) + 4px);
   border-style: var(--border-style);
   border-width: 1px;

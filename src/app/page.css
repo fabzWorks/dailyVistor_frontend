@@ -1,12 +1,13 @@
 .login-page-main {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   align-items: center;
   justify-content: center;
   background-color: oklch(96.8% 0.007 247.896);
 }
 
-@media (width >= 40rem) {
+@media (width >= 40rem) and (height >= 36rem) {
   .login-page-main {
     padding: 2rem;
   }
@@ -15,6 +16,7 @@
 .login-page-card {
   position: relative;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
   max-width: 36rem;
   overflow: hidden;
@@ -28,9 +30,10 @@
   right: 1rem;
 }
 
-@media (min-width: 40rem) {
+@media (width >= 40rem) and (height >= 36rem) {
   .login-page-card {
     height: min(820px, 92vh);
+    height: min(820px, 92dvh);
     border-radius: 1.5rem;
   }
 }

@@ -1,5 +1,6 @@
 .login-test-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,7 +12,8 @@
 .login-test-card {
   background: #fff;
   border-radius: 12px;
-  padding: 28px;
+  padding: clamp(16px, 6vw, 28px);
+  overflow-wrap: anywhere;
   width: 100%;
   max-width: 400px;
   box-shadow: 0 2px 12px rgba(0,0,0,0.08);

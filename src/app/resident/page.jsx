@@ -2,7 +2,7 @@
 
 import { projectNow } from '@/lib/projectClock';
 import { useCallback, useState } from 'react';
-import { CalendarDays, Clock, Home, PlusCircle, UserCircle2 } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   ResidentHome,
@@ -19,24 +19,8 @@ import { DashboardShell, DashboardPage } from '@/global/components';
 
 import { subscriptionToUi, alternateToResident } from '@/lib/communityMappers';
 import { usePortalAccess } from '@/lib/usePortalAccess';
+import { NAV_ITEMS, TITLES } from './navigation';
 import './page.css';
-
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'status', label: 'Activity', icon: Clock },
-  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
-  { id: 'profile', label: 'Profile', icon: UserCircle2 },
-];
-
-const TITLES = {
-  home: 'Home',
-  status: 'Activity',
-  schedule: 'My Schedule',
-  profile: 'Profile',
-  notifications: 'Notifications',
-  detail: 'Service details',
-  request: 'Request a service',
-};
 
 export default function ResidentPage() {
   const { canAccess, sessionUser, onUserChange, onLogout } = usePortalAccess('resident');
@@ -259,7 +243,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
       notifCount={unreadCount}
       onOpenNotifications={openNotifications}
       onLogout={onLogout}
-      primaryAction={{ label: 'Request a service', icon: PlusCircle, onClick: () => startRequest() }}
+      primaryAction={{ label: 'Request a service', shortLabel: 'Request', icon: PlusCircle, onClick: () => startRequest() }}
     >
       {renderScreen()}
     </DashboardShell>

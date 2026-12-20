@@ -48,14 +48,16 @@ export const DashboardShell = ({
           </div>
         </div>
 
-        <nav className="dashboard-shell-nav">
+        <nav className="dashboard-shell-nav" aria-label={`${portalLabel} navigation`}>
           {items.map((item) => {
             const Icon = item.icon;
             const isActive = activeId === item.id;
             return (
               <button
                 key={item.id}
+                type="button"
                 onClick={() => onSelect(item.id)}
+                aria-current={isActive ? 'page' : undefined}
                 className={`dashboard-shell-button ${
                   isActive ? portalColors.active : 'dashboard-shell-button-not-isactive'
                 }`}
@@ -68,11 +70,14 @@ export const DashboardShell = ({
 
           {primaryAction && (
             <button
+              type="button"
               onClick={primaryAction.onClick}
+              aria-label={primaryAction.label}
               className={`dashboard-shell-button-2 ${portalColors.primary}`}
             >
               <primaryAction.icon className="dashboard-shell-size-shieldcheck" />
-              {primaryAction.label}
+              <span className="dashboard-shell-desktop-action">{primaryAction.label}</span>
+              <span className="dashboard-shell-mobile-action">{primaryAction.shortLabel ?? primaryAction.label}</span>
             </button>
           )}
         </nav>
@@ -107,6 +112,7 @@ export const DashboardShell = ({
           <div className="dashboard-shell-row-5">
             <ProjectClockControl compact />
             <button
+              type="button"
               onClick={onOpenNotifications}
               className="dashboard-shell-notifications-button"
               aria-label="Notifications"
@@ -117,6 +123,14 @@ export const DashboardShell = ({
                   {notifCount > 9 ? '9+' : notifCount}
                 </span>
               )}
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              className="dashboard-shell-mobile-logout"
+              aria-label="Logout"
+            >
+              <LogOut className="dashboard-shell-size-logout" />
             </button>
           </div>
         </header>

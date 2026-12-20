@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Home, CalendarDays, Clock, MapPin, UserCircle2 } from 'lucide-react';
 import {
   VisitorHome,
   VisitorSchedule,
@@ -20,6 +19,7 @@ import { isDeliveryNavigationOpen } from '@/lib/deliveryTime';
 import { subscriptionToUi, alternateToProvider, expandDays, parseGroups } from '@/lib/communityMappers';
 import axios from '@/lib/axios';
 import { usePortalAccess } from '@/lib/usePortalAccess';
+import { NAV_ITEMS, TITLES } from './navigation';
 import './page.css';
 
 export default function VisitorPage() {
@@ -30,23 +30,6 @@ export default function VisitorPage() {
 
   return <DashboardPage Screen={VisitorApp} sessionUser={sessionUser} visitorShifts={visitorShifts} onUserChange={onUserChange} onLogout={onLogout} />;
 }
-
-const NAV_ITEMS = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'activity', label: 'Activity', icon: Clock },
-  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
-  { id: 'map', label: 'Map', icon: MapPin },
-  { id: 'profile', label: 'Profile', icon: UserCircle2 },
-];
-
-const TITLES = {
-  home: 'Home',
-  activity: 'Activity',
-  schedule: 'Service Management',
-  map: 'Route map',
-  profile: 'Profile',
-  notifications: 'Notifications',
-};
 
 function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileChange, onUserChange, onLogout }) {
   const [serviceRequests, setServiceRequests] = useState([]);
@@ -384,7 +367,9 @@ function useVisitorShifts(sessionUser) {
         const providerId = readProviderId(provider);
         if (!providerId) throw new Error('Provider profile is unavailable.');
         const rows = await axios.get(`/shift/provider/${providerId}`);
-        if (!Array.isArray(rows)) throw new Error('Shift data is unavailable.');
+        if (!Array.isArray(rows) || rows.some((row) => !row || typeof row !== 'object' || Array.isArray(row))) {
+          throw new Error('Shift data is unavailable.');
+        }
         const shifts = rows.map((row, index) => ({
           id: String(pick(row, 'shiftId', 'ShiftId', 'shift_id') ?? index),
           label: String(pick(row, 'label', 'Label', 'shiftLabel') ?? `Shift ${index + 1}`),

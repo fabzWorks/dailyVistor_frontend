@@ -2,7 +2,7 @@
   height: 100%;
   overflow-y: auto;
   background-color: oklch(98.4% 0.003 247.858);
-  padding-bottom: 2.5rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }
 
 .unified-signup-panel-2 {
@@ -11,8 +11,8 @@
   --gradient-from: oklch(54.6% 0.245 262.881);
   --gradient-stops: var(--gradient-via-stops, var(--gradient-position), var(--gradient-from) var(--gradient-from-position), var(--gradient-to) var(--gradient-to-position));
   --gradient-to: oklch(45.7% 0.24 277.023);
-  padding-inline: 1.25rem;
-  padding-top: 2.5rem;
+  padding-inline: clamp(0.875rem, 4vw, 1.25rem);
+  padding-top: clamp(1.25rem, 5vh, 2.5rem);
   padding-bottom: 1.25rem;
 }
 
@@ -64,7 +64,7 @@
 }
 
 .unified-signup-form {
-  padding: 1.25rem;
+  padding: clamp(0.75rem, 4vw, 1.25rem);
 }
 
 .unified-signup-panel-3 {
@@ -73,7 +73,7 @@
   border-width: 1px;
   border-color: oklch(96.8% 0.007 247.896);
   background-color: #fff;
-  padding: 1rem;
+  padding: clamp(0.75rem, 3vw, 1rem);
   --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
   box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
 }

@@ -276,7 +276,7 @@ export const VisitorProfile = ({
                 <h2 className="visitor-profile-account-heading">My Details</h2>
                 <div className="visitor-profile-panel-12">
                   {[
-                    { icon: Mail, label: 'Email', value: me.email },
+                    { icon: Mail, label: 'Email', value: me.email || sessionUser?.email || 'Not added' },
                     { icon: Phone, label: 'Phone', value: me.contactNo || 'Not added' },
                     { icon: User, label: 'Gender', value: me.gender || 'Not added' },
                     { icon: MapPin, label: 'Location', value: formatAddress(me) || 'Not added' },

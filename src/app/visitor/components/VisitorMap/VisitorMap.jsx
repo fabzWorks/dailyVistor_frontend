@@ -86,20 +86,24 @@ export const VisitorMap = ({ deliveries, position, selectedId, onSelect, visitor
           <h1 className="visitor-map-route-map-title">Route map</h1>
           <p className="visitor-map-text-3">Tracking Navigate dabate hi shuru ho jati hai</p>
         </div>
-        {stops.map(({ delivery: stop, distanceM }) => (
-          <button
-            key={stop.subscriptionId}
-            onClick={() => onSelect(stop.subscriptionId)}
-            className={`visitor-map-button ${stop.subscriptionId === job?.subscriptionId ? 'visitor-map-button-2' : 'visitor-map-button-3'}`}
-          >
-            <p className="visitor-map-text-4">
-              <Clock className="visitor-map-size-clock" /> {time12(stop.visitTime)}
-              {distanceM != null && <span className="visitor-map-away-label">{formatDistance(distanceM)} away</span>}
-            </p>
-            <p className="visitor-map-text-5">{stop.residentName}</p>
-            <p className="visitor-map-text-6">{stop.residentAddress || 'Address not added'}</p>
-          </button>
-        ))}
+        <div className="visitor-map-stops" role="group" aria-label="Delivery stops">
+          {stops.map(({ delivery: stop, distanceM }) => (
+            <button
+              key={stop.subscriptionId}
+              type="button"
+              onClick={() => onSelect(stop.subscriptionId)}
+              aria-pressed={stop.subscriptionId === job?.subscriptionId}
+              className={`visitor-map-button ${stop.subscriptionId === job?.subscriptionId ? 'visitor-map-button-2' : 'visitor-map-button-3'}`}
+            >
+              <p className="visitor-map-text-4">
+                <Clock className="visitor-map-size-clock" /> {time12(stop.visitTime)}
+                {distanceM != null && <span className="visitor-map-away-label">{formatDistance(distanceM)} away</span>}
+              </p>
+              <p className="visitor-map-text-5">{stop.residentName}</p>
+              <p className="visitor-map-text-6">{stop.residentAddress || 'Address not added'}</p>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="visitor-map-panel-2">

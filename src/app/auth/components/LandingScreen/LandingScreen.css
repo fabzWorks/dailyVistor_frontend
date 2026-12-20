@@ -2,9 +2,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   height: 100%;
-  padding: 0 2rem 2rem;
+  overflow-y: auto;
+  padding: 4.5rem clamp(1rem, 5vw, 2rem) 2rem;
   background: linear-gradient(to bottom right, #155dfb, #1447e6, #372aac);
 }
 
@@ -54,6 +55,18 @@
   width: 100%;
   max-width: 20rem;
   margin-top: 3.5rem;
+}
+
+@media (height < 36rem) {
+  .landing-screen-logo {
+    width: 4.5rem;
+    height: 4.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .landing-screen-actions {
+    margin-top: 1.5rem;
+  }
 }
 
 .landing-screen-actions button {

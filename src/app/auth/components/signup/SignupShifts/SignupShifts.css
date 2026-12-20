@@ -138,6 +138,7 @@
 .signup-shifts-panel-5 {
   position: relative;
   flex: 1;
+  min-width: 0;
 }
 
 .signup-shifts-size-clock {
@@ -192,6 +193,7 @@
 .signup-shifts-row-4 {
   margin-bottom: 0.375rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
@@ -207,6 +209,7 @@
 
 .signup-shifts-row-5 {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
 }
@@ -232,6 +235,16 @@
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 0.375rem;
+}
+
+@media (width <= 24rem) {
+  .signup-shifts-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .signup-shifts-button-3 {
+    min-height: 2.5rem;
+  }
 }
 
 .signup-shifts-button-3 {

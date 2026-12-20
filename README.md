@@ -46,10 +46,12 @@ smart-visitor-next/
 │   │   ├── auth/components/          Landing, login aur signup screens
 │   │   ├── resident/
 │   │   │   ├── page.jsx             Resident dashboard
-│   │   │   └── components/         Resident screens aur index.js
+│   │   │   ├── components/         Resident screens aur index.js
+│   │   │   └── navigation/         Resident ke sidebar items aur page titles
 │   │   ├── visitor/
 │   │   │   ├── page.jsx             Provider dashboard
-│   │   │   └── components/         Provider screens aur index.js
+│   │   │   ├── components/         Provider screens aur index.js
+│   │   │   └── navigation/         Visitor ke sidebar items aur page titles
 │   │   └── test/                     Login API check ka form
 │   ├── global/components/           Reusable components aur index.js
 │   └── lib/                          Axios config, session aur shared utilities

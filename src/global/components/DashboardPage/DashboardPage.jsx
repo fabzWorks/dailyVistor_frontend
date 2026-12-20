@@ -44,7 +44,7 @@ function decisionsFromPeriods(periods) {
 
 function hasRecords(result) {
   return result.status === 'fulfilled' && Array.isArray(result.value)
-    && result.value.every((row) => row && typeof row === 'object');
+    && result.value.every((row) => row && typeof row === 'object' && !Array.isArray(row));
 }
 
 export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
@@ -80,8 +80,8 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
       if (!account || typeof account !== 'object' || Array.isArray(account)) return;
 
       setProfile((previous) => ({
-        name: account.userName ?? user.name,
-        email: account.userEmail ?? user.email,
+        name: account.userName,
+        email: account.userEmail,
         contactNo: account.contactNo,
         gender: account.gender,
         address: hasRecords(addresses)

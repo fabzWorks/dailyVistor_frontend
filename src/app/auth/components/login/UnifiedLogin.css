@@ -11,7 +11,7 @@
 
 .unified-login > header {
   flex-shrink: 0;
-  padding: 3rem 1.5rem 1.5rem;
+  padding: clamp(0.75rem, 5dvh, 3rem) 1rem clamp(0.75rem, 3dvh, 1.5rem);
   color: white;
   text-align: center;
 }
@@ -47,7 +47,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 1.5rem 1.5rem 2.5rem;
+  padding: 1.5rem clamp(1rem, 5vw, 1.5rem) calc(2rem + env(safe-area-inset-bottom));
   background: white;
   border-radius: 1.5rem 1.5rem 0 0;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%);

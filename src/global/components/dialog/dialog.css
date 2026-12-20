@@ -30,6 +30,9 @@
     display: grid;
     width: 100%;
     max-width: calc(100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     --translate-x: -50%;
     translate: var(--translate-x) var(--translate-y);
     --translate-y: -50%;
@@ -38,7 +41,7 @@
     border-style: var(--border-style);
     border-width: 1px;
     background-color: var(--background);
-    padding: 1.5rem;
+    padding: clamp(1rem, 4vw, 1.5rem);
     --shadow: 0 10px 15px -3px var(--shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--shadow-color, rgb(0 0 0 / 0.1));
     box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
     --duration: 200ms;
