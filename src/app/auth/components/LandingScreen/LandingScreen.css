@@ -1,0 +1,90 @@
+.landing-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 2rem 2rem;
+  background: linear-gradient(to bottom right, #155dfb, #1447e6, #372aac);
+}
+
+.landing-screen-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.landing-screen-logo {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 1.5rem;
+  background: rgb(255 255 255 / 20%);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / 25%);
+  backdrop-filter: blur(12px);
+}
+
+.landing-screen-logo svg {
+  width: 3rem;
+  height: 3rem;
+  color: white;
+}
+
+.landing-screen-title {
+  color: white;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.landing-screen-description {
+  margin-top: 0.5rem;
+  color: #dbeafe;
+  font-size: 0.875rem;
+}
+
+.landing-screen-actions {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 20rem;
+  margin-top: 3.5rem;
+}
+
+.landing-screen-actions button {
+  padding: 1rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.landing-screen-actions button:active {
+  transform: scale(0.95);
+}
+
+.landing-screen-login {
+  background: white;
+  color: #1447e6;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 10%);
+}
+
+.landing-screen-login:hover {
+  background: #eff6ff;
+}
+
+.landing-screen-signup {
+  border: 1px solid rgb(255 255 255 / 30%);
+  background: rgb(255 255 255 / 15%);
+  color: white;
+  backdrop-filter: blur(8px);
+}
+
+.landing-screen-signup:hover {
+  background: rgb(255 255 255 / 25%);
+}

@@ -1,0 +1,170 @@
+@layer controls {
+  .dialog-dialog-overlay-overlay {
+    position: fixed;
+    inset: 0px;
+    z-index: 50;
+    background-color: color-mix(in srgb, #000 50%, transparent);
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .dialog-dialog-overlay-overlay {
+      background-color: color-mix(in oklab, #000 50%, transparent);
+    }
+  }
+
+  .dialog-dialog-overlay-overlay[data-state="closed"] {
+    animation: exit var(--animation-duration,var(--duration,.15s))var(--ease,ease)var(--animation-delay,0s)var(--animation-iteration-count,1)var(--animation-direction,normal)var(--animation-fill-mode,none);
+    --exit-opacity: 0;
+  }
+
+  .dialog-dialog-overlay-overlay[data-state="open"] {
+    animation: enter var(--animation-duration,var(--duration,.15s))var(--ease,ease)var(--animation-delay,0s)var(--animation-iteration-count,1)var(--animation-direction,normal)var(--animation-fill-mode,none);
+    --enter-opacity: 0;
+  }
+
+  .dialog-size-dialog-content-content {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 50;
+    display: grid;
+    width: 100%;
+    max-width: calc(100% - 2rem);
+    --translate-x: -50%;
+    translate: var(--translate-x) var(--translate-y);
+    --translate-y: -50%;
+    gap: 1rem;
+    border-radius: var(--radius);
+    border-style: var(--border-style);
+    border-width: 1px;
+    background-color: var(--background);
+    padding: 1.5rem;
+    --shadow: 0 10px 15px -3px var(--shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+    --duration: 200ms;
+    transition-duration: 200ms;
+  }
+
+  .dialog-size-dialog-content-content[data-state="closed"] {
+    animation: exit var(--animation-duration,var(--duration,.15s))var(--ease,ease)var(--animation-delay,0s)var(--animation-iteration-count,1)var(--animation-direction,normal)var(--animation-fill-mode,none);
+    --exit-opacity: 0;
+    --exit-scale: .95;
+  }
+
+  .dialog-size-dialog-content-content[data-state="open"] {
+    animation: enter var(--animation-duration,var(--duration,.15s))var(--ease,ease)var(--animation-delay,0s)var(--animation-iteration-count,1)var(--animation-direction,normal)var(--animation-fill-mode,none);
+    --enter-opacity: 0;
+    --enter-scale: .95;
+  }
+
+  @media (width >= 40rem) {
+    .dialog-size-dialog-content-content {
+      max-width: 32rem;
+    }
+  }
+
+  .dialog-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    border-radius: 0.125rem;
+    opacity: 70%;
+    --ring-offset-color: var(--background);
+    transition-property: opacity;
+    transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+    transition-duration: var(--duration, 150ms);
+  }
+
+  @media (hover: hover) {
+    .dialog-close:hover {
+      opacity: 100%;
+    }
+  }
+
+  .dialog-close:focus {
+    --ring-shadow: var(--ring-inset,) 0 0 0 calc(2px + var(--ring-offset-width)) var(--ring-color, currentcolor);
+    box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+    --ring-color: var(--ring);
+    --ring-offset-width: 2px;
+    --ring-offset-shadow: var(--ring-inset,) 0 0 0 var(--ring-offset-width) var(--ring-offset-color);
+    --outline-style: none;
+    outline-style: none;
+  }
+
+  @media (forced-colors: active) {
+    .dialog-close:focus {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+
+  .dialog-close:disabled {
+    pointer-events: none;
+  }
+
+  .dialog-close[data-state="open"] {
+    background-color: var(--accent);
+    color: var(--muted-foreground);
+  }
+
+  .dialog-close svg {
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  .dialog-close svg:not([class*='size-']) {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .dialog-close-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .dialog-dialog-header-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  @media (width >= 40rem) {
+    .dialog-dialog-header-panel {
+      text-align: left;
+    }
+  }
+
+  .dialog-dialog-footer-panel {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+  }
+
+  @media (width >= 40rem) {
+    .dialog-dialog-footer-panel {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+
+  .dialog-dialog-title-title {
+    font-size: 1.125rem;
+    line-height: 1;
+    --leading: 1;
+    font-weight: 600;
+  }
+
+  .dialog-dialog-description-description {
+    font-size: 0.875rem;
+    line-height: var(--leading, calc(1.25 / 0.875));
+    color: var(--muted-foreground);
+  }
+}

@@ -1,0 +1,71 @@
+.subscription-payments-section {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  padding: 1.25rem;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.subscription-payments-payments-heading {
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.subscription-payments-text {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(51.4% 0.222 16.935);
+}
+
+.subscription-payments-loading-payments-text {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.subscription-payments-panel {
+  margin-top: 0.5rem;
+}
+
+:where(.subscription-payments-panel > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.75rem * var(--space-y-reverse));
+  margin-block-end: calc(0.75rem * calc(1 - var(--space-y-reverse)));
+}
+
+.subscription-payments-outstanding-balance-text {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+}
+
+.subscription-payments-text-2 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(47.3% 0.137 46.201);
+}
+
+.subscription-payments-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.subscription-payments-button {
+  border-radius: var(--radius);
+  border-style: var(--border-style);
+  border-width: 1px;
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+}
+
+.subscription-payments-button:disabled {
+  opacity: 60%;
+}

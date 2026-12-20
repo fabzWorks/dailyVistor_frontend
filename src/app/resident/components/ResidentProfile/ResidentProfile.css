@@ -1,0 +1,850 @@
+.resident-profile-column {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background-color: oklch(98.4% 0.003 247.858);
+}
+
+.resident-profile-row {
+  position: sticky;
+  top: 0px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom-style: var(--border-style);
+  border-bottom-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  padding: 1rem;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.resident-profile-button {
+  border-radius: calc(infinity * 1px);
+  padding: 0.5rem;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --gradient-from, --gradient-via, --gradient-to;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .resident-profile-button:hover {
+    background-color: oklch(96.8% 0.007 247.896);
+  }
+}
+
+.resident-profile-size-x {
+  height: 1.25rem;
+  width: 1.25rem;
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.resident-profile-add-neighbour-title {
+  font-size: 1.125rem;
+  line-height: var(--leading, calc(1.75 / 1.125));
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.resident-profile-residents-near-your-saved-location-text {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.resident-profile-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+  padding-bottom: 6rem;
+}
+
+:where(.resident-profile-panel > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(1rem * var(--space-y-reverse));
+  margin-block-end: calc(1rem * calc(1 - var(--space-y-reverse)));
+}
+
+.resident-profile-row-2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(93.2% 0.032 255.585);
+  background-color: oklch(97% 0.014 254.604);
+  padding: 1rem;
+}
+
+.resident-profile-size-users {
+  margin-top: 0.125rem;
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.resident-profile-text {
+  font-size: 0.75rem;
+  line-height: 1.625;
+  --leading: 1.625;
+  color: oklch(48.8% 0.243 264.376);
+}
+
+.resident-profile-row-3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.resident-profile-closest-first-text {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: oklch(55.4% 0.046 257.417);
+  text-transform: uppercase;
+}
+
+.resident-profile-add-neighbour-manually-button {
+  width: 100%;
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(54.6% 0.245 262.881);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+  color: #fff;
+}
+
+.resident-profile-text-2 {
+  border-radius: calc(var(--radius) + 4px);
+  background-color: #fff;
+  padding: 1rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.resident-profile-panel-2 {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  padding: 1rem;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.resident-profile-row-4 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.resident-profile-row-5 {
+  display: flex;
+  height: 2.75rem;
+  width: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(93.2% 0.032 255.585);
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 700;
+  color: oklch(48.8% 0.243 264.376);
+}
+
+.resident-profile-panel-3 {
+  min-width: 0px;
+  flex: 1;
+}
+
+.resident-profile-row-6 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.resident-profile-text-3 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.resident-profile-km-away-text {
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.resident-profile-text-4 {
+  margin-top: 0.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.resident-profile-button-2 {
+  margin-top: 0.75rem;
+  width: 100%;
+  border-radius: calc(var(--radius) + 4px);
+  padding-block: 0.625rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --gradient-from, --gradient-via, --gradient-to;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+.resident-profile-button-3 {
+  background-color: oklch(96.8% 0.007 247.896);
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.resident-profile-button-4 {
+  background-color: oklch(54.6% 0.245 262.881);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .resident-profile-button-4:hover {
+    background-color: oklch(48.8% 0.243 264.376);
+  }
+}
+
+.resident-profile-column-2 {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: oklch(98.4% 0.003 247.858);
+}
+
+.resident-profile-panel-4 {
+  flex-shrink: 0;
+  --gradient-position: to bottom right in oklab;
+  background-image: linear-gradient(var(--gradient-stops));
+  --gradient-from: oklch(54.6% 0.245 262.881);
+  --gradient-stops: var(--gradient-via-stops, var(--gradient-position), var(--gradient-from) var(--gradient-from-position), var(--gradient-to) var(--gradient-to-position));
+  --gradient-to: oklch(42.4% 0.199 265.638);
+  padding-inline: 1.25rem;
+  padding-top: 2.5rem;
+  padding-bottom: 1.25rem;
+}
+
+.resident-profile-row-7 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.resident-profile-row-8 {
+  display: flex;
+  height: 72px;
+  width: 72px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  background-color: color-mix(in srgb, #fff 20%, transparent);
+  --shadow: 0 10px 15px -3px var(--shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+  --ring-shadow: var(--ring-inset,) 0 0 0 calc(4px + var(--ring-offset-width)) var(--ring-color, currentcolor);
+  --ring-color: color-mix(in srgb, #fff 30%, transparent);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .resident-profile-row-8 {
+    background-color: color-mix(in oklab, #fff 20%, transparent);
+    --ring-color: color-mix(in oklab, #fff 30%, transparent);
+  }
+}
+
+.resident-profile-label {
+  font-size: 1.5rem;
+  line-height: var(--leading, calc(2 / 1.5));
+  font-weight: 700;
+  color: #fff;
+}
+
+.resident-profile-title {
+  font-size: 1.25rem;
+  line-height: var(--leading, calc(1.75 / 1.25));
+  font-weight: 700;
+  color: #fff;
+}
+
+.resident-profile-row-9 {
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+.resident-profile-size-mappin {
+  margin-top: 0.125rem;
+  height: 0.875rem;
+  width: 0.875rem;
+  flex-shrink: 0;
+  color: oklch(88.2% 0.059 254.128);
+}
+
+.resident-profile-text-5 {
+  font-size: 0.75rem;
+  line-height: 1.375;
+  --leading: 1.375;
+  color: oklch(88.2% 0.059 254.128);
+}
+
+.resident-profile-row-10 {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.resident-profile-resident-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: calc(infinity * 1px);
+  background-color: color-mix(in srgb, #fff 20%, transparent);
+  padding-inline: 0.5rem;
+  padding-block: 0.125rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: #fff;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .resident-profile-resident-label {
+    background-color: color-mix(in oklab, #fff 20%, transparent);
+  }
+}
+
+.resident-profile-size-shield {
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.resident-profile-verified-label {
+  border-radius: calc(infinity * 1px);
+  background-color: color-mix(in srgb, oklch(79.2% 0.209 151.711) 30%, transparent);
+  padding-inline: 0.5rem;
+  padding-block: 0.125rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: oklch(92.5% 0.084 155.995);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .resident-profile-verified-label {
+    background-color: color-mix(in oklab, oklch(79.2% 0.209 151.711) 30%, transparent);
+  }
+}
+
+.resident-profile-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.resident-profile-panel-5 {
+  border-radius: calc(var(--radius) + 4px);
+  background-color: color-mix(in srgb, #fff 10%, transparent);
+  padding: 0.625rem;
+  text-align: center;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .resident-profile-panel-5 {
+    background-color: color-mix(in oklab, #fff 10%, transparent);
+  }
+}
+
+.resident-profile-text-6 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 700;
+  color: #fff;
+}
+
+.resident-profile-text-7 {
+  margin-top: 0.125rem;
+  font-size: 10px;
+  color: oklch(88.2% 0.059 254.128);
+}
+
+.resident-profile-row-11 {
+  margin-top: 1.25rem;
+  display: flex;
+  gap: 0.25rem;
+  border-radius: calc(var(--radius) + 4px);
+  background-color: color-mix(in srgb, #fff 10%, transparent);
+  padding: 0.25rem;
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+  .resident-profile-row-11 {
+    background-color: color-mix(in oklab, #fff 10%, transparent);
+  }
+}
+
+.resident-profile-button-5 {
+  flex: 1;
+  border-radius: var(--radius);
+  padding-block: 0.5rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 600;
+  text-transform: capitalize;
+  transition-property: all;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+.resident-profile-button-6 {
+  background-color: #fff;
+  color: oklch(48.8% 0.243 264.376);
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.resident-profile-button-7 {
+  color: oklch(93.2% 0.032 255.585);
+}
+
+@media (hover: hover) {
+  .resident-profile-button-7:hover {
+    color: #fff;
+  }
+}
+
+.resident-profile-panel-6 {
+  flex: 1;
+  overflow-y: auto;
+}
+
+:where(.resident-profile-panel-7 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(1.25rem * var(--space-y-reverse));
+  margin-block-end: calc(1.25rem * calc(1 - var(--space-y-reverse)));
+}
+
+.resident-profile-panel-7 {
+  padding: 1.25rem;
+  padding-bottom: 6rem;
+}
+
+.resident-profile-account-heading {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  line-height: var(--leading, calc(1.5 / 1));
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.resident-profile-panel-8 {
+  overflow: hidden;
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.resident-profile-button-8 {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: left;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --gradient-from, --gradient-via, --gradient-to;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .resident-profile-button-8:hover {
+    background-color: oklch(98.4% 0.003 247.858);
+  }
+}
+
+.resident-profile-button-9 {
+  border-bottom-style: var(--border-style);
+  border-bottom-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+}
+
+.resident-profile-panel-9 {
+  height: 2.25rem;
+  width: 2.25rem;
+}
+
+.resident-profile-row-12 {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--radius) + 4px);
+}
+
+.resident-profile-icon {
+  height: 18px;
+  width: 18px;
+}
+
+.resident-profile-panel-10 {
+  flex: 1;
+}
+
+.resident-profile-text-8 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+  color: oklch(27.9% 0.041 260.031);
+}
+
+.resident-profile-text-9 {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.resident-profile-size-chevronright {
+  height: 1rem;
+  width: 1rem;
+  color: oklch(86.9% 0.022 252.894);
+}
+
+:where(.resident-profile-panel-11 > :not(:last-child)) {
+  --divide-y-reverse: 0;
+  border-bottom-style: var(--border-style);
+  border-top-style: var(--border-style);
+  border-top-width: calc(1px * var(--divide-y-reverse));
+  border-bottom-width: calc(1px * calc(1 - var(--divide-y-reverse)));
+  border-color: oklch(96.8% 0.007 247.896);
+}
+
+.resident-profile-panel-11 {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.resident-profile-row-13 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+
+.resident-profile-icon-2 {
+  margin-top: 0.125rem;
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.resident-profile-panel-12 {
+  min-width: 0px;
+}
+
+.resident-profile-text-10 {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: oklch(70.4% 0.04 256.788);
+  text-transform: uppercase;
+}
+
+.resident-profile-text-11 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  overflow-wrap: break-word;
+  color: oklch(27.9% 0.041 260.031);
+}
+
+.resident-profile-sign-out-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(93.6% 0.032 17.717);
+  background-color: oklch(97.1% 0.013 17.38);
+  padding: 1rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+  color: oklch(57.7% 0.245 27.325);
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --gradient-from, --gradient-via, --gradient-to;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .resident-profile-sign-out-button:hover {
+    background-color: oklch(93.6% 0.032 17.717);
+  }
+}
+
+.resident-profile-smart-visitor-management-v1-0-text {
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(70.4% 0.04 256.788);
+}
+
+:where(.resident-profile-panel-13 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(1rem * var(--space-y-reverse));
+  margin-block-end: calc(1rem * calc(1 - var(--space-y-reverse)));
+}
+
+.resident-profile-panel-13 {
+  padding: 1.25rem;
+  padding-bottom: 6rem;
+}
+
+.resident-profile-my-neighbours-heading {
+  font-size: 1rem;
+  line-height: var(--leading, calc(1.5 / 1));
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.resident-profile-add-neighbour-button {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(54.6% 0.245 262.881);
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 600;
+  color: #fff;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --gradient-from, --gradient-via, --gradient-to;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .resident-profile-add-neighbour-button:hover {
+    background-color: oklch(48.8% 0.243 264.376);
+  }
+}
+
+.resident-profile-size-plus {
+  height: 0.875rem;
+  width: 0.875rem;
+}
+
+.resident-profile-panel-14 {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  padding: 2rem;
+  text-align: center;
+}
+
+.resident-profile-row-14 {
+  margin-inline: auto;
+  margin-bottom: 0.75rem;
+  display: flex;
+  height: 3.5rem;
+  width: 3.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(infinity * 1px);
+  background-color: oklch(97% 0.014 254.604);
+}
+
+.resident-profile-size-home {
+  height: 1.75rem;
+  width: 1.75rem;
+  color: oklch(80.9% 0.105 251.813);
+}
+
+.resident-profile-no-neighbours-added-text {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+  color: oklch(37.2% 0.044 257.287);
+}
+
+.resident-profile-text-12 {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: 1.625;
+  --leading: 1.625;
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.resident-profile-add-neighbour-button-2 {
+  margin-top: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(54.6% 0.245 262.881);
+  padding-inline: 1rem;
+  padding-block: 0.625rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 600;
+  color: #fff;
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --gradient-from, --gradient-via, --gradient-to;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .resident-profile-add-neighbour-button-2:hover {
+    background-color: oklch(48.8% 0.243 264.376);
+  }
+}
+
+:where(.resident-profile-panel-15 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.75rem * var(--space-y-reverse));
+  margin-block-end: calc(0.75rem * calc(1 - var(--space-y-reverse)));
+}
+
+.resident-profile-row-15 {
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(93.2% 0.032 255.585);
+}
+
+.resident-profile-label-2 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 700;
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.resident-profile-text-13 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.resident-profile-row-16 {
+  margin-top: 0.125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.resident-profile-size-phone {
+  height: 0.75rem;
+  width: 0.75rem;
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.resident-profile-size-mappin-2 {
+  margin-top: 0.125rem;
+  height: 0.75rem;
+  width: 0.75rem;
+  flex-shrink: 0;
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.resident-profile-label-3 {
+  font-size: 0.75rem;
+  line-height: 1.375;
+  --leading: 1.375;
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.resident-profile-label-4 {
+  margin-top: 0.375rem;
+  display: inline-block;
+  border-radius: var(--radius);
+  background-color: oklch(97% 0.014 254.604);
+  padding-inline: 0.5rem;
+  padding-block: 0.125rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.resident-profile-column-3 {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.resident-profile-button-10 {
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background-color: oklch(96.8% 0.007 247.896);
+  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --gradient-from, --gradient-via, --gradient-to;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .resident-profile-button-10:hover {
+    background-color: oklch(93.6% 0.032 17.717);
+  }
+}
+
+.resident-profile-size-trash2 {
+  height: 0.875rem;
+  width: 0.875rem;
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.resident-profile-residentprofile-color {
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.resident-profile-residentprofile-bg {
+  background-color: oklch(97% 0.014 254.604);
+}

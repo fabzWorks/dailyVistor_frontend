@@ -1,0 +1,56 @@
+.alternate-request-card-card {
+  border-left-color: oklch(54.6% 0.245 262.881);
+}
+
+.alternate-request-card-heading {
+  font-size: 1.125rem;
+  line-height: 1.375;
+  --leading: 1.375;
+  font-weight: 700;
+  overflow-wrap: break-word;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.alternate-request-card-wants-you-to-be-their-text {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.alternate-request-card-text {
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.alternate-request-card-size-mappin {
+  margin-top: 0.125rem;
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  color: oklch(64.5% 0.246 16.439);
+}
+
+.alternate-request-card-label {
+  min-width: 0px;
+  overflow-wrap: break-word;
+}
+
+.alternate-request-card-text-2 {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.alternate-request-card-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}

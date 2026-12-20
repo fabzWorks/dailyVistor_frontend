@@ -1,0 +1,98 @@
+.resident-visitor-drawer-drawercontent {
+  margin-inline: auto;
+  max-width: 32rem;
+}
+
+.resident-visitor-drawer-drawerheader {
+  text-align: left;
+}
+
+.resident-visitor-drawer-row {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.resident-visitor-drawer-size-initials {
+  height: 4rem;
+  width: 4rem;
+  border-radius: calc(infinity * 1px);
+  font-size: 1.25rem;
+  line-height: var(--leading, calc(1.75 / 1.25));
+}
+
+.resident-visitor-drawer-panel {
+  flex: 1;
+}
+
+.resident-visitor-drawer-drawertitle {
+  font-size: 1.25rem;
+  line-height: var(--leading, calc(1.75 / 1.25));
+}
+
+.resident-visitor-drawer-row-2 {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.resident-visitor-drawer-button {
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(infinity * 1px);
+  background-color: oklch(97% 0.014 254.604);
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.resident-visitor-drawer-size-messagesquare {
+  height: 1.25rem;
+  width: 1.25rem;
+}
+
+.resident-visitor-drawer-button-2 {
+  display: flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(infinity * 1px);
+  background-color: oklch(98.2% 0.018 155.826);
+  color: oklch(62.7% 0.194 149.214);
+}
+
+:where(.resident-visitor-drawer-panel-2 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.75rem * var(--space-y-reverse));
+  margin-block-end: calc(0.75rem * calc(1 - var(--space-y-reverse)));
+}
+
+.resident-visitor-drawer-panel-2 {
+  padding: 1rem;
+}
+
+:where(.resident-visitor-drawer-panel-3 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.25rem * var(--space-y-reverse));
+  margin-block-end: calc(0.25rem * calc(1 - var(--space-y-reverse)));
+}
+
+.resident-visitor-drawer-panel-3 {
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(98.4% 0.003 247.858);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.resident-visitor-drawer-label {
+  font-weight: 600;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.resident-visitor-drawer-drawerfooter {
+  padding-top: 0.5rem;
+}

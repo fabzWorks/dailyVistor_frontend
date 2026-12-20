@@ -1,0 +1,208 @@
+@layer controls {
+  .calendar-daypicker {
+    padding: 0.75rem;
+  }
+
+  .calendar-months {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  @media (width >= 40rem) {
+    .calendar-months {
+      flex-direction: row;
+    }
+  }
+
+  .calendar-month {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .calendar-size-caption {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0.25rem;
+  }
+
+  .calendar-caption-label {
+    font-size: 0.875rem;
+    line-height: var(--leading, calc(1.25 / 0.875));
+    font-weight: 500;
+  }
+
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .calendar-size-nav-button {
+    width: 1.75rem;
+    height: 1.75rem;
+    background-color: transparent;
+    padding: 0px;
+    opacity: 50%;
+  }
+
+  @media (hover: hover) {
+    .calendar-size-nav-button:hover {
+      opacity: 100%;
+    }
+  }
+
+  .calendar-nav-button-previous {
+    position: absolute;
+    left: 0.25rem;
+  }
+
+  .calendar-nav-button-next {
+    position: absolute;
+    right: 0.25rem;
+  }
+
+  .calendar-size-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  :where(.calendar-size-table > :not(:last-child)) {
+    --space-x-reverse: 0;
+    margin-inline-start: calc(0.25rem * var(--space-x-reverse));
+    margin-inline-end: calc(0.25rem * calc(1 - var(--space-x-reverse)));
+  }
+
+  .calendar-head-row {
+    display: flex;
+  }
+
+  .calendar-size-head-cell {
+    width: 2rem;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  .calendar-size-row {
+    margin-top: 0.5rem;
+    display: flex;
+    width: 100%;
+  }
+
+  .calendar-cell {
+    position: relative;
+    padding: 0px;
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: var(--leading, calc(1.25 / 0.875));
+  }
+
+  .calendar-cell:focus-within {
+    position: relative;
+    z-index: 20;
+  }
+
+  .calendar-cell:has([aria-selected]) {
+    background-color: var(--accent);
+  }
+
+  .calendar-cell:has([aria-selected].day-range-end) {
+    border-top-right-radius: calc(var(--radius) - 2px);
+    border-bottom-right-radius: calc(var(--radius) - 2px);
+  }
+
+  .calendar-daypicker-range:has(>.day-range-end) {
+    border-top-right-radius: calc(var(--radius) - 2px);
+    border-bottom-right-radius: calc(var(--radius) - 2px);
+  }
+
+  .calendar-daypicker-range:has(>.day-range-start) {
+    border-top-left-radius: calc(var(--radius) - 2px);
+    border-bottom-left-radius: calc(var(--radius) - 2px);
+  }
+
+  .calendar-daypicker-range:first-child:has([aria-selected]) {
+    border-top-left-radius: calc(var(--radius) - 2px);
+    border-bottom-left-radius: calc(var(--radius) - 2px);
+  }
+
+  .calendar-daypicker-range:last-child:has([aria-selected]) {
+    border-top-right-radius: calc(var(--radius) - 2px);
+    border-bottom-right-radius: calc(var(--radius) - 2px);
+  }
+
+  .calendar-daypicker-not-range:has([aria-selected]) {
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  .calendar-size-day {
+    width: 2rem;
+    height: 2rem;
+    padding: 0px;
+    font-weight: 400;
+  }
+
+  .calendar-size-day[aria-selected="true"] {
+    opacity: 100%;
+  }
+
+  .calendar-day-range-start[aria-selected="true"] {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .calendar-day-selected {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  @media (hover: hover) {
+    .calendar-day-selected:hover {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+  }
+
+  .calendar-day-selected:focus {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .calendar-day-today {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .calendar-day-outside {
+    color: var(--muted-foreground);
+  }
+
+  .calendar-day-outside[aria-selected="true"] {
+    color: var(--muted-foreground);
+  }
+
+  .calendar-day-disabled {
+    color: var(--muted-foreground);
+    opacity: 50%;
+  }
+
+  .calendar-day-range-middle[aria-selected="true"] {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .calendar-day-hidden {
+    visibility: hidden;
+  }
+
+  .calendar-size-chevronleft {
+    width: 1rem;
+    height: 1rem;
+  }
+}

@@ -1,0 +1,381 @@
+.out-of-station-confirmation-column {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background-color: oklch(98.4% 0.003 247.858);
+}
+
+.out-of-station-confirmation-row {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  border-bottom-style: var(--border-style);
+  border-bottom-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  padding: 1rem;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.out-of-station-confirmation-row-2 {
+  display: flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(infinity * 1px);
+  background-color: oklch(96.2% 0.044 156.743);
+}
+
+.out-of-station-confirmation-size-checkcircle2 {
+  height: 1.25rem;
+  width: 1.25rem;
+  color: oklch(62.7% 0.194 149.214);
+}
+
+.out-of-station-confirmation-out-of-station-set-title {
+  font-size: 1.125rem;
+  line-height: var(--leading, calc(1.75 / 1.125));
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.out-of-station-confirmation-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+
+:where(.out-of-station-confirmation-panel > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(1rem * var(--space-y-reverse));
+  margin-block-end: calc(1rem * calc(1 - var(--space-y-reverse)));
+}
+
+.out-of-station-confirmation-column-2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 1.5rem;
+  padding-bottom: 1rem;
+}
+
+.out-of-station-confirmation-row-3 {
+  margin-bottom: 0.75rem;
+  display: flex;
+  height: 5rem;
+  width: 5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(infinity * 1px);
+  background-color: oklch(96.2% 0.044 156.743);
+}
+
+.out-of-station-confirmation-size-checkcircle2-2 {
+  height: 2.5rem;
+  width: 2.5rem;
+  color: oklch(62.7% 0.194 149.214);
+}
+
+.out-of-station-confirmation-all-done-heading {
+  margin-bottom: 0.25rem;
+  font-size: 1.25rem;
+  line-height: var(--leading, calc(1.75 / 1.25));
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.out-of-station-confirmation-text {
+  max-width: 20rem;
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.out-of-station-confirmation-panel-2 {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(88.5% 0.062 18.334);
+  background-color: oklch(97.1% 0.013 17.38);
+  padding: 1rem;
+}
+
+.out-of-station-confirmation-out-of-station-days-text {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  color: oklch(50.5% 0.213 27.518);
+}
+
+.out-of-station-confirmation-text-2 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+  color: oklch(39.6% 0.141 25.723);
+}
+
+.out-of-station-confirmation-panel-3 {
+  overflow: hidden;
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.out-of-station-confirmation-panel-4 {
+  border-bottom-style: var(--border-style);
+  border-bottom-width: 1px;
+  border-color: oklch(96.2% 0.044 156.743);
+  background-color: oklch(98.2% 0.018 155.826);
+  padding-inline: 1rem;
+  padding-block: 0.625rem;
+}
+
+.out-of-station-confirmation-keep-at-my-address-text {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: oklch(52.7% 0.154 150.069);
+  text-transform: uppercase;
+}
+
+:where(.out-of-station-confirmation-panel-5 > :not(:last-child)) {
+  --divide-y-reverse: 0;
+  border-bottom-style: var(--border-style);
+  border-top-style: var(--border-style);
+  border-top-width: calc(1px * var(--divide-y-reverse));
+  border-bottom-width: calc(1px * calc(1 - var(--divide-y-reverse)));
+  border-color: oklch(96.8% 0.007 247.896);
+}
+
+.out-of-station-confirmation-row-4 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-inline: 1rem;
+  padding-block: 0.75rem;
+}
+
+.out-of-station-confirmation-size-initials {
+  height: 2rem;
+  width: 2rem;
+  border-radius: calc(infinity * 1px);
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+}
+
+.out-of-station-confirmation-text-3 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+  color: oklch(27.9% 0.041 260.031);
+}
+
+.out-of-station-confirmation-text-4 {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.out-of-station-confirmation-self-badge {
+  margin-left: auto;
+  border-style: var(--border-style);
+  border-width: 0px;
+  background-color: oklch(98.2% 0.018 155.826);
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(52.7% 0.154 150.069);
+}
+
+.out-of-station-confirmation-panel-6 {
+  border-bottom-style: var(--border-style);
+  border-bottom-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: oklch(98.4% 0.003 247.858);
+  padding-inline: 1rem;
+  padding-block: 0.625rem;
+}
+
+.out-of-station-confirmation-paused-services-text {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: oklch(44.6% 0.043 257.281);
+  text-transform: uppercase;
+}
+
+.out-of-station-confirmation-paused-badge {
+  margin-left: auto;
+  border-style: var(--border-style);
+  border-width: 0px;
+  background-color: oklch(97.1% 0.013 17.38);
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(57.7% 0.245 27.325);
+}
+
+.out-of-station-confirmation-panel-7 {
+  padding-inline: 1rem;
+  padding-block: 0.75rem;
+}
+
+.out-of-station-confirmation-row-5 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.out-of-station-confirmation-panel-8 {
+  min-width: 0px;
+  flex: 1;
+}
+
+.out-of-station-confirmation-neighbour-badge {
+  flex-shrink: 0;
+  border-style: var(--border-style);
+  border-width: 0px;
+  background-color: oklch(97% 0.014 254.604);
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.out-of-station-confirmation-panel-9 {
+  margin-top: 0.75rem;
+}
+
+:where(.out-of-station-confirmation-panel-9 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.5rem * var(--space-y-reverse));
+  margin-block-end: calc(0.5rem * calc(1 - var(--space-y-reverse)));
+}
+
+.out-of-station-confirmation-panel-10 {
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(97% 0.014 254.604);
+  padding: 0.625rem;
+}
+
+.out-of-station-confirmation-text-5 {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  color: oklch(42.4% 0.199 265.638);
+}
+
+.out-of-station-confirmation-text-6 {
+  margin-top: 0.25rem;
+  font-size: 11px;
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.out-of-station-confirmation-row-6 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(92.4% 0.12 95.746);
+  background-color: oklch(98.7% 0.022 95.277);
+  padding: 1rem;
+}
+
+.out-of-station-confirmation-size-alerttriangle {
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  color: oklch(66.6% 0.179 58.318);
+}
+
+.out-of-station-confirmation-text-7 {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 500;
+  color: oklch(55.5% 0.163 48.998);
+}
+
+.out-of-station-confirmation-panel-11 {
+  flex-shrink: 0;
+  border-top-style: var(--border-style);
+  border-top-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  padding: 1rem;
+  --shadow: 0 10px 15px -3px var(--shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+:where(.out-of-station-confirmation-panel-11 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.5rem * var(--space-y-reverse));
+  margin-block-end: calc(0.5rem * calc(1 - var(--space-y-reverse)));
+}
+
+.out-of-station-confirmation-size-add-neighbour-button {
+  display: flex;
+  height: 2.75rem;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: oklch(51.1% 0.262 276.966);
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+}
+
+@media (hover: hover) {
+  .out-of-station-confirmation-size-add-neighbour-button:hover {
+    background-color: oklch(45.7% 0.24 277.023);
+  }
+}
+
+.out-of-station-confirmation-size-arrowright {
+  height: 1rem;
+  width: 1rem;
+}
+
+.out-of-station-confirmation-size-done-button {
+  height: 3rem;
+  width: 100%;
+  background-color: oklch(62.7% 0.194 149.214);
+  font-size: 1rem;
+  line-height: var(--leading, calc(1.5 / 1));
+}
+
+@media (hover: hover) {
+  .out-of-station-confirmation-size-done-button:hover {
+    background-color: oklch(52.7% 0.154 150.069);
+  }
+}
+
+.out-of-station-confirmation-self-skipped-with-neighbour-text {
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.out-of-station-confirmation-size-submit-button {
+  height: 3rem;
+  width: 100%;
+  background-color: oklch(57.7% 0.245 27.325);
+  font-size: 1rem;
+  line-height: var(--leading, calc(1.5 / 1));
+}
+
+@media (hover: hover) {
+  .out-of-station-confirmation-size-submit-button:hover {
+    background-color: oklch(50.5% 0.213 27.518);
+  }
+}

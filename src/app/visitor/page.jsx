@@ -1,0 +1,514 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { Home, CalendarDays, Clock, MapPin, UserCircle2 } from 'lucide-react';
+import {
+  VisitorHome,
+  VisitorSchedule,
+  ResidentRecordDetail,
+  VisitorMap,
+  VisitorNotifications,
+  VisitorProfile,
+} from './components';
+import { DashboardShell, DeliveryActivity, DashboardPage } from '@/global/components';
+
+import { toast } from 'sonner';
+import { readProviderId, pick, parseShiftDays } from '@/lib/apiHelpers';
+import { projectTimeMs, parseProjectTimestamp } from '@/lib/projectClock';
+
+import { isDeliveryNavigationOpen } from '@/lib/deliveryTime';
+import { subscriptionToUi, alternateToProvider, expandDays, parseGroups } from '@/lib/communityMappers';
+import axios from '@/lib/axios';
+import { usePortalAccess } from '@/lib/usePortalAccess';
+import './page.css';
+
+export default function VisitorPage() {
+  const { canAccess, sessionUser, visitorShifts, onUserChange, onLogout } = usePortalAccess('visitor');
+  if (!canAccess) {
+    return null;
+  }
+
+  return <DashboardPage Screen={VisitorApp} sessionUser={sessionUser} visitorShifts={visitorShifts} onUserChange={onUserChange} onLogout={onLogout} />;
+}
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'activity', label: 'Activity', icon: Clock },
+  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+  { id: 'map', label: 'Map', icon: MapPin },
+  { id: 'profile', label: 'Profile', icon: UserCircle2 },
+];
+
+const TITLES = {
+  home: 'Home',
+  activity: 'Activity',
+  schedule: 'Service Management',
+  map: 'Route map',
+  profile: 'Profile',
+  notifications: 'Notifications',
+};
+
+function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileChange, onUserChange, onLogout }) {
+  const [serviceRequests, setServiceRequests] = useState([]);
+  const sendServiceRequest = useCallback((request) => {
+    setServiceRequests((previous) => {
+      const existing = previous.find((item) => item.id === request.id);
+      if (!existing) return [request, ...previous];
+      if (existing.status !== 'pending') return previous;
+      return previous.map((item) => item.id === request.id ? request : item);
+    });
+  }, []);
+  const serviceName = profile?.provider?.serviceName;
+
+  const position = useVisitorPosition();
+  const myShifts = useVisitorShifts(sessionUser);
+  useVisitorRequests(sessionUser, sendServiceRequest);
+
+  const [activeTab, setActiveTab] = useState('home');
+  const [openOosCalendar, setOpenOosCalendar] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [outOfStation, setOutOfStation] = useState({ active: false, decisions: [] });
+  const [openProfileAlternates, setOpenProfileAlternates] = useState(false);
+  const [alternateRequests, setAlternateRequests] = useState([]);
+  const [navSubId, setNavSubId] = useState(null);
+  const [scheduleClientId, setScheduleClientId] = useState(null);
+
+  useEffect(function updateAlternateRequests() {
+    const incomingRequests = [];
+    for (const invitation of community.alternateInvitations) {
+      if (invitation.inviteeId === sessionUser?.userId && invitation.status === 'PENDING') {
+        incomingRequests.push({
+          id: String(invitation.invitationId),
+          name: invitation.requesterName,
+          address: invitation.requesterLocation,
+          createdAt: invitation.createdAt,
+        });
+      }
+    }
+    setAlternateRequests(incomingRequests);
+  }, [community.alternateInvitations, sessionUser?.userId]);
+  useEffect(() => {
+    const decisions = community.outOfStationDecisions.flatMap((row) => {
+      const sub = community.subscriptions.find((item) => item.subscriptionId === row.subscriptionId);
+      if (!sub) return [];
+      const service = subscriptionToUi(sub);
+      return [{
+        decisionId: row.decisionId,
+        subscriptionId: service.id,
+        serviceType: service.serviceType,
+        residentId: service.residentId,
+        residentName: service.residentName,
+        date: String(row.serviceDate).slice(0, 10),
+        action: row.action === 'SKIP' ? 'skip' : 'alternate',
+        alternateId: row.alternateId,
+        alternateName: row.alternateName,
+        coverageStatus: row.coverageStatus,
+      }];
+    });
+    setOutOfStation({ active: decisions.length > 0, decisions });
+  }, [community.outOfStationDecisions, community.subscriptions]);
+  const saveProviderOos = async (date, decisions) => {
+    await community.saveOutOfStation({
+      startDate: date,
+      endDate: date,
+      action: 'PAUSE',
+      decisions: decisions.map((decision) => ({
+        subscriptionId: Number(decision.subscriptionId),
+        serviceDate: decision.date,
+        action: decision.action === 'skip' ? 'SKIP' : 'ALTERNATE',
+        alternateId: decision.alternateId ? Number(decision.alternateId) : null,
+      })),
+    });
+  };
+  const cancelProviderOos = async () => {
+    const active = community.outOfStation.filter((x) => ['ACTIVE', 'PENDING'].includes(String(x.status).toUpperCase()));
+    if (active.length) await Promise.all(active.map((x) => community.cancelOut(x.oosId)));
+    else throw new Error('Koi active Out of Station record nahi mila.');
+  };
+  const pendingRequests = serviceRequests.filter((r) => r.status === 'pending');
+
+  const handleNavigate = async (d) => {
+    if (!isDeliveryNavigationOpen(d)) throw new Error("Navigate is available only during the delivery window and your working hours.");
+    await community.beginTrip(d.subscriptionId);
+    setNavSubId(d.subscriptionId);
+    setShowNotifications(false);
+    setActiveTab('map');
+  };
+  const handleArrivedDelivery = async (d) => {
+    if (!isDeliveryNavigationOpen(d)) throw new Error('This delivery is outside its working window.');
+    await community.updateDelivery(d.subscriptionId, 'ARRIVED');
+  };
+  const handleNear = (d, eta) => community.notifyNear(d.subscriptionId, eta);
+
+  const allSubscriptions = community.subscriptions.map(subscriptionToUi);
+  const scheduleClient = allSubscriptions.find((item) => item.id === scheduleClientId);
+  const liveAlternates = community.alternates.map(alternateToProvider);
+  const notifCount = community.unreadCount + pendingRequests.length + alternateRequests.length + community.pendingCoverageCount;
+
+  const handleCancelOos = async () => {
+    try {
+      await cancelProviderOos();
+      setOutOfStation({ active: false, decisions: [] });
+      toast.success('Out of Station cancel ho gaya');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Cancel nahi ho saka');
+    }
+  };
+
+  async function respondToRequest(id, accepted) {
+    const request = pendingRequests.find((item) => item.id === id);
+    const action = accepted ? 'accept' : 'reject';
+    try {
+      await axios.post(`/servicerequest/${Number(id.slice(3))}/${action}`);
+      const status = accepted ? 'accepted' : 'rejected';
+      setServiceRequests((previous) => previous.map((item) => item.id === id ? { ...item, status } : item));
+      void community.reload();
+      if (request && accepted) toast.success(`Accepted: ${request.serviceLabel} for ${request.residentName}`);
+      if (request && !accepted) toast.error(`Declined: ${request.serviceLabel} request`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : `Could not ${action} request`);
+    }
+  }
+
+  const handleAddAlternate = () => {
+    setOpenProfileAlternates(true);
+    setActiveTab('profile');
+  };
+
+  async function respondToAlternate(id, accepted) {
+    try {
+      await community.respondToAlternateInvitation(Number(id), accepted ? 'ACCEPTED' : 'REJECTED');
+      setAlternateRequests((previous) => previous.filter((item) => item.id !== id));
+      toast.success(accepted ? 'Coworker invitation accepted' : 'Coworker invitation declined');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : accepted ? 'Invitation accept nahi hui' : 'Invitation reject nahi hui');
+    }
+  }
+
+  const narrow = (node) => <div className="visitor-app-panel">{node}</div>;
+
+  const screen = showNotifications ? 'notifications' : activeTab;
+
+  function renderScreen() {
+    if (screen === 'notifications') {
+      return (
+        <VisitorNotifications
+          totalRequests={notifCount}
+          onBack={() => setShowNotifications(false)}
+          pendingRequests={pendingRequests}
+          alternateRequests={alternateRequests}
+          sentInvitations={community.pendingSentInvitations}
+          coverageNotifications={community.coverageNotifications}
+          onDismissCoverage={community.dismissCoverage}
+          coverageUserId={Number(sessionUser?.userId)}
+          onCoverageAction={community.respondToCoverage}
+          onCancelInvitation={community.cancelInvitation}
+          onAcceptAlternate={(id) => respondToAlternate(id, true)}
+          onRejectAlternate={(id) => respondToAlternate(id, false)}
+          onAccept={(id) => respondToRequest(id, true)}
+          onReject={(id) => respondToRequest(id, false)}
+          databaseNotifications={community.notifications}
+          serviceDayChanges={community.serviceDayChanges}
+          onReplyToDayChange={community.respondToDayChange}
+          onPaymentUpdated={community.reload}
+          onMarkDatabaseRead={(id) => void community.markRead(id)}
+          onDismissDatabaseNotification={(id) => void community.dismiss(id)}
+        />
+      );
+    }
+
+    switch (screen) {
+      case 'schedule':
+        if (scheduleClient) {
+          return narrow(<ResidentRecordDetail subscription={scheduleClient} onBack={() => setScheduleClientId(null)} onPaymentUpdated={community.reload} />);
+        }
+        return (
+          <>
+            <VisitorSchedule
+              openOosCalendar={openOosCalendar}
+              onOosCalendarOpened={() => setOpenOosCalendar(false)}
+              alternates={liveAlternates}
+              outOfStation={outOfStation}
+              onOosChange={setOutOfStation}
+              subscriptions={allSubscriptions}
+              serviceDayChanges={community.serviceDayChanges}
+              servicePauses={community.servicePauses}
+              onViewClient={(subscription) => setScheduleClientId(subscription.id)}
+              shifts={myShifts ?? visitorShifts}
+              onAddAlternate={handleAddAlternate}
+              onSaveOutOfStation={saveProviderOos}
+              assignments={community.assignedCoverage}
+              deliveryRedirects={community.deliveryRedirects}
+              onCancelOutOfStation={cancelProviderOos}
+            />
+          </>
+        );
+      case 'map':
+        return (
+          <VisitorMap
+            deliveries={community.deliveries}
+            position={position}
+            selectedId={navSubId}
+            onSelect={setNavSubId}
+            visitorName={sessionUser?.name || 'Service Provider'}
+            onNear={handleNear}
+            onArrived={handleArrivedDelivery}
+          />
+        );
+      case 'profile':
+        return narrow(
+          <VisitorProfile
+            accountProfile={profile}
+            onProfileChange={onProfileChange}
+            alternates={liveAlternates}
+            sessionUser={sessionUser}
+            onUserChange={onUserChange}
+            onLogout={onLogout}
+            openAddAlternate={openProfileAlternates}
+            onOpenAddAlternateDone={() => setOpenProfileAlternates(false)}
+            onDeleteAlternate={community.deleteAlternate}
+            onLoadNearbyProviders={community.loadNearby}
+            onInviteProvider={community.inviteAlternate}
+            invitationStatuses={community.invitationStatuses}
+          />,
+        );
+      case 'activity':
+        return <DeliveryActivity deliveries={community.deliveries} forVisitor />;
+      case 'home':
+      default:
+        return (
+          <VisitorHome
+            sessionUser={sessionUser}
+            serviceName={serviceName}
+            onOpenNotifications={() => setShowNotifications(true)}
+            onLogout={onLogout}
+            outOfStation={outOfStation}
+            onCancelOos={handleCancelOos}
+            notifCount={notifCount}
+            onOpenOosCalendar={() => {
+              setScheduleClientId(null);
+              setOpenOosCalendar(true);
+              setActiveTab('schedule');
+            }}
+            providerId={community.providerId}
+            deliveries={community.deliveries}
+            position={position}
+            onNavigate={handleNavigate}
+            onArrived={handleArrivedDelivery}
+          />
+        );
+    }
+  }
+
+  function selectTab(tabId) {
+    setShowNotifications(false);
+    setScheduleClientId(null);
+    setOpenOosCalendar(false);
+    setActiveTab(tabId);
+  }
+
+  const highlightedTab = showNotifications ? null : activeTab;
+
+  return (
+    <DashboardShell
+      portalLabel="Service Provider"
+      accent="teal"
+      showingNotifications={showNotifications}
+      pageKey={screen}
+      items={NAV_ITEMS}
+      activeId={highlightedTab}
+      onSelect={selectTab}
+      title={TITLES[screen]}
+      user={{ name: sessionUser?.name || 'Service Provider', subtitle: serviceName || 'Service Provider' }}
+      notifCount={notifCount}
+      onOpenNotifications={() => setShowNotifications(true)}
+      onLogout={onLogout}
+    >
+      {renderScreen()}
+    </DashboardShell>
+  );
+}
+
+function useVisitorPosition() {
+  const [position, setPosition] = useState(undefined);
+
+  useEffect(function watchVisitorPosition() {
+    const geolocation = navigator.geolocation;
+    if (!geolocation) {
+      setPosition(null);
+      return;
+    }
+
+    function savePosition(result) {
+      setPosition({ lat: result.coords.latitude, lng: result.coords.longitude });
+    }
+
+    function handlePositionError() {
+      setPosition(function keepLastPosition(lastPosition) {
+        if (lastPosition === undefined) {
+          return null;
+        }
+        return lastPosition;
+      });
+    }
+
+    const watchId = geolocation.watchPosition(savePosition, handlePositionError, {
+      maximumAge: 60000,
+      timeout: 8000,
+    });
+
+    return function stopWatchingPosition() {
+      geolocation.clearWatch(watchId);
+    };
+  }, []);
+
+  return position;
+}
+
+function useVisitorShifts(sessionUser) {
+  const [myShifts, setMyShifts] = useState(null);
+
+  useEffect(function watchVisitorShifts() {
+    if (!sessionUser || !sessionUser.userId || sessionUser.role !== 'PROVIDER') {
+      return;
+    }
+
+    let stopped = false;
+
+    async function loadShifts() {
+      try {
+        const provider = await axios.get(`/serviceprovider/user/${sessionUser.userId}`);
+        const providerId = readProviderId(provider);
+        const rows = providerId ? await axios.get(`/shift/provider/${providerId}`) : [];
+        const shifts = rows.map((row, index) => ({
+          id: String(pick(row, 'shiftId', 'ShiftId', 'shift_id') ?? index),
+          label: String(pick(row, 'label', 'Label', 'shiftLabel') ?? `Shift ${index + 1}`),
+          from: String(pick(row, 'startTime', 'StartTime', 'start_time') ?? '06:00').slice(0, 5),
+          to: String(pick(row, 'endTime', 'EndTime', 'end_time') ?? '07:00').slice(0, 5),
+          days: parseShiftDays(pick(row, 'days', 'Days', 'day'))
+        }));
+        if (!stopped) {
+          setMyShifts(shifts);
+        }
+      } catch {
+      }
+    }
+
+    loadShifts();
+    const refreshTimer = window.setInterval(loadShifts, 30000);
+
+    return function stopLoadingShifts() {
+      stopped = true;
+      window.clearInterval(refreshTimer);
+    };
+  }, [sessionUser]);
+
+  return myShifts;
+}
+
+function getRequestSchedule(requestRow) {
+  const savedGroups = parseGroups(requestRow.groupsJson);
+
+  if (!savedGroups || savedGroups.length === 0) {
+    return [{
+      days: expandDays(requestRow.selectedDays),
+      from: requestRow.fromTime ?? '06:00',
+      to: requestRow.toTime ?? '07:00',
+    }];
+  }
+
+  const schedule = [];
+  for (const group of savedGroups) {
+    const productDetails = [];
+    for (const product of group.items) {
+      productDetails.push(product.productName + ': ' + product.quantity);
+    }
+
+    schedule.push({
+      days: group.days,
+      from: group.from,
+      to: group.to,
+      details: productDetails.join(', '),
+    });
+  }
+
+  return schedule;
+}
+
+function requestForScreen(requestRow, providerName) {
+  const requestId = Number(requestRow.requestId ?? requestRow.RequestId ?? requestRow.request_id);
+  if (!requestId) {
+    return null;
+  }
+
+  const backendStatus = String(requestRow.status ?? requestRow.Status ?? 'PENDING').toLowerCase();
+  let status = 'pending';
+  if (backendStatus === 'accepted' || backendStatus === 'rejected') {
+    status = backendStatus;
+  }
+
+  return {
+    id: 'db-' + requestId,
+    residentName: String(requestRow.residentName ?? 'Resident'),
+    residentAddress: String(requestRow.residentAddress ?? ''),
+    serviceLabel: String(requestRow.serviceName ?? 'Service'),
+    providerName,
+    startDate: String(requestRow.startDate ?? '').slice(0, 10),
+    scheduleGroups: getRequestSchedule(requestRow),
+    timestamp: new Date(parseProjectTimestamp(requestRow.createdAt) || projectTimeMs()),
+    status,
+  };
+}
+
+function useVisitorRequests(sessionUser, saveServiceRequest) {
+  useEffect(function watchVisitorRequests() {
+    if (!sessionUser || !sessionUser.userId || sessionUser.role !== 'PROVIDER') {
+      return;
+    }
+
+    let stopped = false;
+    let providerId = 0;
+
+    async function loadRequests() {
+      if (document.visibilityState === 'hidden') {
+        return;
+      }
+
+      try {
+        if (!providerId) {
+          const provider = await axios.get(`/serviceprovider/user/${sessionUser.userId}`);
+          providerId = readProviderId(provider);
+        }
+        if (!providerId) {
+          return;
+        }
+
+        const requestRows = await axios.get(`/servicerequest/provider/${providerId}`);
+        if (stopped) {
+          return;
+        }
+
+        for (const requestRow of requestRows) {
+          const request = requestForScreen(requestRow, sessionUser.name);
+          if (request) {
+            saveServiceRequest(request);
+          }
+        }
+      } catch (error) {
+        console.error('Unable to load provider service requests', error);
+      }
+    }
+
+    loadRequests();
+    const refreshTimer = window.setInterval(loadRequests, 4000);
+    document.addEventListener('visibilitychange', loadRequests);
+    window.addEventListener('focus', loadRequests);
+
+    return function stopLoadingRequests() {
+      stopped = true;
+      window.clearInterval(refreshTimer);
+      document.removeEventListener('visibilitychange', loadRequests);
+      window.removeEventListener('focus', loadRequests);
+    };
+  }, [sessionUser, saveServiceRequest]);
+}

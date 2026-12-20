@@ -1,0 +1,377 @@
+@property --animation-delay {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0s;
+}
+
+@property --animation-direction {
+  syntax: "*";
+  inherits: false;
+  initial-value: normal;
+}
+
+@property --animation-duration {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --animation-fill-mode {
+  syntax: "*";
+  inherits: false;
+  initial-value: none;
+}
+
+@property --animation-iteration-count {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --enter-blur {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --enter-opacity {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --enter-rotate {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --enter-scale {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --enter-translate-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --enter-translate-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --exit-blur {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --exit-opacity {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --exit-rotate {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --exit-scale {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --exit-translate-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --exit-translate-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --translate-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --translate-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --space-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --space-x-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --divide-y-reverse {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0;
+}
+
+@property --border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --gradient-position {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --gradient-from {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+
+@property --gradient-to {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #0000;
+}
+
+@property --gradient-stops {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --gradient-via-stops {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --gradient-from-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@property --gradient-to-position {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --leading {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --ordinal {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --slashed-zero {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --numeric-figure {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --numeric-spacing {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --numeric-fraction {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --shadow-color {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --shadow-alpha {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 100%;
+}
+
+@property --inset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --ring-color {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --inset-ring-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --ring-inset {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --ring-offset-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ring-offset-color {
+  syntax: "*";
+  inherits: false;
+  initial-value: #fff;
+}
+
+@property --ring-offset-shadow {
+  syntax: "*";
+  inherits: false;
+  initial-value: 0 0 #0000;
+}
+
+@property --outline-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+
+@property --backdrop-blur {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-brightness {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-contrast {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-grayscale {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-hue-rotate {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-invert {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-opacity {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-saturate {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --backdrop-sepia {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --duration {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --content {
+  syntax: "*";
+  initial-value: "";
+  inherits: false;
+}
+
+@property --scale-x {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --scale-y {
+  syntax: "*";
+  inherits: false;
+  initial-value: 1;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: var(--enter-opacity,1);
+    transform: translate3d(var(--enter-translate-x,0),var(--enter-translate-y,0),0)scale3d(var(--enter-scale,1),var(--enter-scale,1),var(--enter-scale,1))rotate(var(--enter-rotate,0));
+    filter: blur(var(--enter-blur,0));
+  }
+}
+
+@keyframes exit {
+  to {
+    opacity: var(--exit-opacity,1);
+    transform: translate3d(var(--exit-translate-x,0),var(--exit-translate-y,0),0)scale3d(var(--exit-scale,1),var(--exit-scale,1),var(--exit-scale,1))rotate(var(--exit-rotate,0));
+    filter: blur(var(--exit-blur,0));
+  }
+}

@@ -1,0 +1,123 @@
+.home-out-of-station-panel {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 2px;
+  border-color: oklch(88.5% 0.062 18.334);
+  background-color: oklch(97.1% 0.013 17.38);
+  padding: 1rem;
+}
+
+.home-out-of-station-row {
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-out-of-station-row-2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.home-out-of-station-label {
+  height: 0.75rem;
+  width: 0.75rem;
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  border-radius: calc(infinity * 1px);
+  background-color: oklch(63.7% 0.237 25.331);
+}
+
+.home-out-of-station-out-of-station-label {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 700;
+  color: oklch(50.5% 0.213 27.518);
+}
+
+.home-out-of-station-cancel-button {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(63.7% 0.237 25.331);
+  text-decoration-line: underline;
+}
+
+.home-out-of-station-text {
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(57.7% 0.245 27.325);
+}
+
+.home-out-of-station-all-services-running-normally-text {
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 500;
+  color: oklch(55.5% 0.163 48.998);
+}
+
+:where(.home-out-of-station-panel-2 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.5rem * var(--space-y-reverse));
+  margin-block-end: calc(0.5rem * calc(1 - var(--space-y-reverse)));
+}
+
+.home-out-of-station-row-3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: calc(var(--radius) + 4px);
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(93.6% 0.032 17.717);
+  background-color: #fff;
+  padding: 0.625rem;
+}
+
+.home-out-of-station-size-initials {
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  border-radius: calc(infinity * 1px);
+  font-size: 10px;
+}
+
+.home-out-of-station-panel-3 {
+  min-width: 0px;
+  flex: 1;
+}
+
+.home-out-of-station-text-2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  color: oklch(27.9% 0.041 260.031);
+}
+
+.home-out-of-station-text-3 {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 11px;
+  color: oklch(54.6% 0.245 262.881);
+}
+
+.home-out-of-station-size-arrowright {
+  height: 0.75rem;
+  width: 0.75rem;
+}
+
+.home-out-of-station-paused-text {
+  font-size: 11px;
+  color: oklch(57.7% 0.245 27.325);
+}
+
+.home-out-of-station-manage-in-the-schedule-tab-text {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(70.4% 0.04 256.788);
+}

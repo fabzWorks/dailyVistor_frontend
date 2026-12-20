@@ -1,0 +1,253 @@
+.coverage-request-card-card {
+  border-left-color: oklch(54.1% 0.281 293.009);
+}
+
+.coverage-request-card-notificationcardheader {
+  color: oklch(49.1% 0.27 292.581);
+}
+
+.coverage-request-card-heading {
+  font-size: 1.125rem;
+  line-height: 1.375;
+  --leading: 1.375;
+  font-weight: 700;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.coverage-request-card-text {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.coverage-request-card-text-2 {
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.coverage-request-card-size-calendardays {
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  color: oklch(54.1% 0.281 293.009);
+}
+
+.coverage-request-card-size-clock {
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  color: oklch(60% 0.118 184.704);
+}
+
+.coverage-request-card-has-requested-you-to-manage-text {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.coverage-request-card-ol {
+  margin-top: 0.75rem;
+}
+
+:where(.coverage-request-card-ol > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.5rem * var(--space-y-reverse));
+  margin-block-end: calc(0.5rem * calc(1 - var(--space-y-reverse)));
+}
+
+:where(.coverage-request-card-item > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.25rem * var(--space-y-reverse));
+  margin-block-end: calc(0.25rem * calc(1 - var(--space-y-reverse)));
+}
+
+.coverage-request-card-item {
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(96.9% 0.016 293.756);
+  padding-inline: 0.75rem;
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.coverage-request-card-heading-2 {
+  font-weight: 600;
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.coverage-request-card-text-3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.coverage-request-card-row {
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.coverage-request-card-label {
+  border-radius: calc(infinity * 1px);
+  padding-inline: 0.625rem;
+  padding-block: 0.125rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 600;
+}
+
+.coverage-request-card-label-sent {
+  text-transform: uppercase;
+}
+
+.coverage-request-card-grid {
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.coverage-request-card-panel-sent {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.coverage-request-card-panel-not-sent {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.coverage-request-card-card-2 {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  background-color: #fff;
+  padding: 1rem;
+}
+
+.coverage-request-card-card-assigned {
+  border-color: oklch(90.2% 0.063 306.703);
+}
+
+.coverage-request-card-card-not-assigned {
+  border-color: oklch(96.8% 0.007 247.896);
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.coverage-request-card-row-2 {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.coverage-request-card-panel {
+  min-width: 0px;
+}
+
+.coverage-request-card-text-4 {
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 700;
+}
+
+.coverage-request-card-text-assigned {
+  color: oklch(43.8% 0.218 303.724);
+}
+
+.coverage-request-card-text-not-assigned {
+  color: oklch(20.8% 0.042 265.755);
+}
+
+.coverage-request-card-text-5 {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(55.4% 0.046 257.417);
+}
+
+.coverage-request-card-label-2 {
+  flex-shrink: 0;
+  border-radius: calc(infinity * 1px);
+  padding-inline: 0.625rem;
+  padding-block: 0.25rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 600;
+}
+
+.coverage-request-card-text-6 {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(37.2% 0.044 257.287);
+}
+
+.coverage-request-card-panel-2 {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+:where(.coverage-request-card-panel-2 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.125rem * var(--space-y-reverse));
+  margin-block-end: calc(0.125rem * calc(1 - var(--space-y-reverse)));
+}
+
+.coverage-request-card-service-provider-text {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  color: oklch(44.6% 0.043 257.281);
+}
+
+.coverage-request-card-row-3 {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.coverage-request-card-button {
+  border-radius: calc(var(--radius) + 4px);
+  background-color: oklch(52.7% 0.154 150.069);
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  color: #fff;
+}
+
+.coverage-request-card-button:disabled {
+  opacity: 60%;
+}
+
+.coverage-request-card-button-2 {
+  border-radius: calc(var(--radius) + 4px);
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(88.5% 0.062 18.334);
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  color: oklch(50.5% 0.213 27.518);
+}
+
+.coverage-request-card-button-2:disabled {
+  opacity: 60%;
+}

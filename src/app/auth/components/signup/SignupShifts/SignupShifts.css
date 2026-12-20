@@ -1,0 +1,311 @@
+.signup-shifts-panel {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: #fff;
+  padding: 1rem;
+  --shadow: 0 1px 3px 0 var(--shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--shadow-color, rgb(0 0 0 / 0.1));
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+}
+
+.signup-shifts-text {
+  margin-bottom: 0.75rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  color: oklch(70.4% 0.04 256.788);
+}
+
+:where(.signup-shifts-panel-2 > :not(:last-child)) {
+  --space-y-reverse: 0;
+  margin-block-start: calc(0.625rem * var(--space-y-reverse));
+  margin-block-end: calc(0.625rem * calc(1 - var(--space-y-reverse)));
+}
+
+.signup-shifts-panel-3 {
+  border-radius: 1rem;
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(96.8% 0.007 247.896);
+  background-color: oklch(98.4% 0.003 247.858);
+  padding: 0.75rem;
+}
+
+.signup-shifts-row {
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.signup-shifts-row-2 {
+  display: flex;
+  height: 1.5rem;
+  width: 1.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  background-color: oklch(95.3% 0.051 180.801);
+}
+
+.signup-shifts-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: oklch(60% 0.118 184.704);
+}
+
+.signup-shifts-panel-4 {
+  min-width: 0px;
+  flex: 1;
+}
+
+.signup-shifts-shift-name-label {
+  margin-bottom: 0.25rem;
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: oklch(55.4% 0.046 257.417);
+  text-transform: uppercase;
+}
+
+.signup-shifts-text-field {
+  width: 100%;
+  border-radius: calc(var(--radius) + 4px);
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(92.9% 0.013 255.508);
+  background-color: #fff;
+  padding-inline: 0.75rem;
+  padding-block: 0.5rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 600;
+  color: oklch(37.2% 0.044 257.287);
+  --outline-style: none;
+  outline-style: none;
+}
+
+.signup-shifts-text-field:focus {
+  --ring-shadow: var(--ring-inset,) 0 0 0 calc(2px + var(--ring-offset-width)) var(--ring-color, currentcolor);
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+  --ring-color: oklch(85.5% 0.138 181.071);
+}
+
+.signup-shifts-button {
+  margin-top: 1rem;
+  display: flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius);
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(93.6% 0.032 17.717);
+  background-color: oklch(97.1% 0.013 17.38);
+  transition-property: all;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .signup-shifts-button:hover {
+    background-color: oklch(93.6% 0.032 17.717);
+  }
+}
+
+.signup-shifts-button:active {
+  --scale-x: 90%;
+  --scale-y: 90%;
+  scale: var(--scale-x) var(--scale-y);
+}
+
+.signup-shifts-size-x {
+  height: 0.875rem;
+  width: 0.875rem;
+  color: oklch(70.4% 0.191 22.216);
+}
+
+.signup-shifts-row-3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.signup-shifts-panel-5 {
+  position: relative;
+  flex: 1;
+}
+
+.signup-shifts-size-clock {
+  pointer-events: none;
+  position: absolute;
+  top: calc(1/2 * 100%);
+  left: 0.625rem;
+  height: 0.875rem;
+  width: 0.875rem;
+  --translate-y: calc(calc(1/2 * 100%) * -1);
+  translate: var(--translate-x) var(--translate-y);
+  color: oklch(70.4% 0.14 182.503);
+}
+
+.signup-shifts-time-field {
+  width: 100%;
+  border-radius: calc(var(--radius) + 4px);
+  border-style: var(--border-style);
+  border-width: 1px;
+  border-color: oklch(92.9% 0.013 255.508);
+  background-color: #fff;
+  padding-block: 0.625rem;
+  padding-right: 0.5rem;
+  padding-left: 2rem;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 600;
+  color: oklch(37.2% 0.044 257.287);
+}
+
+.signup-shifts-time-field:focus {
+  border-color: oklch(77.7% 0.152 181.912);
+  --ring-shadow: var(--ring-inset,) 0 0 0 calc(2px + var(--ring-offset-width)) var(--ring-color, currentcolor);
+  box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
+  --ring-color: oklch(85.5% 0.138 181.071);
+  --outline-style: none;
+  outline-style: none;
+}
+
+.signup-shifts-to-label {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  line-height: var(--leading, calc(1 / 0.75));
+  font-weight: 700;
+  color: oklch(70.4% 0.04 256.788);
+}
+
+.signup-shifts-panel-6 {
+  margin-top: 0.75rem;
+}
+
+.signup-shifts-row-4 {
+  margin-bottom: 0.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.signup-shifts-service-days-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  color: oklch(55.4% 0.046 257.417);
+  text-transform: uppercase;
+}
+
+.signup-shifts-row-5 {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.signup-shifts-button-2 {
+  border-radius: calc(var(--radius) - 2px);
+  background-color: oklch(96.8% 0.007 247.896);
+  padding-inline: 0.5rem;
+  padding-block: 0.125rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: oklch(44.6% 0.043 257.281);
+}
+
+@media (hover: hover) {
+  .signup-shifts-button-2:hover {
+    background-color: oklch(95.3% 0.051 180.801);
+    color: oklch(51.1% 0.096 186.391);
+  }
+}
+
+.signup-shifts-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+
+.signup-shifts-button-3 {
+  border-radius: var(--radius);
+  border-style: var(--border-style);
+  border-width: 2px;
+  padding-block: 0.375rem;
+  font-size: 11px;
+  font-weight: 700;
+  transition-property: all;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+.signup-shifts-button-on {
+  border-color: oklch(60% 0.118 184.704);
+  background-color: oklch(60% 0.118 184.704);
+  color: #fff;
+}
+
+.signup-shifts-button-not-on {
+  border-color: oklch(92.9% 0.013 255.508);
+  background-color: #fff;
+  color: oklch(55.4% 0.046 257.417);
+}
+
+@media (hover: hover) {
+  .signup-shifts-button-not-on:hover {
+    border-color: oklch(85.5% 0.138 181.071);
+  }
+}
+
+.signup-shifts-select-at-least-one-day-text {
+  margin-top: 0.25rem;
+  font-size: 10px;
+  font-weight: 600;
+  color: oklch(63.7% 0.237 25.331);
+}
+
+.signup-shifts-button-4 {
+  margin-top: 0.75rem;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: calc(var(--radius) + 4px);
+  border-style: dashed;
+  border-width: 2px;
+  --border-style: dashed;
+  border-color: oklch(85.5% 0.138 181.071);
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+  line-height: var(--leading, calc(1.25 / 0.875));
+  font-weight: 600;
+  color: oklch(60% 0.118 184.704);
+  transition-property: all;
+  transition-timing-function: var(--ease, cubic-bezier(0.4, 0, 0.2, 1));
+  transition-duration: var(--duration, 150ms);
+}
+
+@media (hover: hover) {
+  .signup-shifts-button-4:hover {
+    background-color: oklch(98.4% 0.014 180.72);
+  }
+}
+
+.signup-shifts-button-4:active {
+  --scale-x: 95%;
+  --scale-y: 95%;
+  scale: var(--scale-x) var(--scale-y);
+}
+
+.signup-shifts-size-plus {
+  height: 1rem;
+  width: 1rem;
+}

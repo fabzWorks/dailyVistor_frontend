@@ -1,0 +1,81 @@
+.login-test-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  font-family: system-ui, sans-serif;
+  padding: 16px;
+}
+
+.login-test-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  box-sizing: border-box;
+}
+
+.login-test-title {
+  margin: 0 0 20px;
+  font-size: 24px;
+}
+
+.login-test-label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 6px;
+  color: #374151;
+}
+
+.login-test-input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.login-test-button {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #1d4ed8;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.login-test-success {
+  color: #15803d;
+  font-weight: 600;
+  margin-top: 16px;
+  margin-bottom: 0;
+}
+
+.login-test-output {
+  margin-top: 8px;
+  padding: 12px;
+  background: #f3f4f6;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+.login-test-error-box {
+  margin-top: 16px;
+  padding: 12px;
+  background: #fee2e2;
+  color: #991b1b;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.login-test-button:disabled {
+  opacity: 0.6;
+}

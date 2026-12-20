@@ -1,0 +1,3178 @@
+{
+  "info": {
+    "name": "Smart Visitor Management - Postman Collection",
+    "description": "Requests used by the Smart Visitor Management frontend, plus its documented catalog connection check.\n\nStart the ASP.NET API and MySQL. Open the collection Variables tab. apiBaseUrl defaults to http://127.0.0.1:5298/api. To test via the Next.js proxy, change it to http://localhost:3000/api.\n\nSuggested order: List Services and Read Project Clock; register or log in as both roles; get the provider profile ID; create a shift and save a price; find the provider; create and accept a service request; then try delivery, notifications and payments.\n\nEmails, passwords, dates and coordinates are fictional examples. Blank IDs should come from your own test database. Signup and login save residentId or providerUserId and the current userId. Provider lookup, shift creation, booking and acceptance save the IDs used by later requests.\n\nThe clock settings and mutating requests change data. Send those requests individually against a disposable local database. Accept/reject examples for the same record are alternative outcomes. Review the dates and IDs before sending.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "apiBaseUrl",
+      "value": "http://127.0.0.1:5298/api",
+      "type": "string",
+      "description": "ASP.NET API base. Use http://localhost:3000/api instead to test through Next.js."
+    },
+    {
+      "key": "backendOrigin",
+      "value": "http://127.0.0.1:5298",
+      "type": "string",
+      "description": "ASP.NET origin without /api. Used by the local Project Clock settings request."
+    },
+    {
+      "key": "frontendOrigin",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "Local frontend origin for the Project Clock settings request."
+    },
+    {
+      "key": "residentEmail",
+      "value": "resident.postman@example.com",
+      "type": "string",
+      "description": "Fictional test address. Change it if already registered."
+    },
+    {
+      "key": "providerEmail",
+      "value": "provider.postman@example.com",
+      "type": "string",
+      "description": "Fictional provider test address. Change it if already registered."
+    },
+    {
+      "key": "residentPassword",
+      "value": "PostmanDemo123!",
+      "type": "string",
+      "description": "Example for a new disposable test account. Use a private Postman environment for any real credential."
+    },
+    {
+      "key": "providerPassword",
+      "value": "PostmanDemo123!",
+      "type": "string",
+      "description": "Example for a new disposable provider account. Use a private Postman environment for any real credential."
+    },
+    {
+      "key": "newPassword",
+      "value": "PostmanNewDemo123!",
+      "type": "string",
+      "description": "Example profile-password change for a disposable account."
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string",
+      "description": "Actor user ID. Successful signup or login saves the last signed-in account here. Use the owner ID for reads, updates and deletes."
+    },
+    {
+      "key": "residentId",
+      "value": "",
+      "type": "string",
+      "description": "Resident account user ID. Saved by resident signup or login."
+    },
+    {
+      "key": "providerUserId",
+      "value": "",
+      "type": "string",
+      "description": "Provider account user ID. Saved by provider signup or login. Distinct from providerId."
+    },
+    {
+      "key": "providerId",
+      "value": "",
+      "type": "string",
+      "description": "Provider profile ID. Run Providers, Shifts and Catalog > Get Provider by User."
+    },
+    {
+      "key": "serviceId",
+      "value": "1",
+      "type": "string",
+      "description": "Sample service from the local catalog. 1 is Milk Delivery."
+    },
+    {
+      "key": "productId",
+      "value": "1",
+      "type": "string",
+      "description": "Sample product from the local milk catalog. 1 is Cow Milk."
+    },
+    {
+      "key": "shiftId",
+      "value": "",
+      "type": "string",
+      "description": "ID returned by Create Shift or shown under List Provider Shifts."
+    },
+    {
+      "key": "requestId",
+      "value": "",
+      "type": "string",
+      "description": "ID returned by Create Service Request or shown in Provider Service Requests."
+    },
+    {
+      "key": "subscriptionId",
+      "value": "",
+      "type": "string",
+      "description": "ID returned by Accept Service Request or shown in subscription lists."
+    },
+    {
+      "key": "notificationId",
+      "value": "",
+      "type": "string",
+      "description": "Select a notificationId from List Notifications for userId."
+    },
+    {
+      "key": "alternateId",
+      "value": "",
+      "type": "string",
+      "description": "Alternate record ID from Add Manual Alternate or List Alternates. For coverage, select a linked alternate."
+    },
+    {
+      "key": "inviteeId",
+      "value": "",
+      "type": "string",
+      "description": "Another nearby account of the same role. Read it from Nearby Alternates."
+    },
+    {
+      "key": "invitationId",
+      "value": "",
+      "type": "string",
+      "description": "A pending invitation ID from List Alternate Invitations."
+    },
+    {
+      "key": "alternateUserId",
+      "value": "",
+      "type": "string",
+      "description": "User ID of the alternate receiving coverage. Distinct from alternateId."
+    },
+    {
+      "key": "oosId",
+      "value": "",
+      "type": "string",
+      "description": "Out of Station period ID, returned by the create request or listed by the dashboard coverage endpoint."
+    },
+    {
+      "key": "role",
+      "value": "RESIDENT",
+      "type": "string",
+      "description": "Use RESIDENT or PROVIDER for the actor, as appropriate."
+    },
+    {
+      "key": "radiusMeters",
+      "value": "5000",
+      "type": "string",
+      "description": "Nearby search distance in metres."
+    },
+    {
+      "key": "price",
+      "value": "180",
+      "type": "string",
+      "description": "Sample product price in PKR."
+    },
+    {
+      "key": "amount",
+      "value": "180",
+      "type": "string",
+      "description": "Example payment amount in PKR. Replace with the unpaid balance before requesting payment."
+    },
+    {
+      "key": "startDate",
+      "value": "2027-01-04",
+      "type": "string",
+      "description": "Example subscription start date (YYYY-MM-DD). Set it to a usable date for your project clock and schedule."
+    },
+    {
+      "key": "visitDate",
+      "value": "2027-01-04",
+      "type": "string",
+      "description": "Example visit date (YYYY-MM-DD). Read Project Clock updates it from the backend."
+    },
+    {
+      "key": "adjustmentDate",
+      "value": "2027-01-05",
+      "type": "string",
+      "description": "Example date for service adjustment and Out of Station tests. Pick a scheduled service day."
+    },
+    {
+      "key": "year",
+      "value": "2027",
+      "type": "string",
+      "description": "Attendance year. Read Project Clock updates it."
+    },
+    {
+      "key": "month",
+      "value": "1",
+      "type": "string",
+      "description": "Attendance month, 1 to 12. Read Project Clock updates it."
+    },
+    {
+      "key": "billingMonth",
+      "value": "2027-01",
+      "type": "string",
+      "description": "Monthly billing period (YYYY-MM). Read Project Clock updates it."
+    },
+    {
+      "key": "testLocalTime",
+      "value": "2027-01-04T08:00:00",
+      "type": "string",
+      "description": "Optional local demo clock setting in Pakistan time. Follow with Read Project Clock and reset after testing."
+    },
+    {
+      "key": "originLat",
+      "value": "33.6844",
+      "type": "string",
+      "description": "Example map start latitude."
+    },
+    {
+      "key": "originLng",
+      "value": "73.0479",
+      "type": "string",
+      "description": "Example map start longitude."
+    },
+    {
+      "key": "destinationLat",
+      "value": "33.6938",
+      "type": "string",
+      "description": "Example map destination latitude."
+    },
+    {
+      "key": "destinationLng",
+      "value": "73.0652",
+      "type": "string",
+      "description": "Example map destination longitude."
+    },
+    {
+      "key": "tileBaseUrl",
+      "value": "https://tile.openstreetmap.org",
+      "type": "string",
+      "description": "Default Leaflet tile host. Replace with your configured tile host if needed."
+    }
+  ],
+  "item": [
+    {
+      "name": "00 Start Here",
+      "description": "Run read-only checks first. See the collection overview for the recommended booking flow.",
+      "item": [
+        {
+          "name": "List Services - Connection Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/catalog/services",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "catalog",
+                "services"
+              ]
+            },
+            "description": "Verifies that ASP.NET can read MySQL. This is the connection check documented in the project README."
+          },
+          "response": [
+            {
+              "name": "Example response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiBaseUrl}}/catalog/services",
+                  "host": [
+                    "{{apiBaseUrl}}"
+                  ],
+                  "path": [
+                    "catalog",
+                    "services"
+                  ]
+                },
+                "description": "Verifies that ASP.NET can read MySQL. This is the connection check documented in the project README."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"ServiceId\": 2,\n    \"Service\": \"Garbage Collection\"\n  },\n  {\n    \"ServiceId\": 1,\n    \"Service\": \"Milk Delivery\"\n  },\n  {\n    \"ServiceId\": 3,\n    \"Service\": \"Newspaper Delivery\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Read Project Clock",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/project-clock",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "project-clock"
+              ]
+            },
+            "description": "Shows the application time. The test script copies the returned date into visitDate, year, month and billingMonth. Review startDate and adjustmentDate separately."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const reading = pm.response.json();",
+                  "    const date = String(reading.localTime ?? \"\").slice(0, 10);",
+                  "    if (/^\\d{4}-\\d{2}-\\d{2}$/.test(date)) {",
+                  "        pm.collectionVariables.set(\"visitDate\", date);",
+                  "        pm.collectionVariables.set(\"year\", date.slice(0, 4));",
+                  "        pm.collectionVariables.set(\"month\", String(Number(date.slice(5, 7))));",
+                  "        pm.collectionVariables.set(\"billingMonth\", date.slice(0, 7));",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiBaseUrl}}/project-clock",
+                  "host": [
+                    "{{apiBaseUrl}}"
+                  ],
+                  "path": [
+                    "project-clock"
+                  ]
+                },
+                "description": "Shows the application time. The test script copies the returned date into visitDate, year, month and billingMonth. Review startDate and adjustmentDate separately."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"localTime\": \"2027-01-04T08:00:00+05:00\",\n  \"timeZone\": \"Asia/Karachi\",\n  \"revision\": \"sample-revision\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 Auth and Profiles",
+      "description": "Use separate resident and provider accounts. IDs captured from signup and login are available under collection Variables.",
+      "item": [
+        {
+          "name": "Register Resident",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/auth/register",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Run once per email in your test database. Stores the resident account and its address.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"Postman Demo Resident\",\n  \"userEmail\": \"{{residentEmail}}\",\n  \"userPassword\": \"{{residentPassword}}\",\n  \"role\": \"RESIDENT\",\n  \"gender\": \"Other\",\n  \"contactNo\": \"03000000000\",\n  \"country\": \"Pakistan\",\n  \"province\": \"Punjab\",\n  \"city\": \"Rawalpindi\",\n  \"area\": \"Satellite Town\",\n  \"addressLine\": \"Demo Resident Address\",\n  \"latitude\": 33.619,\n  \"longitude\": 73.069\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"residentId\", String(values.userid));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"userId\", String(values.userid));",
+                  "    if (values.role != null) pm.collectionVariables.set(\"role\", String(values.role));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log In as Resident",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/auth/login",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Use the credentials of this role. On success, the test script saves the account ID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{residentEmail}}\",\n  \"password\": \"{{residentPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"residentId\", String(values.userid));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"userId\", String(values.userid));",
+                  "    if (values.role != null) pm.collectionVariables.set(\"role\", String(values.role));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register Provider",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/auth/register",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Run once per email in your test database. After registration, look up the provider ID, create a shift and save a product price.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"Postman Demo Provider\",\n  \"userEmail\": \"{{providerEmail}}\",\n  \"userPassword\": \"{{providerPassword}}\",\n  \"role\": \"PROVIDER\",\n  \"gender\": \"Other\",\n  \"contactNo\": \"03000000000\",\n  \"country\": \"Pakistan\",\n  \"province\": \"Punjab\",\n  \"city\": \"Rawalpindi\",\n  \"area\": \"Satellite Town\",\n  \"addressLine\": \"Demo Provider Address\",\n  \"latitude\": 33.62,\n  \"longitude\": 73.07,\n  \"serviceId\": {{serviceId}},\n  \"serviceRadiusKm\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"providerUserId\", String(values.userid));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"userId\", String(values.userid));",
+                  "    if (values.role != null) pm.collectionVariables.set(\"role\", String(values.role));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Log In as Provider",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/auth/login",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Use the credentials of this role. On success, the test script saves the account ID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{providerEmail}}\",\n  \"password\": \"{{providerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"providerUserId\", String(values.userid));",
+                  "    if (values.userid != null) pm.collectionVariables.set(\"userId\", String(values.userid));",
+                  "    if (values.role != null) pm.collectionVariables.set(\"role\", String(values.role));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/user/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "user",
+                "{{userId}}"
+              ]
+            },
+            "description": "Uses the account user ID."
+          }
+        },
+        {
+          "name": "List User Addresses",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/address/user/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "address",
+                "user",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update User Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/user/{{userId}}/profile?userName=Postman%20Demo%20Updated&gender=Other&contactNo=03000000000",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "user",
+                "{{userId}}",
+                "profile"
+              ],
+              "query": [
+                {
+                  "key": "userName",
+                  "value": "Postman Demo Updated",
+                  "description": "Required."
+                },
+                {
+                  "key": "gender",
+                  "value": "Other",
+                  "description": "Optional."
+                },
+                {
+                  "key": "contactNo",
+                  "value": "03000000000",
+                  "description": "Optional."
+                },
+                {
+                  "key": "userEmail",
+                  "value": "{{residentEmail}}",
+                  "description": "Optional. Use the email of this account. Enable only when needed.",
+                  "disabled": true
+                },
+                {
+                  "key": "country",
+                  "value": "Pakistan",
+                  "description": "Optional address field.",
+                  "disabled": true
+                },
+                {
+                  "key": "province",
+                  "value": "Punjab",
+                  "description": "Optional address field.",
+                  "disabled": true
+                },
+                {
+                  "key": "city",
+                  "value": "Rawalpindi",
+                  "description": "Optional address field.",
+                  "disabled": true
+                },
+                {
+                  "key": "area",
+                  "value": "Satellite Town",
+                  "description": "Optional address field.",
+                  "disabled": true
+                },
+                {
+                  "key": "addressLine",
+                  "value": "Demo Test Address",
+                  "description": "Optional address field.",
+                  "disabled": true
+                },
+                {
+                  "key": "latitude",
+                  "value": "33.6190",
+                  "description": "Optional address field.",
+                  "disabled": true
+                },
+                {
+                  "key": "longitude",
+                  "value": "73.0690",
+                  "description": "Optional address field.",
+                  "disabled": true
+                },
+                {
+                  "key": "serviceRadiusKm",
+                  "value": "5",
+                  "description": "Provider only.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "The profile fields use query parameters. Disabled Params are optional. Use the separate password example to send a JSON newPassword."
+          }
+        },
+        {
+          "name": "Change Profile Password Example",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/user/{{userId}}/profile?userName=Postman%20Demo%20Updated",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "user",
+                "{{userId}}",
+                "profile"
+              ],
+              "query": [
+                {
+                  "key": "userName",
+                  "value": "Postman Demo Updated",
+                  "description": "Required by the profile endpoint."
+                }
+              ]
+            },
+            "description": "Use on a disposable account. Update the matching login variable if you want to log in again with this password.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newPassword\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Providers, Shifts and Catalog",
+      "description": "Set up a provider with a shift and at least one offered product before testing the resident provider search.",
+      "item": [
+        {
+          "name": "Get Provider by User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/serviceprovider/user/{{providerUserId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "serviceprovider",
+                "user",
+                "{{providerUserId}}"
+              ]
+            },
+            "description": "Use the provider account user ID. The test script saves the separate provider profile ID."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.providerid != null) pm.collectionVariables.set(\"providerId\", String(values.providerid));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Provider by Provider ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/serviceprovider/{{providerId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "serviceprovider",
+                "{{providerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Catalog Products for Service",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/catalog/products?serviceId={{serviceId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "catalog",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "serviceId",
+                  "value": "{{serviceId}}",
+                  "description": "Optional to filter products to this service."
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "Example response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiBaseUrl}}/catalog/products?serviceId={{serviceId}}",
+                  "host": [
+                    "{{apiBaseUrl}}"
+                  ],
+                  "path": [
+                    "catalog",
+                    "products"
+                  ],
+                  "query": [
+                    {
+                      "key": "serviceId",
+                      "value": "{{serviceId}}",
+                      "description": "Optional to filter products to this service."
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"ProductId\": 1,\n    \"ServiceId\": 1,\n    \"ProductName\": \"Cow Milk\",\n    \"Unit\": \"L\",\n    \"Language\": null\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "List Provider Prices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/catalog/providers/{{providerId}}/prices",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "catalog",
+                "providers",
+                "{{providerId}}",
+                "prices"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save Product Price",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/catalog/providers/{{providerId}}/prices?productId={{productId}}&price={{price}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "catalog",
+                "providers",
+                "{{providerId}}",
+                "prices"
+              ],
+              "query": [
+                {
+                  "key": "productId",
+                  "value": "{{productId}}"
+                },
+                {
+                  "key": "price",
+                  "value": "{{price}}"
+                }
+              ]
+            },
+            "description": "Adds or updates this product in the provider price list."
+          }
+        },
+        {
+          "name": "Remove Product Price",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/catalog/providers/{{providerId}}/prices/{{productId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "catalog",
+                "providers",
+                "{{providerId}}",
+                "prices",
+                "{{productId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Provider Shifts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/shift/provider/{{providerId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "shift",
+                "provider",
+                "{{providerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Shift",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/shift",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "shift"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"providerId\": {{providerId}},\n  \"startTime\": \"07:00\",\n  \"endTime\": \"10:00\",\n  \"days\": \"Mon,Tue,Wed,Thu,Fri,Sat,Sun\",\n  \"label\": \"Postman Morning Shift\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.shiftid != null) pm.collectionVariables.set(\"shiftId\", String(values.shiftid));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Shift",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/shift/{{shiftId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "shift",
+                "{{shiftId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"providerId\": {{providerId}},\n  \"startTime\": \"07:00\",\n  \"endTime\": \"10:00\",\n  \"days\": \"Mon,Tue,Wed,Thu,Fri,Sat,Sun\",\n  \"label\": \"Postman Updated Morning Shift\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Shift",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/shift/{{shiftId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "shift",
+                "{{shiftId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Booking and Subscriptions",
+      "description": "Run Find Matching Providers, Create Service Request, then Accept or Reject. Accept and reject are alternative outcomes for a pending request.",
+      "item": [
+        {
+          "name": "Find Matching Providers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/serviceprovider/find-provider",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "serviceprovider",
+                "find-provider"
+              ]
+            },
+            "description": "Use a valid resident address and a nearby provider with a matching shift and an active price for Cow Milk. For another service, edit serviceType and selectedProducts.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"residentId\": {{residentId}},\n  \"startDate\": \"{{startDate}}\",\n  \"serviceType\": \"Milkman\",\n  \"selectedDays\": [\n    \"Mon\",\n    \"Tue\",\n    \"Wed\",\n    \"Thu\",\n    \"Fri\",\n    \"Sat\",\n    \"Sun\"\n  ],\n  \"fromTime\": \"07:30\",\n  \"toTime\": \"09:00\",\n  \"selectedProducts\": [\n    \"Cow Milk\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create Service Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/servicerequest/create",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "servicerequest",
+                "create"
+              ]
+            },
+            "description": "Saves the selected service and schedule. The test script saves requestId from the response.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"residentId\": {{residentId}},\n  \"startDate\": \"{{startDate}}\",\n  \"serviceType\": \"Milkman\",\n  \"selectedDays\": [\n    \"Mon\",\n    \"Tue\",\n    \"Wed\",\n    \"Thu\",\n    \"Fri\",\n    \"Sat\",\n    \"Sun\"\n  ],\n  \"fromTime\": \"07:30\",\n  \"toTime\": \"09:00\",\n  \"providerId\": {{providerId}},\n  \"notes\": \"Cow Milk (1) • Note: Please leave at the gate.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.requestid != null) pm.collectionVariables.set(\"requestId\", String(values.requestid));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiBaseUrl}}/servicerequest/create",
+                  "host": [
+                    "{{apiBaseUrl}}"
+                  ],
+                  "path": [
+                    "servicerequest",
+                    "create"
+                  ]
+                },
+                "description": "Saves the selected service and schedule. The test script saves requestId from the response.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"residentId\": {{residentId}},\n  \"startDate\": \"{{startDate}}\",\n  \"serviceType\": \"Milkman\",\n  \"selectedDays\": [\n    \"Mon\",\n    \"Tue\",\n    \"Wed\",\n    \"Thu\",\n    \"Fri\",\n    \"Sat\",\n    \"Sun\"\n  ],\n  \"fromTime\": \"07:30\",\n  \"toTime\": \"09:00\",\n  \"providerId\": {{providerId}},\n  \"notes\": \"Cow Milk (1) • Note: Please leave at the gate.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Service request sent successfully\",\n  \"requestId\": 42,\n  \"status\": \"PENDING\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Provider Service Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/servicerequest/provider/{{providerId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "servicerequest",
+                "provider",
+                "{{providerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Accept Service Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/servicerequest/{{requestId}}/accept",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "servicerequest",
+                "{{requestId}}",
+                "accept"
+              ]
+            },
+            "description": "Use a pending request. Creates the subscription and saves subscriptionId from the response."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.subscriptionid != null) pm.collectionVariables.set(\"subscriptionId\", String(values.subscriptionid));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Example response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{apiBaseUrl}}/servicerequest/{{requestId}}/accept",
+                  "host": [
+                    "{{apiBaseUrl}}"
+                  ],
+                  "path": [
+                    "servicerequest",
+                    "{{requestId}}",
+                    "accept"
+                  ]
+                },
+                "description": "Use a pending request. Creates the subscription and saves subscriptionId from the response."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"message\": \"Request accepted and subscription activated!\",\n  \"subscriptionId\": 60\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject Service Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/servicerequest/{{requestId}}/reject",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "servicerequest",
+                "{{requestId}}",
+                "reject"
+              ]
+            },
+            "description": "Use a different pending request if the previous request was accepted."
+          }
+        },
+        {
+          "name": "List Resident Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/subscriptions/resident/{{residentId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                "resident",
+                "{{residentId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Provider Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/subscriptions/provider/{{providerId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                "provider",
+                "{{providerId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Subscription Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/subscriptions/{{subscriptionId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                "{{subscriptionId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel Subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/subscriptions/{{subscriptionId}}/cancel",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "subscriptions",
+                "{{subscriptionId}}",
+                "cancel"
+              ]
+            },
+            "description": "Changes the subscription state. Use a disposable subscription and check its outstanding payment state first."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Deliveries and Attendance",
+      "description": "Use a subscription that is active and scheduled on the selected service day. The backend uses Project Clock time for visit rules.",
+      "item": [
+        {
+          "name": "List Resident Deliveries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/resident/{{residentId}}?date={{visitDate}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "resident",
+                "{{residentId}}"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{visitDate}}",
+                  "description": "Optional date filter. Disable to use the backend default."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Provider Deliveries",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/today/{{providerId}}?date={{visitDate}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "today",
+                "{{providerId}}"
+              ],
+              "query": [
+                {
+                  "key": "date",
+                  "value": "{{visitDate}}",
+                  "description": "Optional date filter. Disable to use the backend default."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Monthly Attendance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/subscription/{{subscriptionId}}?year={{year}}&month={{month}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "subscription",
+                "{{subscriptionId}}"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "{{year}}"
+                },
+                {
+                  "key": "month",
+                  "value": "{{month}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Start Delivery Trip",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/start-trip?subscriptionId={{subscriptionId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "start-trip"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                }
+              ]
+            },
+            "description": "Use during the scheduled delivery window."
+          }
+        },
+        {
+          "name": "Send Near-Arrival Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/proximity-alert?subscriptionId={{subscriptionId}}&etaMinutes=3",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "proximity-alert"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "etaMinutes",
+                  "value": "3"
+                }
+              ]
+            },
+            "description": "Use for a trip in progress. The backend decides whether to send a notification."
+          }
+        },
+        {
+          "name": "Mark Delivery Arrived",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/visit?subscriptionId={{subscriptionId}}&visitStatus=ARRIVED&visitDate={{visitDate}}&markedBy=PROVIDER",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "visit"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "visitStatus",
+                  "value": "ARRIVED"
+                },
+                {
+                  "key": "visitDate",
+                  "value": "{{visitDate}}"
+                },
+                {
+                  "key": "markedBy",
+                  "value": "PROVIDER"
+                },
+                {
+                  "key": "notes",
+                  "value": "Postman visit example.",
+                  "description": "Optional.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Use on a scheduled delivery date. Approve and decline demonstrate separate resident outcomes."
+          }
+        },
+        {
+          "name": "Approve Delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/visit?subscriptionId={{subscriptionId}}&visitStatus=APPROVED&visitDate={{visitDate}}&markedBy=RESIDENT",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "visit"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "visitStatus",
+                  "value": "APPROVED"
+                },
+                {
+                  "key": "visitDate",
+                  "value": "{{visitDate}}"
+                },
+                {
+                  "key": "markedBy",
+                  "value": "RESIDENT"
+                },
+                {
+                  "key": "notes",
+                  "value": "Postman visit example.",
+                  "description": "Optional.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Use on a scheduled delivery date. Approve and decline demonstrate separate resident outcomes."
+          }
+        },
+        {
+          "name": "Decline Delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/visit?subscriptionId={{subscriptionId}}&visitStatus=DECLINED&visitDate={{visitDate}}&markedBy=RESIDENT",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "visit"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "visitStatus",
+                  "value": "DECLINED"
+                },
+                {
+                  "key": "visitDate",
+                  "value": "{{visitDate}}"
+                },
+                {
+                  "key": "markedBy",
+                  "value": "RESIDENT"
+                },
+                {
+                  "key": "notes",
+                  "value": "Postman visit example.",
+                  "description": "Optional.",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Use on a scheduled delivery date. Approve and decline demonstrate separate resident outcomes."
+          }
+        },
+        {
+          "name": "Save Delivery Instructions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/instructions?subscriptionId={{subscriptionId}}&date={{visitDate}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "instructions"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{visitDate}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"instructions\": \"Please leave the delivery at the gate.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Pending Day Adjustments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/adjustment-requests/user/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "adjustment-requests",
+                "user",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request Quantity Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/request-adjustment?subscriptionId={{subscriptionId}}&date={{adjustmentDate}}&quantity=2&notes=Two%20litres%20please.&isSkipped=false",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "request-adjustment"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "quantity",
+                  "value": "2"
+                },
+                {
+                  "key": "notes",
+                  "value": "Two litres please."
+                },
+                {
+                  "key": "isSkipped",
+                  "value": "false"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request to Skip Service Day",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/request-adjustment?subscriptionId={{subscriptionId}}&date={{adjustmentDate}}&isSkipped=true&notes=Please%20skip%20this%20date.",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "request-adjustment"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "isSkipped",
+                  "value": "true"
+                },
+                {
+                  "key": "notes",
+                  "value": "Please skip this date."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Accept Day Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/respond-adjustment?subscriptionId={{subscriptionId}}&date={{adjustmentDate}}&action=ACCEPT",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "respond-adjustment"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "action",
+                  "value": "ACCEPT"
+                }
+              ]
+            },
+            "description": "Match the subscription ID and date of a pending adjustment. Accept and decline are alternative outcomes."
+          }
+        },
+        {
+          "name": "Decline Day Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/attendance/respond-adjustment?subscriptionId={{subscriptionId}}&date={{adjustmentDate}}&action=DECLINE",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "attendance",
+                "respond-adjustment"
+              ],
+              "query": [
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "date",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "action",
+                  "value": "DECLINE"
+                }
+              ]
+            },
+            "description": "Match the subscription ID and date of a pending adjustment. Accept and decline are alternative outcomes."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Notifications",
+      "description": "Choose a notification ID from the notification list for the same user.",
+      "item": [
+        {
+          "name": "List Notifications for User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/notification/user/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "notification",
+                "user",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/notification/{{notificationId}}/read?userId={{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "notification",
+                "{{notificationId}}",
+                "read"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dismiss Notification",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/notification/{{notificationId}}?userId={{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "notification",
+                "{{notificationId}}"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Alternates and Invitations",
+      "description": "Set role and userId to the account you are testing. Select another nearby user with the same role for invitation tests.",
+      "item": [
+        {
+          "name": "List Alternates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/user/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "user",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Find Nearby Alternates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/nearby?userId={{userId}}&role={{role}}&radiusMeters={{radiusMeters}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "nearby"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                },
+                {
+                  "key": "role",
+                  "value": "{{role}}"
+                },
+                {
+                  "key": "radiusMeters",
+                  "value": "{{radiusMeters}}"
+                }
+              ]
+            },
+            "description": "Return candidates near this user. Select another user for inviteeId."
+          }
+        },
+        {
+          "name": "Add Manual Resident Neighbour",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate?userId={{residentId}}&userRole=RESIDENT&name=Postman%20Example%20Neighbour&phone=03000000000&address=Example%20address%20near%20the%20resident.&alternateType=NEIGHBOUR",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{residentId}}"
+                },
+                {
+                  "key": "userRole",
+                  "value": "RESIDENT"
+                },
+                {
+                  "key": "name",
+                  "value": "Postman Example Neighbour"
+                },
+                {
+                  "key": "phone",
+                  "value": "03000000000"
+                },
+                {
+                  "key": "address",
+                  "value": "Example address near the resident."
+                },
+                {
+                  "key": "alternateType",
+                  "value": "NEIGHBOUR"
+                }
+              ]
+            },
+            "description": "A manual contact entry. For coverage tests requiring a linked account, send and accept an invitation instead."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.alternateid != null) pm.collectionVariables.set(\"alternateId\", String(values.alternateid));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Remove Alternate",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/{{alternateId}}?userId={{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "{{alternateId}}"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Owner of this alternate record."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send Alternate Invitation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/invitations",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "invitations"
+              ]
+            },
+            "description": "Use different user IDs. Find invitationId with List Alternate Invitations after sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requesterId\": {{userId}},\n  \"inviteeId\": {{inviteeId}},\n  \"radiusKm\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List Alternate Invitations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/invitations/user/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "invitations",
+                "user",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Accept Alternate Invitation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/invitations/{{invitationId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "invitations",
+                "{{invitationId}}"
+              ]
+            },
+            "description": "Use the invitee account with a pending invitation.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{inviteeId}},\n  \"status\": \"ACCEPTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reject Alternate Invitation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/invitations/{{invitationId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "invitations",
+                "{{invitationId}}"
+              ]
+            },
+            "description": "Use the invitee account with a pending invitation.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{inviteeId}},\n  \"status\": \"REJECTED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel Alternate Invitation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/alternate/invitations/{{invitationId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "alternate",
+                "invitations",
+                "{{invitationId}}"
+              ]
+            },
+            "description": "Use the requester account.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{userId}},\n  \"status\": \"CANCELLED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Out of Station and Coverage",
+      "description": "Choose an active subscription and a scheduled service date. Use a linked alternate for a coverage request.",
+      "item": [
+        {
+          "name": "List Out of Station Periods",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/outofstation/user/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "outofstation",
+                "user",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Coverage Requests",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/outofstation/delegations/{{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "outofstation",
+                "delegations",
+                "{{userId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Pause Delivery While Away",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/outofstation?userId={{userId}}&userRole={{role}}&subscriptionId={{subscriptionId}}&startDate={{adjustmentDate}}&endDate={{adjustmentDate}}&action=PAUSE",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "outofstation"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                },
+                {
+                  "key": "userRole",
+                  "value": "{{role}}"
+                },
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "startDate",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "action",
+                  "value": "PAUSE"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.oosid != null) pm.collectionVariables.set(\"oosId\", String(values.oosid));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Request Alternate Coverage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/outofstation?userId={{userId}}&userRole={{role}}&subscriptionId={{subscriptionId}}&startDate={{adjustmentDate}}&endDate={{adjustmentDate}}&action=ALTERNATE&alternateId={{alternateId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "outofstation"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}"
+                },
+                {
+                  "key": "userRole",
+                  "value": "{{role}}"
+                },
+                {
+                  "key": "subscriptionId",
+                  "value": "{{subscriptionId}}"
+                },
+                {
+                  "key": "startDate",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "endDate",
+                  "value": "{{adjustmentDate}}"
+                },
+                {
+                  "key": "action",
+                  "value": "ALTERNATE"
+                },
+                {
+                  "key": "alternateId",
+                  "value": "{{alternateId}}",
+                  "description": "ID of the linked alternate record."
+                }
+              ]
+            },
+            "description": "Send coverage to an accepted neighbour or coworker. Requires a valid subscription and linked alternate."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "    const data = pm.response.json();",
+                  "    const values = Object.fromEntries(Object.entries(data).map(([key, value]) => [key.replace(/_/g, \"\").toLowerCase(), value]));",
+                  "    if (values.oosid != null) pm.collectionVariables.set(\"oosId\", String(values.oosid));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Accept Coverage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/outofstation/respond?oosId={{oosId}}&alternateUserId={{alternateUserId}}&action=ACCEPT",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "outofstation",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "oosId",
+                  "value": "{{oosId}}"
+                },
+                {
+                  "key": "alternateUserId",
+                  "value": "{{alternateUserId}}",
+                  "description": "User ID of the recipient."
+                },
+                {
+                  "key": "action",
+                  "value": "ACCEPT"
+                }
+              ]
+            },
+            "description": "Use the recipient user ID, rather than the alternate record ID."
+          }
+        },
+        {
+          "name": "Decline Coverage",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/outofstation/respond?oosId={{oosId}}&alternateUserId={{alternateUserId}}&action=DECLINE",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "outofstation",
+                "respond"
+              ],
+              "query": [
+                {
+                  "key": "oosId",
+                  "value": "{{oosId}}"
+                },
+                {
+                  "key": "alternateUserId",
+                  "value": "{{alternateUserId}}",
+                  "description": "User ID of the recipient."
+                },
+                {
+                  "key": "action",
+                  "value": "DECLINE"
+                }
+              ]
+            },
+            "description": "Use the recipient user ID, rather than the alternate record ID."
+          }
+        },
+        {
+          "name": "Cancel Out of Station Period",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/outofstation/{{oosId}}?userId={{userId}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "outofstation",
+                "{{oosId}}"
+              ],
+              "query": [
+                {
+                  "key": "userId",
+                  "value": "{{userId}}",
+                  "description": "Owner of the period."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Payments",
+      "description": "Use an active subscription with billed attendance. Request payment, report payment as resident, then confirm or reject receipt.",
+      "item": [
+        {
+          "name": "Get Monthly Payment Summary",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/payments/subscription/{{subscriptionId}}?billingMonth={{billingMonth}}",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "subscription",
+                "{{subscriptionId}}"
+              ],
+              "query": [
+                {
+                  "key": "billingMonth",
+                  "value": "{{billingMonth}}",
+                  "description": "Format YYYY-MM."
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Unpaid Balance",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/payments/subscription/{{subscriptionId}}/unpaid",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "subscription",
+                "{{subscriptionId}}",
+                "unpaid"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/payments/request",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "request"
+              ]
+            },
+            "description": "Set amount to the actual unpaid balance. The default is only an example.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": {{subscriptionId}},\n  \"amount\": {{amount}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Resident Reports Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/payments/resident-pay",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "resident-pay"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": {{subscriptionId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Provider Confirms Receipt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/payments/provider-confirm",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "provider-confirm"
+              ]
+            },
+            "description": "Requires a payment pending provider confirmation. Run one of these outcomes for a given payment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": {{subscriptionId}},\n  \"action\": \"CONFIRM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Provider Rejects Receipt",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{apiBaseUrl}}/payments/provider-confirm",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "provider-confirm"
+              ]
+            },
+            "description": "Requires a payment pending provider confirmation. Run one of these outcomes for a given payment.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": {{subscriptionId}},\n  \"action\": \"REJECT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Local Project Clock Settings",
+      "description": "Optional demo controls for a local backend. These requests use the backend origin directly. Reading the clock is in Start Here.",
+      "item": [
+        {
+          "name": "Set Demo Time",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontendOrigin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{backendOrigin}}/project-clock/settings",
+              "host": [
+                "{{backendOrigin}}"
+              ],
+              "path": [
+                "project-clock",
+                "settings"
+              ]
+            },
+            "description": "Changes the local project clock. Use a localhost backend and a local Origin. Run Read Project Clock after this to sync the date variables.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"localTime\": \"{{testLocalTime}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reset Clock to Real Time",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Origin",
+                "value": "{{frontendOrigin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{backendOrigin}}/project-clock/settings",
+              "host": [
+                "{{backendOrigin}}"
+              ],
+              "path": [
+                "project-clock",
+                "settings"
+              ]
+            },
+            "description": "Restores the real project time after a demo. Run Read Project Clock again before testing more deliveries.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"localTime\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Public Map Services",
+      "description": "Optional read-only examples matching the map components. Send individual test requests using the sample coordinates.",
+      "item": [
+        {
+          "name": "Nominatim Address Search",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "User-Agent",
+                "value": "SmartVisitorManagement-PostmanTest/1.0"
+              }
+            ],
+            "url": {
+              "raw": "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&q=Satellite%20Town%2C%20Rawalpindi%2C%20Pakistan",
+              "host": [
+                "nominatim",
+                "openstreetmap",
+                "org"
+              ],
+              "path": [
+                "search"
+              ],
+              "protocol": "https",
+              "query": [
+                {
+                  "key": "format",
+                  "value": "jsonv2"
+                },
+                {
+                  "key": "addressdetails",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                },
+                {
+                  "key": "q",
+                  "value": "Satellite Town, Rawalpindi, Pakistan"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Nominatim Reverse Geocode",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "User-Agent",
+                "value": "SmartVisitorManagement-PostmanTest/1.0"
+              }
+            ],
+            "url": {
+              "raw": "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat={{originLat}}&lon={{originLng}}",
+              "host": [
+                "nominatim",
+                "openstreetmap",
+                "org"
+              ],
+              "path": [
+                "reverse"
+              ],
+              "protocol": "https",
+              "query": [
+                {
+                  "key": "format",
+                  "value": "jsonv2"
+                },
+                {
+                  "key": "lat",
+                  "value": "{{originLat}}"
+                },
+                {
+                  "key": "lon",
+                  "value": "{{originLng}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "OSRM Driving Route",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://router.project-osrm.org/route/v1/driving/{{originLng}},{{originLat}};{{destinationLng}},{{destinationLat}}?overview=full&geometries=geojson",
+              "host": [
+                "router",
+                "project-osrm",
+                "org"
+              ],
+              "path": [
+                "route",
+                "v1",
+                "driving",
+                "{{originLng}},{{originLat}};{{destinationLng}},{{destinationLat}}"
+              ],
+              "protocol": "https",
+              "query": [
+                {
+                  "key": "overview",
+                  "value": "full"
+                },
+                {
+                  "key": "geometries",
+                  "value": "geojson"
+                }
+              ]
+            },
+            "description": "Coordinates are sent in longitude,latitude order."
+          }
+        },
+        {
+          "name": "Map Tile Example",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "image/png"
+              },
+              {
+                "key": "User-Agent",
+                "value": "SmartVisitorManagement-PostmanTest/1.0"
+              }
+            ],
+            "url": {
+              "raw": "{{tileBaseUrl}}/12/2879/1640.png",
+              "host": [
+                "{{tileBaseUrl}}"
+              ],
+              "path": [
+                "12",
+                "2879",
+                "1640.png"
+              ]
+            },
+            "description": "One sample PNG tile. The app requests tiles according to the map position and zoom."
+          }
+        }
+      ]
+    }
+  ]
+}
