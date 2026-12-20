@@ -61,7 +61,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
   const serviceName = profile?.provider?.serviceName;
 
   const position = useVisitorPosition();
-  const myShifts = useVisitorShifts(sessionUser);
+  const { shifts: myShifts, shiftsUnavailable } = useVisitorShifts(sessionUser);
   useVisitorRequests(sessionUser, sendServiceRequest);
 
   const [activeTab, setActiveTab] = useState('home');
@@ -259,6 +259,8 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
         return narrow(
           <VisitorProfile
             accountProfile={profile}
+            shifts={myShifts}
+            shiftsUnavailable={shiftsUnavailable}
             onProfileChange={onProfileChange}
             alternates={liveAlternates}
             sessionUser={sessionUser}
@@ -367,6 +369,7 @@ function useVisitorPosition() {
 
 function useVisitorShifts(sessionUser) {
   const [myShifts, setMyShifts] = useState(null);
+  const [shiftsUnavailable, setShiftsUnavailable] = useState(false);
 
   useEffect(function watchVisitorShifts() {
     if (!sessionUser || !sessionUser.userId || sessionUser.role !== 'PROVIDER') {
@@ -379,7 +382,9 @@ function useVisitorShifts(sessionUser) {
       try {
         const provider = await axios.get(`/serviceprovider/user/${sessionUser.userId}`);
         const providerId = readProviderId(provider);
-        const rows = providerId ? await axios.get(`/shift/provider/${providerId}`) : [];
+        if (!providerId) throw new Error('Provider profile is unavailable.');
+        const rows = await axios.get(`/shift/provider/${providerId}`);
+        if (!Array.isArray(rows)) throw new Error('Shift data is unavailable.');
         const shifts = rows.map((row, index) => ({
           id: String(pick(row, 'shiftId', 'ShiftId', 'shift_id') ?? index),
           label: String(pick(row, 'label', 'Label', 'shiftLabel') ?? `Shift ${index + 1}`),
@@ -389,8 +394,10 @@ function useVisitorShifts(sessionUser) {
         }));
         if (!stopped) {
           setMyShifts(shifts);
+          setShiftsUnavailable(false);
         }
       } catch {
+        if (!stopped) setShiftsUnavailable(true);
       }
     }
 
@@ -403,7 +410,7 @@ function useVisitorShifts(sessionUser) {
     };
   }, [sessionUser]);
 
-  return myShifts;
+  return { shifts: myShifts, shiftsUnavailable };
 }
 
 function getRequestSchedule(requestRow) {

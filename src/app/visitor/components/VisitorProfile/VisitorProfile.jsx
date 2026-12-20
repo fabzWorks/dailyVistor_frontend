@@ -26,9 +26,11 @@ import './VisitorProfile.css';
 export const VisitorProfile = ({
   sessionUser,
   accountProfile: me,
+  shifts = null,
+  shiftsUnavailable = false,
   onProfileChange,
   onUserChange,
-  alternates,
+  alternates = [],
   onLogout,
   openAddAlternate,
   invitationStatuses,
@@ -48,6 +50,12 @@ export const VisitorProfile = ({
     profession: me?.provider?.serviceName ?? '',
     radiusKm: me?.provider?.serviceRadiusKm ?? 0,
   };
+  let shiftSummary = shiftsUnavailable ? 'Shifts could not be loaded' : 'Loading shifts…';
+  if (Array.isArray(shifts)) {
+    shiftSummary = shifts.length
+      ? shifts.map((shift) => `${shift.label} · ${shift.from}–${shift.to} · ${shift.days.join(', ')}`).join('\n')
+      : 'No shifts';
+  }
 
   useEffect(() => {
     if (openAddAlternate) {
@@ -272,13 +280,7 @@ export const VisitorProfile = ({
                     { icon: Phone, label: 'Phone', value: me.contactNo || 'Not added' },
                     { icon: User, label: 'Gender', value: me.gender || 'Not added' },
                     { icon: MapPin, label: 'Location', value: formatAddress(me) || 'Not added' },
-                    {
-                      icon: Briefcase,
-                      label: 'Shifts',
-                      value: me.shifts.length
-                        ? me.shifts.map((s) => `${s.label ?? 'Shift'} · ${s.startTime}-${s.endTime} · ${s.days}`).join('\n')
-                        : 'No shifts',
-                    },
+                    { icon: Briefcase, label: 'Shifts', value: shiftSummary },
                   ].map((row) => (
                     <div key={row.label} className="visitor-profile-row-13">
                       <row.icon className="visitor-profile-icon-2" />

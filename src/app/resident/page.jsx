@@ -1,11 +1,13 @@
 'use client';
 
 import { projectNow } from '@/lib/projectClock';
-import { useState } from 'react';
-import { PlusCircle } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { CalendarDays, Clock, Home, PlusCircle, UserCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  ResidentHome,useResidentHomeNavigation, ResidentActivity,ResidentSchedule,
+  ResidentHome,
+  ResidentActivity,
+  ResidentSchedule,
   ResidentProfile,
   ResidentNotifications,
   RequestService,
@@ -19,6 +21,23 @@ import { subscriptionToUi, alternateToResident } from '@/lib/communityMappers';
 import { usePortalAccess } from '@/lib/usePortalAccess';
 import './page.css';
 
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'status', label: 'Activity', icon: Clock },
+  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+  { id: 'profile', label: 'Profile', icon: UserCircle2 },
+];
+
+const TITLES = {
+  home: 'Home',
+  status: 'Activity',
+  schedule: 'My Schedule',
+  profile: 'Profile',
+  notifications: 'Notifications',
+  detail: 'Service details',
+  request: 'Request a service',
+};
+
 export default function ResidentPage() {
   const { canAccess, sessionUser, onUserChange, onLogout } = usePortalAccess('resident');
   if (!canAccess) {
@@ -29,6 +48,13 @@ export default function ResidentPage() {
 }
 
 const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserChange, onLogout }) => {
+  const [activeTab, setActiveTab] = useState('home');
+  const [openOosCalendar, setOpenOosCalendar] = useState(false);
+  const [showRequestFlow, setShowRequestFlow] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [selectedServiceType, setSelectedServiceType] = useState(null);
+  const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
+  const [openProfileAlternates, setOpenProfileAlternates] = useState(false);
   const [residentOos, setResidentOos] = useState({ active: false, selectedDates: [], serviceDecisions: [] });
   const { saveResidentOos, cancelResidentOos } = useResidentOutOfStation(community, setResidentOos);
 
@@ -45,10 +71,54 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   const liveArrivals = community.deliveries.filter((d) =>
     ['on_the_way', 'arrived'].includes(deliveryPhase(d, now)));
   const liveSubscriptions = community.subscriptions.map(subscriptionToUi);
-  const navigation = useResidentHomeNavigation(liveSubscriptions);
-  const { screen, selectedSubscription } = navigation;
+  const selectedSubscription = liveSubscriptions.find((subscription) => subscription.id === selectedSubscriptionId);
+  let screen = activeTab;
+  if (showNotifications) screen = 'notifications';
+  else if (selectedSubscription) screen = 'detail';
+  else if (showRequestFlow) screen = 'request';
+
   const liveNeighbours = community.alternates.map(alternateToResident);
   const unreadCount = community.unreadCount + alternateRequests.length + liveArrivals.length + community.pendingCoverageCount;
+
+  function selectTab(tabId) {
+    setShowNotifications(false);
+    setShowRequestFlow(false);
+    setSelectedSubscriptionId(null);
+    setOpenOosCalendar(false);
+    setActiveTab(tabId);
+  }
+
+  function openNotifications() {
+    setShowRequestFlow(false);
+    setSelectedSubscriptionId(null);
+    setShowNotifications(true);
+  }
+
+  function openOutOfStationCalendar() {
+    setOpenOosCalendar(true);
+    setActiveTab('schedule');
+  }
+
+  function viewSubscription(subscription) {
+    setSelectedSubscriptionId(subscription.id);
+  }
+
+  function startRequest(serviceType) {
+    setShowNotifications(false);
+    setSelectedSubscriptionId(null);
+    if (serviceType) setSelectedServiceType(serviceType);
+    setShowRequestFlow(true);
+  }
+
+  const closeRequest = useCallback(() => {
+    setShowRequestFlow(false);
+    setSelectedServiceType(null);
+  }, []);
+
+  function openAddAlternate() {
+    setOpenProfileAlternates(true);
+    setActiveTab('profile');
+  }
 
   async function respondToAlternate(id, accepted) {
     try {
@@ -62,12 +132,12 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   const homeProps = {
     sessionUser,
     profile,
-    onRequestService: navigation.onStartRequest,
-    onViewSubscription: navigation.onViewSubscription,
+    onRequestService: startRequest,
+    onViewSubscription: viewSubscription,
     outOfStation: residentOos,
     onOutOfStationChange: setResidentOos,
     onCancelOutOfStation: cancelResidentOos,
-    onOpenOosCalendar: navigation.onOpenOosCalendar,
+    onOpenOosCalendar: openOutOfStationCalendar,
     subscriptions: liveSubscriptions,
     deliveries: community.deliveries,
     onSaveNote: community.saveNote,
@@ -97,7 +167,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
           databaseNotifications={community.notifications}
           onMarkDatabaseRead={(id) => void community.markRead(id)}
           onDismissDatabaseNotification={(id) => void community.dismiss(id)}
-          onBack={navigation.closeNotifications}
+          onBack={() => setShowNotifications(false)}
         />
       );
     }
@@ -109,7 +179,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
           residentId={sessionUser?.userId}
           serviceDayChanges={community.serviceDayChanges}
           onSendDayChange={community.sendDayChange}
-          onBack={navigation.closeSubscription}
+          onBack={() => setSelectedSubscriptionId(null)}
           onPaymentUpdated={community.reload}
         />,
       );
@@ -118,9 +188,9 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     if (screen === 'request') {
       return (
         <RequestService
-          initialService={navigation.selectedServiceType}
+          initialService={selectedServiceType}
           sessionUser={sessionUser}
-          onClose={navigation.closeRequest}
+          onClose={closeRequest}
         />
       );
     }
@@ -132,9 +202,9 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
         return (
           <>
             <ResidentSchedule
-              openOosCalendar={navigation.openOosCalendar}
-              onOosCalendarOpened={navigation.onOosCalendarOpened}
-              onViewSubscription={navigation.onViewSubscription}
+              openOosCalendar={openOosCalendar}
+              onOosCalendarOpened={() => setOpenOosCalendar(false)}
+              onViewSubscription={viewSubscription}
               outOfStation={residentOos}
               onOutOfStationChange={setResidentOos}
               neighbours={liveNeighbours}
@@ -143,7 +213,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
               serviceDayChanges={community.serviceDayChanges}
               servicePauses={community.servicePauses}
               providerReplacements={community.providerReplacements}
-              onAddAlternate={navigation.onAddAlternate}
+              onAddAlternate={openAddAlternate}
               onSaveOutOfStation={saveResidentOos}
               assignments={community.assignedCoverage}
               onCancelOutOfStation={cancelResidentOos}
@@ -160,8 +230,8 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
             sessionUser={sessionUser}
             onUserChange={onUserChange}
             onLogout={onLogout}
-            openAddAlternate={navigation.openProfileAlternates}
-            onOpenAddAlternateDone={navigation.onOpenAddAlternateDone}
+            openAddAlternate={openProfileAlternates}
+            onOpenAddAlternateDone={() => setOpenProfileAlternates(false)}
             onSaveAlternate={community.saveAlternate}
             onDeleteAlternate={community.deleteAlternate}
             onLoadNearbyResidents={community.loadNearby}
@@ -179,17 +249,17 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     <DashboardShell
       portalLabel="Resident"
       accent="blue"
-      showingNotifications={navigation.showNotifications}
+      showingNotifications={showNotifications}
       pageKey={screen}
-      items={navigation.items}
-      activeId={navigation.highlightedTab}
-      onSelect={navigation.onSelectTab}
-      title={navigation.title}
+      items={NAV_ITEMS}
+      activeId={screen === activeTab ? activeTab : null}
+      onSelect={selectTab}
+      title={TITLES[screen]}
       user={{ name: sessionUser?.name || 'Resident', subtitle: 'Resident' }}
       notifCount={unreadCount}
-      onOpenNotifications={navigation.onOpenNotifications}
+      onOpenNotifications={openNotifications}
       onLogout={onLogout}
-      primaryAction={{ label: 'Request a service', icon: PlusCircle, onClick: () => navigation.onStartRequest() }}
+      primaryAction={{ label: 'Request a service', icon: PlusCircle, onClick: () => startRequest() }}
     >
       {renderScreen()}
     </DashboardShell>

@@ -42,6 +42,11 @@ function decisionsFromPeriods(periods) {
   });
 }
 
+function hasRecords(result) {
+  return result.status === 'fulfilled' && Array.isArray(result.value)
+    && result.value.every((row) => row && typeof row === 'object');
+}
+
 export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   const [profile, setProfile] = useState(null);
   const projectCalendar = useProjectCalendarVersion();
@@ -65,18 +70,25 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     const options = { signal: controller.signal };
     const id = user.userId;
     async function loadProfile() {
-      try {
-        const [account, addresses, provider] = await Promise.all([
-          axios.get(`/user/${id}`, options),
-          axios.get(`/address/user/${id}`, options),
-          user.role === "PROVIDER" ? axios.get(`/serviceprovider/user/${id}`, options) : null,
-        ]);
-        if (controller.signal.aborted) return;
-        const address = addresses.reduce((latest, item) => !latest || item.addressId > latest.addressId ? item : latest, null);
-        setProfile({ name: account.userName, email: account.userEmail, address, provider });
-      } catch {
-        // The dashboard can display the session name while profile data is unavailable.
-      }
+      const [accountResult, addresses, provider] = await Promise.allSettled([
+        axios.get(`/user/${id}`, options),
+        axios.get(`/address/user/${id}`, options),
+        user.role === 'PROVIDER' ? axios.get(`/serviceprovider/user/${id}`, options) : null,
+      ]);
+      if (controller.signal.aborted) return;
+      const account = accountResult.status === 'fulfilled' ? accountResult.value : null;
+      if (!account || typeof account !== 'object' || Array.isArray(account)) return;
+
+      setProfile((previous) => ({
+        name: account.userName ?? user.name,
+        email: account.userEmail ?? user.email,
+        contactNo: account.contactNo,
+        gender: account.gender,
+        address: hasRecords(addresses)
+          ? addresses.value.reduce((latest, item) => !latest || item.addressId > latest.addressId ? item : latest, null)
+          : previous?.address ?? null,
+        provider: provider.status === 'fulfilled' ? provider.value : previous?.provider ?? null,
+      }));
     }
     void loadProfile();
     return () => controller.abort();
@@ -120,19 +132,19 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
           axios.get(`/attendance/adjustment-requests/user/${user.userId}`),
         ]);
         const [n, a, o, inv, coverage, s, d, changes] = results;
-        if (coverage.status === 'fulfilled' && requestId > reloadOrder.current.coverage) {
+        if (hasRecords(coverage) && requestId > reloadOrder.current.coverage) {
           reloadOrder.current.coverage = requestId;
           setCoverageRequests(coverage.value);
         }
-        if (changes.status === 'fulfilled' && requestId > reloadOrder.current.serviceDayChanges) {
+        if (hasRecords(changes) && requestId > reloadOrder.current.serviceDayChanges) {
           reloadOrder.current.serviceDayChanges = requestId;
           setServiceDayChanges(dayChangeRows(changes.value));
         }
-        if (d.status === 'fulfilled' && requestId > reloadOrder.current.deliveries) {
+        if (hasRecords(d) && requestId > reloadOrder.current.deliveries) {
           reloadOrder.current.deliveries = requestId;
           setDeliveries(deliveryRows(d.value));
         }
-        if (n.status === 'fulfilled' && requestId > reloadOrder.current.notifications) {
+        if (hasRecords(n) && requestId > reloadOrder.current.notifications) {
           reloadOrder.current.notifications = requestId;
           setNotifications(n.value);
           const newest = n.value.reduce((m, x) => Math.max(m, Number(x.notificationId)), 0);
@@ -147,16 +159,16 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
             lastSeenNotification.current = newest;
           }
         }
-        if (a.status === 'fulfilled') setAlternates(a.value);
-        if (o.status === 'fulfilled' && requestId > reloadOrder.current.outOfStation) {
+        if (hasRecords(a)) setAlternates(a.value);
+        if (hasRecords(o) && requestId > reloadOrder.current.outOfStation) {
           reloadOrder.current.outOfStation = requestId;
           setOutOfStation(o.value);
           const decisions = decisionsFromPeriods(o.value);
           setOutOfStationDecisions(decisions);
           setServicePauses(decisions.filter((decision) => decision.action === 'SKIP'));
         }
-        if (inv.status === 'fulfilled') setAlternateInvitations(inv.value);
-        if (s.status === 'fulfilled') setSubscriptions(s.value);
+        if (hasRecords(inv)) setAlternateInvitations(inv.value);
+        if (hasRecords(s)) setSubscriptions(s.value);
       } catch {
         // Keep the last loaded data so a later refresh can retry.
       }

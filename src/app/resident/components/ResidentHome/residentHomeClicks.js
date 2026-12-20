@@ -1,53 +1,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-export function createResidentHomeClicks({
-  setActiveTab,
-  setOpenOosCalendar,
-  setShowRequestFlow,
-  setShowNotifications,
-  setSelectedServiceType,
-  setSelectedSubscriptionId,
-  setOpenProfileAlternates,
-}) {
-  function onSelectTab(tabId) {
-    setShowNotifications(false);
-    setShowRequestFlow(false);
-    setSelectedSubscriptionId(null);
-    setOpenOosCalendar(false);
-    setActiveTab(tabId);
-  }
-
-  function onOpenNotifications() {
-    setShowRequestFlow(false);
-    setSelectedSubscriptionId(null);
-    setShowNotifications(true);
-  }
-
-  function onOpenOosCalendar() {
-    setOpenOosCalendar(true);
-    setActiveTab('schedule');
-  }
-
-  function onViewSubscription(subscription) {
-    setSelectedSubscriptionId(subscription.id);
-  }
-
-  function onStartRequest(serviceType) {
-    setShowNotifications(false);
-    setSelectedSubscriptionId(null);
-    if (serviceType) setSelectedServiceType(serviceType);
-    setShowRequestFlow(true);
-  }
-
-  function onAddAlternate() {
-    setOpenProfileAlternates(true);
-    setActiveTab('profile');
-  }
-
-  return { onSelectTab, onOpenNotifications, onOpenOosCalendar, onViewSubscription, onStartRequest, onAddAlternate };
-}
-
 export function useResidentHomeDeliveryClicks({ onViewSubscription, onDeliveryAction, onCancelOutOfStation, onOutOfStationChange }) {
   const [selectedSubscription, setSelectedSubscription] = useState(null);
 

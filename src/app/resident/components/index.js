@@ -15,7 +15,6 @@ export { RequestService } from './RequestService/RequestService';
 export { ResidentActivity } from './ResidentActivity/ResidentActivity';
 export { ResidentDeliveryCard } from './ResidentDeliveryCard/ResidentDeliveryCard';
 export { ResidentHome } from './ResidentHome/ResidentHome';
-export { useResidentHomeNavigation } from './ResidentHome/useResidentHomeNavigation';
 export { useResidentHomeDays, ResidentHomeDays } from './ResidentHomeDays/ResidentHomeDays';
 export { ResidentHomeDeliveries } from './ResidentHomeDeliveries/ResidentHomeDeliveries';
 export { ResidentHomeHeader } from './ResidentHomeHeader/ResidentHomeHeader';
