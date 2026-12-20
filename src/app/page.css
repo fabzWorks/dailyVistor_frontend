@@ -32,8 +32,8 @@
 
 @media (width >= 40rem) and (height >= 36rem) {
   .login-page-card {
-    height: min(820px, 92vh);
-    height: min(820px, 92dvh);
+    height: min(820px, calc(100vh - 4rem));
+    height: min(820px, calc(100dvh - 4rem));
     border-radius: 1.5rem;
   }
 }

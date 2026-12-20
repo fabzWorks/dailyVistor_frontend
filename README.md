@@ -94,7 +94,7 @@ Naya resident component banane ke liye `resident/components/` mein uska folder b
 | [ResidentDeliveryCard](src/app/resident/components/ResidentDeliveryCard), [DeliveryInstruction](src/app/resident/components/DeliveryInstruction), [ResidentVisitorDrawer](src/app/resident/components/ResidentVisitorDrawer) | Delivery status, instructions aur provider ki details. |
 | [RequestService](src/app/resident/components/RequestService) | Service form se provider search, selection, booking summary aur request submit tak ka flow. |
 | [ServiceDetailScreen](src/app/resident/components/ServiceDetailScreen), [ServiceDayEditor](src/app/resident/components/ServiceDayEditor), [ServiceProductPicker](src/app/resident/components/ServiceProductPicker) | Ek subscription ki details, attendance, bill aur kisi service date ki quantity ya pause request. |
-| [ResidentSchedule](src/app/resident/components/ResidentSchedule), [OutOfStationScreen](src/app/resident/components/OutOfStationScreen) | Calendar dikhate hain. Out of Station ke liye dates, delivery decisions aur neighbour choose karne ka flow yahin se open hota hai. |
+| [ResidentSchedule](src/app/resident/components/ResidentSchedule) | `ResidentSchedule.jsx` My Schedule ka calendar dikhati hai. `OutOfStation.jsx` mein dates, delivery decisions, neighbour selection aur save/cancel ka flow hai. Dono ki CSS [resident/page.css](src/app/resident/page.css) mein hai. |
 | [ResidentActivity](src/app/resident/components/ResidentActivity), [ResidentNotifications](src/app/resident/components/ResidentNotifications), [ArrivalAlertCard](src/app/resident/components/ArrivalAlertCard) | Delivery history, notifications aur arrival confirm karne ka action. |
 | [ResidentProfile](src/app/resident/components/ResidentProfile) | Profile aur neighbours ki list. Yahan se profile edit ya neighbour invite kar sakte hain. |
 
@@ -175,10 +175,9 @@ Backend ka entry point [fyp2.csproj](../backend/backend/fyp2.csproj) hai. [Progr
 | [Controllers](../backend/backend/Controllers) | API requests receive karte hain. Misal ke taur par `AuthController` login/signup, `ServiceRequestController` booking, `AttendanceController` visits aur `PaymentController` payment actions handle karte hain. |
 | [Models](../backend/backend/Models) | User, provider, shift, subscription, attendance aur payment records ki structure. |
 | [Data](../backend/backend/Data) | Entity Framework database context aur project clock ki backend logic. |
-| [database](../backend/backend/database) | MySQL schema aur demo data scripts. |
-| [migrations](../backend/backend/migrations) | Existing database mein feature-related changes, jaise alternate invitations. |
+| [database](../backend/backend/database) | MySQL schema aur default service/product catalog. |
 
-**Fresh database setup ke liye** [schema script](../backend/backend/database/01_schema_all_tables.sql) tables create karti hai aur [demo seed](../backend/backend/database/02_seed_demo_data.sql) sample records add karti hai. Schema script existing tables drop karti hai. Ise sirf fresh ya disposable database par chalayein.
+**Fresh MySQL 8 database setup ke liye** [schema script](../backend/backend/database/01_schema_all_tables.sql) chalayein. Yeh tamam tables aur default service/product catalog banati hai.
 
 ## Kahan se code parhna shuru karein
 

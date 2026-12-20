@@ -15,6 +15,8 @@ export const PAKISTAN_MAP_OPTIONS = {
   maxZoom: MAX_ZOOM,
   maxBounds: PAKISTAN_BOUNDS,
   maxBoundsViscosity: 1.0,
+  // A pending zoom transition can outlive a map when the user switches screens.
+  zoomAnimation: false,
 };
 
 export function pinIcon(L, color = '#ef4444') {

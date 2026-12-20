@@ -2,25 +2,40 @@
 
 import { projectNow } from '@/lib/projectClock';
 import { useCallback, useState } from 'react';
-import { PlusCircle } from 'lucide-react';
+import { CalendarDays, Clock, Home, PlusCircle, UserCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
-import {
-  ResidentHome,
-  ResidentActivity,
-  ResidentSchedule,
-  ResidentProfile,
-  ResidentNotifications,
-  RequestService,
-  ServiceDetailScreen,
-  useResidentOutOfStation,
-} from './components';
+import { ResidentHome } from './home/ResidentHome';
+import { ServiceDetailScreen } from './home/ResidentHomeDeliveries';
+import { ResidentActivity } from './activity/ResidentActivity';
+import { ResidentSchedule } from './schedule/ResidentSchedule';
+import { ResidentProfile } from './profile/ResidentProfile';
+import { ResidentNotifications } from './notification/ResidentNotifications';
+import { RequestService } from './new-request/RequestService';
+import { OutOfStationScreen, useResidentOutOfStation } from './out-of-station/OutOfStation';
 import { deliveryPhase } from '@/lib/deliveryTime';
 import { DashboardShell, DashboardPage } from '@/global/components';
 
 import { subscriptionToUi, alternateToResident } from '@/lib/communityMappers';
 import { usePortalAccess } from '@/lib/usePortalAccess';
-import { NAV_ITEMS, TITLES } from './navigation';
 import './page.css';
+
+const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: Home },
+  { id: 'status', label: 'Activity', icon: Clock },
+  { id: 'schedule', label: 'Schedule', icon: CalendarDays },
+  { id: 'profile', label: 'Profile', icon: UserCircle2 },
+];
+
+const TITLES = {
+  home: 'Home',
+  status: 'Activity',
+  schedule: 'My Schedule',
+  'out-of-station': 'Out of Station',
+  profile: 'Profile',
+  notifications: 'Notifications',
+  detail: 'Service details',
+  request: 'Request a service',
+};
 
 export default function ResidentPage() {
   const { canAccess, sessionUser, onUserChange, onLogout } = usePortalAccess('resident');
@@ -33,7 +48,6 @@ export default function ResidentPage() {
 
 const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserChange, onLogout }) => {
   const [activeTab, setActiveTab] = useState('home');
-  const [openOosCalendar, setOpenOosCalendar] = useState(false);
   const [showRequestFlow, setShowRequestFlow] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [selectedServiceType, setSelectedServiceType] = useState(null);
@@ -68,7 +82,6 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     setShowNotifications(false);
     setShowRequestFlow(false);
     setSelectedSubscriptionId(null);
-    setOpenOosCalendar(false);
     setActiveTab(tabId);
   }
 
@@ -79,8 +92,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   }
 
   function openOutOfStationCalendar() {
-    setOpenOosCalendar(true);
-    setActiveTab('schedule');
+    setActiveTab('out-of-station');
   }
 
   function viewSubscription(subscription) {
@@ -184,25 +196,28 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
         return <ResidentActivity deliveries={community.deliveries} />;
       case 'schedule':
         return (
-          <>
-            <ResidentSchedule
-              openOosCalendar={openOosCalendar}
-              onOosCalendarOpened={() => setOpenOosCalendar(false)}
-              onViewSubscription={viewSubscription}
-              outOfStation={residentOos}
-              onOutOfStationChange={setResidentOos}
-              neighbours={liveNeighbours}
-              subscriptions={liveSubscriptions}
-              deliveries={community.deliveries}
-              serviceDayChanges={community.serviceDayChanges}
-              servicePauses={community.servicePauses}
-              providerReplacements={community.providerReplacements}
-              onAddAlternate={openAddAlternate}
-              onSaveOutOfStation={saveResidentOos}
-              assignments={community.assignedCoverage}
-              onCancelOutOfStation={cancelResidentOos}
-            />
-          </>
+          <ResidentSchedule
+            onViewSubscription={viewSubscription}
+            outOfStation={residentOos}
+            subscriptions={liveSubscriptions}
+            deliveries={community.deliveries}
+            serviceDayChanges={community.serviceDayChanges}
+            servicePauses={community.servicePauses}
+            providerReplacements={community.providerReplacements}
+            assignments={community.assignedCoverage}
+          />
+        );
+      case 'out-of-station':
+        return (
+          <OutOfStationScreen
+            outOfStation={residentOos}
+            onOutOfStationChange={setResidentOos}
+            contacts={liveNeighbours}
+            subscriptions={liveSubscriptions}
+            onAddAlternate={openAddAlternate}
+            onSaveOutOfStation={saveResidentOos}
+            onClose={() => setActiveTab('home')}
+          />
         );
       case 'profile':
         return narrow(
@@ -236,7 +251,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
       showingNotifications={showNotifications}
       pageKey={screen}
       items={NAV_ITEMS}
-      activeId={screen === activeTab ? activeTab : null}
+      activeId={screen === activeTab && activeTab !== 'out-of-station' ? activeTab : null}
       onSelect={selectTab}
       title={TITLES[screen]}
       user={{ name: sessionUser?.name || 'Resident', subtitle: 'Resident' }}

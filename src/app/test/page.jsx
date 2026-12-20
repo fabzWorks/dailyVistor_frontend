@@ -1,77 +1,93 @@
 'use client';
 
-import { useState } from "react";
-
-import axios from '@/lib/axios';
-
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 import './page.css';
 
-function TestPage() {
+export default function TestPage() {
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [result, setResult] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [search, setSearch] = useState('');
 
-  const handleLogin = async () => {
-    setLoading(true);
-    setError("");
-    setResult(null);
-
+  // Get All Users
+  async function getUsers() {
     try {
-      const user = await axios.post('/auth/login', { email: email.trim(), password });
-      setResult({ userId: user.userId, name: user.name, email: user.email, role: user.role });
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
+      const response = await axios.get(
+        'http://127.0.0.1:5298/api/user'
+      );
+
+      setUsers(response.data);
+
+    } catch (error) {
+      console.log(error.message);
     }
-  };
+  }
+
+  useEffect(() => {
+    getUsers();
+  }, []);
+
+  // Filter Users By Name
+  const myData = users.filter((x) => {
+    return (x.user_name ?? '')
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
+  });
 
   return (
-    <div className="login-test-page">
-      <div className="login-test-card">
-        <h1 className="login-test-title">Login</h1>
+    <div className="test-page">
 
-        <label className="login-test-label">Email</label>
+      <div className="test-container">
+
+        {/* Header */}
+        <div className="test-header">
+          <div>
+            <h1>Users List</h1>
+            <p>All registered users</p>
+          </div>
+
+          <span className="user-count">
+            {myData.length} Users
+          </span>
+        </div>
+
+        {/* Search Bar */}
         <input
-          className="login-test-input"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="email@example.com"
+          type="search"
+          className="search-input"
+          placeholder="Search by name..."
+          aria-label="Search by name"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
         />
 
-        <label className="login-test-label">Password</label>
-        <input
-          className="login-test-input"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Password"
-          onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-        />
+        {/* Filtered Users List */}
+        <div className="users-list">
 
-        <button
-          className="login-test-button"
-          onClick={handleLogin}
-          disabled={loading}
-        >
-          {loading ? "Login ho raha hai..." : "Login"}
-        </button>
+          {myData.map((user) => (
+            <div className="user-card" key={user.user_id}>
 
-        {error && <p className="login-test-error-box">{error}</p>}
+              <div className="user-avatar">
+                {user.user_name?.charAt(0).toUpperCase()}
+              </div>
 
-        {result && (
-          <>
-            <p className="login-test-success">Login kamyab</p>
-            <pre className="login-test-output">{JSON.stringify(result, null, 2)}</pre>
-          </>
-        )}
+              <div className="user-details">
+                <h3>{user.user_name}</h3>
+                <p>{user.user_email}</p>
+              </div>
+
+            </div>
+          ))}
+
+          {/* No User Found */}
+          {search.trim() && myData.length === 0 && (
+            <p className="no-user">No user found</p>
+          )}
+
+        </div>
+
       </div>
+
     </div>
   );
 }
-
-export default TestPage;
