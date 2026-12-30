@@ -176,13 +176,13 @@ function providerShiftStatus(shifts, now = projectNow()) {
 
   const current = now.getHours() * 60 + now.getMinutes();
   const active = todayShifts.find((shift) => shift.from <= current && current < shift.to);
-  if (active) return `Visitor is on duty until ${formatMinutes(active.to)}.`;
+  if (active) return { text: `Visitor is on duty until ${formatMinutes(active.to)}.`, tone: 'active' };
 
   const previous = todayShifts.filter((shift) => shift.to <= current).at(-1);
   const next = todayShifts.find((shift) => shift.from > current);
-  if (previous && next) return `Visitor is on break. Next shift starts at ${formatMinutes(next.from)}.`;
-  if (next) return `Visitor's next shift starts at ${formatMinutes(next.from)}.`;
-  return 'Visitor duty hours have ended for today.';
+  if (previous && next) return { text: `Visitor is on break. Next shift starts at ${formatMinutes(next.from)}.`, tone: 'break' };
+  if (next) return { text: `Visitor's next shift starts at ${formatMinutes(next.from)}.`, tone: 'upcoming' };
+  return { text: 'Visitor duty hours have ended for today.', tone: 'ended' };
 }
 
 function getWeekDates(monday) {
@@ -554,7 +554,7 @@ function LiveDeliveryDetails({ delivery, label, isToday, products, selectedDateT
       </div>
       <p className="resident-delivery-card-text">{delivery.visitorName}</p>
       {providerShiftStatus && delivery.visit === 'STARTED' && (
-        <p className="resident-delivery-card-provider-shift-status"><Clock className="resident-delivery-card-size-clock" /> {providerShiftStatus}</p>
+        <p className={`resident-delivery-card-provider-shift-status resident-delivery-card-provider-shift-status-${providerShiftStatus.tone}`}><Clock className="resident-delivery-card-size-clock" /> {providerShiftStatus.text}</p>
       )}
       {products && <p className="resident-delivery-card-text-2">{products}</p>}
       <div className="resident-delivery-card-panel">
@@ -693,7 +693,7 @@ function ResidentDeliveryCard({
             </div>
 
             {providerShiftStatus && !['ON_THE_WAY', 'ARRIVED'].includes(delivery.visit) && (
-              <p className="resident-delivery-card-provider-shift-status"><Clock className="resident-delivery-card-size-clock" /> {providerShiftStatus}</p>
+              <p className={`resident-delivery-card-provider-shift-status resident-delivery-card-provider-shift-status-${providerShiftStatus.tone}`}><Clock className="resident-delivery-card-size-clock" /> {providerShiftStatus.text}</p>
             )}
 
             <DeliveryCoverage decision={decision} />
@@ -1365,7 +1365,7 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
           </div>
         </motion.div>
 
-        {live && <SubscriptionPayments key={subscription.id} subscriptionId={subscription.id} onUpdated={onPaymentUpdated} />}
+        {live && subscription.billingCycle !== 'DAILY' && <SubscriptionPayments key={subscription.id} subscriptionId={subscription.id} onUpdated={onPaymentUpdated} />}
       </div>
     </div>
   );

@@ -377,6 +377,10 @@ export const VisitorProfile = ({
                               {alt.relationship}
                             </span>
                           </div>
+                          {alt.address && <div className="visitor-profile-row-16">
+                            <MapPin className="visitor-profile-size-mappin" />
+                            <span className="visitor-profile-label-4">{alt.address}</span>
+                          </div>}
                         </div>
                         <div className="visitor-profile-column-3">
                           <button

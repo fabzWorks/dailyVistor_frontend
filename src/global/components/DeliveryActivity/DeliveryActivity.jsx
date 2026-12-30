@@ -84,7 +84,7 @@ export function DeliveryActivity({ deliveries = [], forVisitor = false, onNaviga
                     <p className="delivery-activity-text-3">
                       {time12(delivery.visitTime)} - {time12(delivery.visitEndTime || delivery.visitTime)}
                     </p>
-                    {forVisitor && onNavigate && (phase === 'on_the_way' || (isProviderOnDuty(shifts, now) && ['started', 'delayed'].includes(phase))) && (
+                    {forVisitor && onNavigate && (phase === 'on_the_way' || ((delivery.isCoverageDelivery || isProviderOnDuty(shifts, now)) && ['started', 'delayed'].includes(phase))) && (
                       <button type="button" className="delivery-activity-navigate-button" onClick={() => startNavigation(delivery)}>
                         <Navigation size={15} /> Navigate
                       </button>

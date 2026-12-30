@@ -11,7 +11,9 @@ export function BookingSummary({
   const priceOf = (dbName) => selectedProvider?.priceList?.find((p) => p.productName.toLowerCase() === dbName.toLowerCase())?.price;
   const rates = selectedProvider?.priceList?.length ? selectedProvider.priceList : undefined;
 
-  const totalMonthly = selectedProvider?.estimatedMonthly ?? 0;
+  const weeklyTotal = activeGroups.reduce((sum, group) => sum + buildItems(formSnapshot?.service, group).reduce((dayTotal, item) => dayTotal + Number(priceOf(item.productName) ?? 0) * Number(item.quantity || 0), 0) * group.days.length, 0);
+  const totalMonthly = selectedProvider?.estimatedMonthly ?? (weeklyTotal * 52 / 12);
+  const dailyTotal = activeGroups.flatMap((g) => buildItems(formSnapshot?.service, g)).reduce((sum, item) => sum + Number(priceOf(item.productName) ?? 0) * Number(item.quantity || 0), 0);
 
   return (
     <div className="booking-summary-column">
@@ -20,8 +22,8 @@ export function BookingSummary({
           <ArrowLeft className="booking-summary-size-arrowleft" />
         </button>
         <div>
-          <h1 className="booking-summary-booking-summary-title">Booking Summary</h1>
-          <p className="booking-summary-review-before-confirming-text">Review before confirming</p>
+          <h1 className="booking-summary-booking-summary-title">{formSnapshot?.mode === 'daily' ? "Today's service order" : 'Booking Summary'}</h1>
+          <p className="booking-summary-review-before-confirming-text">{formSnapshot?.mode === 'daily' ? 'Pay cash after delivery' : 'Review before confirming'}</p>
         </div>
       </div>
 
@@ -63,7 +65,7 @@ export function BookingSummary({
         </div>
 
         <div className="booking-summary-panel-5">
-          <p className="booking-summary-delivery-schedule-text">Delivery Schedule</p>
+            <p className="booking-summary-delivery-schedule-text">{formSnapshot?.mode === 'daily' ? 'Today only' : `${formSnapshot?.mode === 'weekly' ? 'Weekly' : 'Monthly'} service schedule`}</p>
           {activeGroups.map((g, i) => (
             <div key={g.id} className="booking-summary-panel-6">
               <div className="booking-summary-row-5">
@@ -168,7 +170,17 @@ export function BookingSummary({
           ))}
         </div>
 
-        {totalMonthly > 0 && (
+        {formSnapshot?.mode === 'daily' ? (
+          <div className="booking-summary-panel-6">
+            <p className="booking-summary-provider-pricing-text">Cash due after delivery</p>
+            <p className="booking-summary-rs-text-2">Rs. {dailyTotal.toLocaleString('en-PK', { minimumFractionDigits: 2 })}</p>
+          </div>
+        ) : formSnapshot?.mode === 'weekly' ? (
+          <div className="booking-summary-panel-6">
+            <p className="booking-summary-provider-pricing-text">Estimated weekly cash payment</p>
+            <p className="booking-summary-rs-text-2">Rs. {weeklyTotal.toLocaleString('en-PK', { minimumFractionDigits: 2 })}</p>
+          </div>
+        ) : totalMonthly > 0 && (
           <div className="booking-summary-panel-6">
             <div className="booking-summary-row-11">
               <Banknote className="booking-summary-size-banknote" />
@@ -210,7 +222,7 @@ export function BookingSummary({
           disabled={sendingRequest}
           className="booking-summary-size-confirm-booking-button"
         >
-          <CheckCircle2 className="booking-summary-size-checkcircle2" /> Confirm Booking
+          <CheckCircle2 className="booking-summary-size-checkcircle2" /> {formSnapshot?.mode === 'daily' ? 'Place today’s order' : 'Confirm Booking'}
         </Button>
       </div>
     </div>

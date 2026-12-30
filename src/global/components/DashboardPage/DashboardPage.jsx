@@ -26,13 +26,14 @@ function dayChangeRows(rows) {
 }
 
 function decisionsFromPeriods(periods) {
-  return periods.filter(period => period.subscriptionId && ['ACTIVE', 'PENDING'].includes(period.status)).flatMap(period => {
+  return periods.filter(period => ['ACTIVE', 'PENDING'].includes(period.status)).flatMap(period => {
     const days = [];
     const end = new Date(`${period.endDate}T00:00:00`);
     for (const day = new Date(`${period.startDate}T00:00:00`); day <= end; day.setDate(day.getDate() + 1)) {
       days.push({
         ...period,
         decisionId: period.oosId,
+        serviceType: period.serviceType || (period.subscriptionId ? period.serviceName : 'All services'),
         serviceDate: deliveryDateKey(day),
         action: period.action === 'PAUSE' ? 'SKIP' : 'ALTERNATE',
         coverageStatus: period.action === 'ALTERNATE' ? period.status === 'ACTIVE' ? 'ACCEPTED' : 'PENDING' : null
@@ -40,6 +41,31 @@ function decisionsFromPeriods(periods) {
     }
     return days;
   });
+}
+
+function coverageDeliveryRows(requests, recipientId) {
+  return requests
+    .filter((row) => Number(row.recipientId) === Number(recipientId)
+      && String(row.senderRole).toUpperCase() === 'PROVIDER'
+      && row.status === 'ACCEPTED'
+      && row.subscriptionId)
+    .map((row) => ({
+      subscriptionId: String(row.subscriptionId),
+      attendanceDate: String(row.serviceDate ?? '').slice(0, 10),
+      visitStatus: row.visitStatus || 'UPCOMING',
+      serviceName: row.serviceName || 'Service',
+      residentId: row.residentId,
+      residentName: row.residentName || row.senderName || 'Resident',
+      residentAddress: row.residentAddress || 'Address not added',
+      residentLatitude: row.residentLatitude,
+      residentLongitude: row.residentLongitude,
+      productDetails: row.productDetails || '',
+      visitTime: row.visitFrom || '07:00 AM',
+      visitEndTime: row.visitTo || '08:00 AM',
+      residentNote: row.instructions || '',
+      isCoverageDelivery: true,
+      coverageRequestId: row.oosId,
+    }));
 }
 
 function hasRecords(result) {
@@ -302,6 +328,10 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
       name: row.userName,
       address: row.area,
       distanceKm: row.distanceMeters / 1000,
+      latitude: Number(row.latitude),
+      longitude: Number(row.longitude),
+      originLatitude: Number(row.originLatitude),
+      originLongitude: Number(row.originLongitude),
     }));
   }, [userId, user?.role]);
   const inviteAlternate = useCallback(
@@ -384,6 +414,10 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   const beginTrip = useCallback(
     async (subscriptionId, lateReason = null) => {
       await axios.post('/attendance/start-trip', lateReason ? { lateReason } : null, { params: { subscriptionId } });
+      try {
+        window.localStorage.removeItem(`sv_proximity_alert_${subscriptionId}_${projectDateKey()}`);
+      } catch {
+      }
       await reload();
     },
     [reload],
@@ -440,6 +474,21 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     () => groupCoverageNotifications(coverageRequests, dismissedCoverageKeys, user?.userId),
     [coverageRequests, dismissedCoverageKeys, user?.userId],
   );
+  const scheduledDeliveries = useMemo(() => {
+    if (user?.role !== 'PROVIDER') return deliveries;
+    const handedOffKeys = new Set(coverageRequests
+      .filter((row) => Number(row.senderId) === Number(user?.userId)
+        && String(row.senderRole).toUpperCase() === 'PROVIDER'
+        && row.status === 'ACCEPTED'
+        && row.subscriptionId)
+      .map((row) => `${row.subscriptionId}:${String(row.serviceDate ?? '').slice(0, 10)}`));
+    const providerDeliveries = deliveries.filter((delivery) =>
+      !handedOffKeys.has(`${delivery.subscriptionId}:${String(delivery.attendanceDate ?? '').slice(0, 10)}`));
+    return deliveryRows([
+      ...providerDeliveries,
+      ...coverageDeliveryRows(coverageRequests, user?.userId),
+    ]);
+  }, [deliveries, coverageRequests, user?.role, user?.userId]);
   const pendingCoverageCount = coverageNotifications.filter(({ request }) =>
     request.recipientId === Number(user?.userId) && request.status === 'PENDING',
   ).length;
@@ -451,7 +500,7 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     outOfStationDecisions,
     servicePauses,
     subscriptions,
-    deliveries,
+    deliveries: scheduledDeliveries,
     serviceDayChanges,
     sendDayChange,
     respondToDayChange,

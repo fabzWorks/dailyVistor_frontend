@@ -17,11 +17,23 @@ export function SubscriptionPayments({ subscriptionId, visitor = false, onUpdate
 
   const refresh = useCallback(async () => {
     try {
-      const [summary, subscription] = await Promise.all([
+      const [summary, subscription, history] = await Promise.all([
         axios.get(`/payments/subscription/${subscriptionId}/unpaid`),
         axios.get(`/subscriptions/${subscriptionId}`),
+        axios.get(`/payments/subscription/${subscriptionId}/history`),
       ]);
-      setData({ ...summary, subscriptionStatus: subscription.status });
+      setData({
+        unpaidAmount: Number(summary.unpaidAmount ?? summary.UnpaidAmount ?? 0),
+        unpaidDays: Number(summary.unpaidDays ?? summary.UnpaidDays ?? 0),
+        currentPeriodAmount: Number(summary.currentPeriodAmount ?? summary.CurrentPeriodAmount ?? 0),
+        billingCycle: String(subscription.billingCycle ?? subscription.BillingCycle ?? summary.billingCycle ?? summary.BillingCycle ?? 'MONTHLY').toUpperCase(),
+        periodStart: summary.periodStart ?? summary.PeriodStart ?? '',
+        periodEnd: summary.periodEnd ?? summary.PeriodEnd ?? '',
+        paymentRequestStatus: summary.paymentRequestStatus ?? summary.PaymentRequestStatus ?? 'NONE',
+        paymentRequestedAmount: Number(summary.paymentRequestedAmount ?? summary.PaymentRequestedAmount ?? 0),
+        subscriptionStatus: subscription.status ?? subscription.Status ?? 'ACTIVE',
+        history: Array.isArray(history) ? history : [],
+      });
       setError(null);
     } catch (failure) {
       setError(failure.message);
@@ -61,7 +73,20 @@ export function SubscriptionPayments({ subscriptionId, visitor = false, onUpdate
         <p className="subscription-payments-loading-payments-text">Loading payments…</p>
       ) : (
         <div className="subscription-payments-panel">
+          <p className="subscription-payments-text">Billing cycle: <strong>{data.billingCycle === 'WEEKLY' ? 'Weekly' : 'Monthly'}</strong>{data.periodStart && data.periodEnd ? ` · ${String(data.periodStart).slice(0, 10)} to ${String(data.periodEnd).slice(0, 10)}` : ''} · this period {amount(data.currentPeriodAmount)}</p>
           <p className="subscription-payments-outstanding-balance-text">Outstanding balance <strong>{amount(balance)}</strong></p>
+          {data.history.length > 0 && (
+            <div className="subscription-payments-text">
+              <strong>Payment history</strong>
+              {data.history.map((payment) => {
+                const key = payment.paymentId ?? payment.PaymentId;
+                const period = payment.billingPeriod ?? payment.BillingPeriod ?? '';
+                const paidAmount = Number(payment.totalAmount ?? payment.TotalAmount ?? 0);
+                const status = String(payment.status ?? payment.Status ?? 'PENDING').toUpperCase();
+                return <p key={key}>Rs. {paidAmount.toLocaleString('en-PK', { minimumFractionDigits: 2 })} · {period} · {status}</p>;
+              })}
+            </div>
+          )}
           {pending && <p role="status" className="subscription-payments-text-2">Waiting for the visitor to confirm receipt.</p>}
           {requested && <p role="status" className="subscription-payments-text-2">Payment requested for {amount(data.paymentRequestedAmount)}.</p>}
           <div className="subscription-payments-row">

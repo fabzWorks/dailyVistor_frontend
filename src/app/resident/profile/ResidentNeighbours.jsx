@@ -1,12 +1,57 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { MapPin, Phone, Plus, Trash2, X, Home, Users } from 'lucide-react';
 import { AlternateRadiusSearch } from '@/global/components';
+import axios from '@/lib/axios';
+import { PAKISTAN_MAP_OPTIONS, createTileLayer, pinIcon } from '@/lib/leafletSetup';
 import { toast } from 'sonner';
 
 export function ResidentNeighbours({
   discovering = false, search, neighbours, invitationStatuses,
   onOpenDiscovery, onCloseDiscovery, onSaveAlternate, onDeleteAlternate, onInviteAlternate,
 }) {
+  const mapElement = useRef(null);
+  useEffect(() => {
+    if (!discovering || !mapElement.current || search.rows.length === 0) return undefined;
+    const origin = search.rows[0];
+    const lat = Number(origin.originLatitude);
+    const lng = Number(origin.originLongitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return undefined;
+    let cancelled = false;
+    let map;
+    async function openMap() {
+      const module = await import('leaflet');
+      if (cancelled || !mapElement.current) return;
+      const L = module.default;
+      map = L.map(mapElement.current, PAKISTAN_MAP_OPTIONS).setView([lat, lng], 13);
+      createTileLayer(L, async (url) => (await axios.get(url, { responseType: 'blob' })).data).addTo(map);
+      const radius = L.circle([lat, lng], {
+        radius: search.radiusKm * 1000,
+        color: '#5b21b6',
+        weight: 2,
+        fillColor: '#8b5cf6',
+        fillOpacity: 0.08,
+      }).addTo(map);
+      radius.bindTooltip(`${search.radiusKm} km neighbour search area`);
+      L.marker([lat, lng], { icon: pinIcon(L, '#5b21b6'), zIndexOffset: 1000 }).addTo(map).bindTooltip('Your home');
+      for (const resident of search.rows) {
+        const residentLat = Number(resident.latitude);
+        const residentLng = Number(resident.longitude);
+        if (!Number.isFinite(residentLat) || !Number.isFinite(residentLng)) continue;
+        L.marker([residentLat, residentLng], { icon: pinIcon(L, '#00a990') })
+          .addTo(map)
+          .bindTooltip(`${resident.name} · ${resident.distanceKm.toFixed(2)} km away`);
+      }
+      map.fitBounds(radius.getBounds(), { padding: [20, 20] });
+      L.control.scale({ imperial: false }).addTo(map);
+      window.setTimeout(() => { if (!cancelled && map) map.invalidateSize(); }, 120);
+    }
+    void openMap();
+    return () => { cancelled = true; if (map) map.remove(); };
+  }, [discovering, search.rows, search.radiusKm]);
+
   const sendAlternateRequest = async (resident) => {
     try {
       await onInviteAlternate(resident.userId, search.radiusKm);
@@ -56,6 +101,10 @@ export function ResidentNeighbours({
 
         <div className="resident-profile-panel">
           <AlternateRadiusSearch search={search} theme="blue" />
+          <div className="resident-neighbour-map-wrap">
+            {search.rows.length > 0 ? <div ref={mapElement} className="resident-neighbour-map" aria-label="Nearby residents within search radius" /> : <p className="resident-neighbour-map-empty">Nearby residents will appear on the map when found.</p>}
+            <div className="resident-neighbour-map-legend"><span><i className="resident-neighbour-map-home" /> Your home</span><span><i className="resident-neighbour-map-person" /> Nearby resident</span><span>Radius {search.radiusKm} km</span></div>
+          </div>
           <div className="resident-profile-row-2">
             <Users className="resident-profile-size-users" />
             <p className="resident-profile-text">

@@ -58,7 +58,7 @@ function ResidentInstruction({ note, className }) {
   );
 }
 
-export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosCalendar, serviceName, providerId, deliveries, position, shifts, onNavigate, onArrived }) => {
+export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosCalendar, serviceName, providerId, deliveries, position, shifts, onNavigate, onArrived, onViewClient, oneTimeOrders = [], onOneTimeDelivered, onConfirmOneTimePayment }) => {
 
   const now = projectNow();
   const [, refreshShiftStatus] = useState(0);
@@ -127,7 +127,8 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
   const currentTask = isToday
     ? rows.find(({ delivery, phase }) =>
         ['on_the_way', 'arrived'].includes(phase) ||
-        (phase === 'started' && isDeliveryNavigationOpen(delivery, now) && isProviderOnDuty(shifts, now)))
+        (phase === 'started' && isDeliveryNavigationOpen(delivery, now)
+          && (delivery.isCoverageDelivery || isProviderOnDuty(shifts, now))))
     : undefined;
   const timeline = rows.filter((row) => row !== currentTask);
 
@@ -159,6 +160,17 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
           {serviceName && <span className="visitor-home-label-3">{serviceName}</span>}
         </div>
       </div>
+
+      {oneTimeOrders.length > 0 && <section className="visitor-home-panel" aria-label="Today’s one-time service orders">
+        <h2>Today’s one-time orders</h2>
+        {oneTimeOrders.map((order) => <div key={order.id} className="visitor-home-panel" style={{ marginTop: 10 }}>
+          <strong>{order.residentName}</strong>
+          <p>{order.notes || 'Milk order'} · Rs. {Number(order.totalAmount || 0).toLocaleString('en-PK', { minimumFractionDigits: 2 })}</p>
+          <p>Status: {order.paymentStatus === 'PAID_PENDING_CONFIRMATION' ? 'Cash marked paid' : order.paymentStatus === 'PAID' ? 'Paid' : order.status}</p>
+          {order.status === 'accepted' && <button type="button" onClick={() => onOneTimeDelivered?.(Number(order.id.replace('db-', '')))}>Mark delivered</button>}
+          {order.paymentStatus === 'PAID_PENDING_CONFIRMATION' && <button type="button" onClick={() => onConfirmOneTimePayment?.(Number(order.id.replace('db-', '')))}>Confirm cash received</button>}
+        </div>)}
+      </section>}
 
       {outOfStation.active && (
         <motion.div
@@ -264,7 +276,9 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
                   <span className="visitor-home-label-11">{time12(current.visitTime)}</span>
                 </div>
                 <div className="visitor-home-row-9">
-                  <p className="visitor-home-text-5">{current.residentName || 'Resident'}</p>
+                  <button type="button" className="visitor-home-resident-detail-button visitor-home-text-5" onClick={() => onViewClient?.(current)}>
+                    {current.residentName || 'Resident'}
+                  </button>
                   {dist && (
                     <span className="visitor-home-label-12">
                       <MapPin className="visitor-home-size-mappin" />
@@ -344,7 +358,9 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
                   </div>
                   <div className="visitor-home-panel-12">
                     <div className="visitor-home-row-11">
-                      <p className="visitor-home-text-8">{d.residentName || 'Resident'}</p>
+                      <button type="button" className="visitor-home-resident-detail-button visitor-home-text-8" onClick={() => onViewClient?.(d)}>
+                        {d.residentName || 'Resident'}
+                      </button>
                       {dist ? (
                         <span className="visitor-home-label-16">
                           <MapPin className="visitor-home-size-mappin" />
@@ -367,7 +383,7 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
                       {dist && <span className={`visitor-home-label-18 ${st.cls}`}>{st.text}</span>}
                     </div>
                     <ResidentInstruction note={d.residentNote} className="visitor-home-residentinstruction-2" />
-                    {isToday && isLateTodayDelivery(d, now) && isProviderOnDuty(shifts, now) && (
+                    {isToday && isLateTodayDelivery(d, now) && (d.isCoverageDelivery || isProviderOnDuty(shifts, now)) && (
                       <div className="visitor-home-late-action">
                         <p>You are late. Please hurry!</p>
                         <button

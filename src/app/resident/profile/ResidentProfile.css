@@ -848,3 +848,50 @@
 .resident-profile-residentprofile-bg {
   background-color: oklch(97% 0.014 254.604);
 }
+
+.resident-neighbour-map-wrap {
+  margin: 1rem 0;
+  overflow: hidden;
+  border: 1px solid #dbe4f0;
+  border-radius: 1rem;
+  background: white;
+}
+
+.resident-neighbour-map {
+  height: 18rem;
+  width: 100%;
+}
+
+.resident-neighbour-map-empty {
+  display: grid;
+  min-height: 10rem;
+  place-items: center;
+  padding: 1rem;
+  color: #64748b;
+}
+
+.resident-neighbour-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  border-top: 1px solid #e2e8f0;
+  padding: 0.7rem 0.9rem;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.resident-neighbour-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.resident-neighbour-map-legend i {
+  display: inline-block;
+  height: 0.6rem;
+  width: 0.6rem;
+  border-radius: 999px;
+}
+
+.resident-neighbour-map-home { background: #5b21b6; }
+.resident-neighbour-map-person { background: #00a990; }

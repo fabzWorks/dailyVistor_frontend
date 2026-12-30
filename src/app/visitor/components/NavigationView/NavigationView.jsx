@@ -71,6 +71,7 @@ export const NavigationView = ({ target, onClose, onNear, onArrived, arrivedDone
   }, []);
 
   const note = target.note ? { text: target.note } : undefined;
+  const proximityAlertKey = `sv_proximity_alert_${target.subscriptionId}_${target.deliveryDate || projectDateKey()}`;
   const nearInFlight = useRef(false);
   const [arrivedSending, setArrivedSending] = useState(false);
   const [arrivalSubmitted, setArrivalSubmitted] = useState(false);
@@ -86,7 +87,13 @@ export const NavigationView = ({ target, onClose, onNear, onArrived, arrivedDone
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [gpsError, setGpsError] = useState(null);
-  const [alertSentAt, setAlertSentAt] = useState(null);
+  const [alertSentAt, setAlertSentAt] = useState(() => {
+    try {
+      return typeof window !== 'undefined' && window.localStorage.getItem(proximityAlertKey) === '1' ? 1 : null;
+    } catch {
+      return null;
+    }
+  });
 
   const dest = useMemo(
     () => ({ lat: target.destination.lat, lng: target.destination.lng }),
@@ -253,6 +260,10 @@ export const NavigationView = ({ target, onClose, onNear, onArrived, arrivedDone
     const minutes = Math.max(1, etaMinutes);
     (onNear ? onNear(minutes) : Promise.resolve(false))
       .then((sentNow) => {
+        try {
+          window.localStorage.setItem(proximityAlertKey, '1');
+        } catch {
+        }
         setAlertSentAt(new Date(projectTimeMs()));
         if (sentNow) {
           toast.success(`${target.residentName} has been notified`, { description: `You are about ${minutes} min away.` });
@@ -264,7 +275,7 @@ export const NavigationView = ({ target, onClose, onNear, onArrived, arrivedDone
       .finally(() => {
         nearInFlight.current = false;
       });
-  }, [finished, tracking, etaMinutes, alertSentAt, onNear, target.residentName]);
+  }, [finished, tracking, etaMinutes, alertSentAt, onNear, proximityAlertKey, target.residentName]);
 
   const startDemo = useCallback(() => {
     if (!route || finishedRef.current) return;

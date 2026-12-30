@@ -674,6 +674,19 @@
   text-transform: uppercase;
 }
 
+.visitor-home-resident-detail-button {
+  display: block;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.visitor-home-resident-detail-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .visitor-home-label-16 {
   display: flex;
   flex-shrink: 0;

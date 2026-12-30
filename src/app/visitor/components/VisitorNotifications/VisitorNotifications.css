@@ -75,6 +75,56 @@
   color: oklch(55.4% 0.046 257.417);
 }
 
+.visitor-request-details-toggle {
+  margin-top: 0.75rem;
+  border-radius: 0.75rem;
+  background: #f1f5f9;
+  padding: 0.65rem 0.9rem;
+  color: #4c1d95;
+  font-weight: 600;
+}
+
+.visitor-request-details {
+  margin-top: 0.75rem;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 0.75rem;
+}
+
+.visitor-request-detail-grid {
+  display: grid;
+  gap: 0.45rem;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.visitor-request-detail-grid p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.visitor-request-detail-grid svg {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  color: #6d28d9;
+}
+
+.visitor-request-map {
+  height: 17rem;
+  width: 100%;
+  margin-top: 0.8rem;
+  overflow: hidden;
+  border: 1px solid #dbe4f0;
+  border-radius: 0.8rem;
+}
+
+.visitor-request-map-unavailable {
+  margin-top: 0.75rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
 .visitor-notifications-grid {
   margin-top: 0.75rem;
   display: grid;

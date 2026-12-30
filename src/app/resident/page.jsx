@@ -1,7 +1,7 @@
 'use client';
 
 import { projectNow } from '@/lib/projectClock';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Clock, Home, PlusCircle, UserCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ResidentHome } from './home/ResidentHome';
@@ -14,6 +14,7 @@ import { RequestService } from './new-request/RequestService';
 import { OutOfStationScreen, useResidentOutOfStation } from './out-of-station/OutOfStation';
 import { deliveryPhase } from '@/lib/deliveryTime';
 import { DashboardShell, DashboardPage } from '@/global/components';
+import axios from '@/lib/axios';
 
 import { subscriptionToUi, alternateToResident } from '@/lib/communityMappers';
 import { usePortalAccess } from '@/lib/usePortalAccess';
@@ -54,7 +55,31 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
   const [openProfileAlternates, setOpenProfileAlternates] = useState(false);
   const [residentOos, setResidentOos] = useState({ active: false, selectedDates: [], serviceDecisions: [] });
+  const [oneTimeOrders, setOneTimeOrders] = useState([]);
   const { saveResidentOos, cancelResidentOos } = useResidentOutOfStation(community, setResidentOos);
+
+  useEffect(() => {
+    if (!sessionUser?.userId) return undefined;
+    let stopped = false;
+    const load = async () => {
+      try {
+        const rows = await axios.get(`/servicerequest/resident/${sessionUser.userId}`);
+        if (!stopped) setOneTimeOrders((Array.isArray(rows) ? rows : []).filter((row) => String(row.requestType ?? row.RequestType).toUpperCase() === 'ONE_TIME'));
+      } catch (error) {
+        console.error('Could not load daily service orders', error);
+      }
+    };
+    load();
+    const timer = window.setInterval(load, 5000);
+    return () => { stopped = true; window.clearInterval(timer); };
+  }, [sessionUser?.userId]);
+
+  async function markCashPaid(orderId) {
+    await axios.post(`/servicerequest/${orderId}/pay`);
+    toast.success('Cash payment recorded. Provider will confirm it in the app.');
+    const rows = await axios.get(`/servicerequest/resident/${sessionUser.userId}`);
+    setOneTimeOrders((Array.isArray(rows) ? rows : []).filter((row) => String(row.requestType ?? row.RequestType).toUpperCase() === 'ONE_TIME'));
+  }
 
   const alternateRequests = community.alternateInvitations
     .filter((i) => i.inviteeId === sessionUser?.userId && i.status === 'PENDING')
@@ -139,6 +164,8 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     onSaveNote: community.saveNote,
     serviceDayChanges: community.serviceDayChanges,
     onDeliveryAction: community.updateDelivery,
+    oneTimeOrders,
+    onMarkCashPaid: markCashPaid,
   };
 
   const narrow = (node) => <div className="resident-app-panel">{node}</div>;

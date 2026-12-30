@@ -246,65 +246,6 @@
       "description": "Run read-only checks first. See the collection overview for the recommended booking flow.",
       "item": [
         {
-          "name": "List Services - Connection Check",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Accept",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{apiBaseUrl}}/catalog/services",
-              "host": [
-                "{{apiBaseUrl}}"
-              ],
-              "path": [
-                "catalog",
-                "services"
-              ]
-            },
-            "description": "Verifies that ASP.NET can read MySQL. This is the connection check documented in the project README."
-          },
-          "response": [
-            {
-              "name": "Example response",
-              "originalRequest": {
-                "method": "GET",
-                "header": [
-                  {
-                    "key": "Accept",
-                    "value": "application/json"
-                  }
-                ],
-                "url": {
-                  "raw": "{{apiBaseUrl}}/catalog/services",
-                  "host": [
-                    "{{apiBaseUrl}}"
-                  ],
-                  "path": [
-                    "catalog",
-                    "services"
-                  ]
-                },
-                "description": "Verifies that ASP.NET can read MySQL. This is the connection check documented in the project README."
-              },
-              "status": "OK",
-              "code": 200,
-              "_postman_previewlanguage": "json",
-              "header": [
-                {
-                  "key": "Content-Type",
-                  "value": "application/json"
-                }
-              ],
-              "cookie": [],
-              "body": "[\n  {\n    \"ServiceId\": 2,\n    \"Service\": \"Garbage Collection\"\n  },\n  {\n    \"ServiceId\": 1,\n    \"Service\": \"Milk Delivery\"\n  },\n  {\n    \"ServiceId\": 3,\n    \"Service\": \"Newspaper Delivery\"\n  }\n]"
-            }
-          ]
-        },
-        {
           "name": "Read Project Clock",
           "request": {
             "method": "GET",
@@ -783,6 +724,23 @@
               }
             }
           }
+        },
+        {
+          "name": "List Users for Test Page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBaseUrl}}/user",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "user"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -1204,7 +1162,7 @@
             "description": "Saves the selected service and schedule. The test script saves requestId from the response.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"residentId\": {{residentId}},\n  \"startDate\": \"{{startDate}}\",\n  \"serviceType\": \"Milkman\",\n  \"selectedDays\": [\n    \"Mon\",\n    \"Tue\",\n    \"Wed\",\n    \"Thu\",\n    \"Fri\",\n    \"Sat\",\n    \"Sun\"\n  ],\n  \"fromTime\": \"07:30\",\n  \"toTime\": \"09:00\",\n  \"providerId\": {{providerId}},\n  \"notes\": \"Cow Milk (1) • Note: Please leave at the gate.\"\n}",
+              "raw": "{\n  \"residentId\": {{residentId}},\n  \"startDate\": \"{{startDate}}\",\n  \"serviceType\": \"Milkman\",\n  \"selectedDays\": [\n    \"Mon\",\n    \"Tue\",\n    \"Wed\",\n    \"Thu\",\n    \"Fri\",\n    \"Sat\",\n    \"Sun\"\n  ],\n  \"fromTime\": \"07:30\",\n  \"toTime\": \"09:00\",\n  \"providerId\": {{providerId}},\n  \"notes\": \"Cow Milk (1) \u2022 Note: Please leave at the gate.\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1255,7 +1213,7 @@
                 "description": "Saves the selected service and schedule. The test script saves requestId from the response.",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"residentId\": {{residentId}},\n  \"startDate\": \"{{startDate}}\",\n  \"serviceType\": \"Milkman\",\n  \"selectedDays\": [\n    \"Mon\",\n    \"Tue\",\n    \"Wed\",\n    \"Thu\",\n    \"Fri\",\n    \"Sat\",\n    \"Sun\"\n  ],\n  \"fromTime\": \"07:30\",\n  \"toTime\": \"09:00\",\n  \"providerId\": {{providerId}},\n  \"notes\": \"Cow Milk (1) • Note: Please leave at the gate.\"\n}",
+                  "raw": "{\n  \"residentId\": {{residentId}},\n  \"startDate\": \"{{startDate}}\",\n  \"serviceType\": \"Milkman\",\n  \"selectedDays\": [\n    \"Mon\",\n    \"Tue\",\n    \"Wed\",\n    \"Thu\",\n    \"Fri\",\n    \"Sat\",\n    \"Sun\"\n  ],\n  \"fromTime\": \"07:30\",\n  \"toTime\": \"09:00\",\n  \"providerId\": {{providerId}},\n  \"notes\": \"Cow Milk (1) \u2022 Note: Please leave at the gate.\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1491,6 +1449,71 @@
             },
             "description": "Changes the subscription state. Use a disposable subscription and check its outstanding payment state first."
           }
+        },
+        {
+          "name": "Create One-time Service Order",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{apiBaseUrl}}/servicerequest/one-time",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "servicerequest",
+                "one-time"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"residentId\": \"{{residentId}}\",\n  \"providerId\": \"{{providerId}}\",\n  \"serviceType\": \"Milk Delivery\",\n  \"fromTime\": \"06:00 AM\",\n  \"toTime\": \"07:00 AM\",\n  \"items\": [\n    {\n      \"productName\": \"Cow Milk\",\n      \"quantity\": 1\n    }\n  ],\n  \"notes\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ensure Accepted One-time Order on Route",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{apiBaseUrl}}/servicerequest/{{requestId}}/ensure-delivery",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "servicerequest",
+                "{{requestId}}",
+                "ensure-delivery"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resident Pays for One-time Order",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{apiBaseUrl}}/servicerequest/{{requestId}}/pay",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "servicerequest",
+                "{{requestId}}",
+                "pay"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -2925,6 +2948,26 @@
               }
             }
           }
+        },
+        {
+          "name": "List Payment History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{apiBaseUrl}}/payments/subscription/{{subscriptionId}}/history",
+              "host": [
+                "{{apiBaseUrl}}"
+              ],
+              "path": [
+                "payments",
+                "subscription",
+                "{{subscriptionId}}",
+                "history"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },

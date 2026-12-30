@@ -83,10 +83,16 @@ export const VisitorSchedule = ({
   deliveries = [],
   onNavigate,
   assignments,
+  assignedCoverage = [],
   deliveryRedirects,
   serviceDayChanges,
   servicePauses,
   shifts = [],
+  providerLocation,
+  serviceRadiusKm,
+  onLoadNearbyProviders,
+  onInviteProvider,
+  invitationStatuses,
   onAddAlternate,
   onSaveOutOfStation,
   onCancelOutOfStation,
@@ -171,6 +177,10 @@ export const VisitorSchedule = ({
   };
 
   const servicesForDay = selectedDate ? getServicesForDate(selectedDate, myClients) : [];
+  const coverageForDay = selectedDate ? assignedCoverage.filter((row) =>
+    String(row.senderRole).toUpperCase() === 'PROVIDER'
+      && String(row.serviceDate ?? '').slice(0, 10) === selectedDate
+      && row.status === 'ACCEPTED') : [];
   const alternateServices = servicesForDay.filter((s) => serviceActions[s.id] === 'alternate');
   const hasAnyAction = servicesForDay.some((s) => serviceActions[s.id]);
 
@@ -185,7 +195,15 @@ export const VisitorSchedule = ({
 
   const confirmOos = async () => {
     if (!selectedDate) return;
-    const decisions = servicesForDay
+    const allShiftAlternateId = servicesForDay.length > 0
+      && servicesForDay.every((service) => serviceActions[service.id] === 'alternate'
+        && providerConfirmed[service.id]
+        && serviceAlternateIds[service.id] === serviceAlternateIds[servicesForDay[0].id])
+      ? serviceAlternateIds[servicesForDay[0].id]
+      : null;
+    const decisions = allShiftAlternateId
+      ? [{ subscriptionId: null, serviceType: 'All services', date: selectedDate, action: 'alternate', alternateId: allShiftAlternateId }]
+      : servicesForDay
       .filter((s) => serviceActions[s.id] === 'skip' || serviceActions[s.id] === 'alternate')
       .map((s) => {
         const action = serviceActions[s.id];
@@ -289,17 +307,55 @@ export const VisitorSchedule = ({
                   </p>
                 </div>
 
-                {servicesForDay.length === 0 ? (
+                {servicesForDay.length === 0 && coverageForDay.length === 0 ? (
                   <div className="visitor-schedule-panel-4">
                     <CheckCircle2 className="visitor-schedule-size-checkcircle2" />
                     <p className="visitor-schedule-no-services-scheduled-for-this-day-text">No services scheduled for this day</p>
                   </div>
                 ) : (
                   <>
+                    {coverageForDay.length > 0 && (
+                      <div className="visitor-schedule-accepted-coverage-list">
+                        <p className="visitor-schedule-choose-what-happens-to-each-service-text">Coworker deliveries for this day</p>
+                        {coverageForDay.map((covered) => {
+                          const delivery = deliveries.find((item) => item.isCoverageDelivery
+                            && String(item.coverageRequestId) === String(covered.oosId)
+                            && String(item.subscriptionId) === String(covered.subscriptionId));
+                          const phase = delivery ? deliveryPhase(delivery) : 'upcoming';
+                          const canNavigate = selectedDate === today && delivery && onNavigate
+                            && (phase === 'on_the_way' || ((delivery.isCoverageDelivery || isProviderOnDuty(shifts)) && ['started', 'delayed'].includes(phase)));
+                          return (
+                            <div key={`accepted-coverage-${covered.oosId}-${covered.subscriptionId ?? 'shift'}`} className="visitor-schedule-accepted-coverage-card">
+                              <div>
+                                <p className="visitor-schedule-text-2">{covered.serviceName || 'Service'} · Coworker coverage</p>
+                                <p className="visitor-schedule-text-3">{covered.residentName || covered.senderName} · {covered.visitFrom}–{covered.visitTo}</p>
+                                <p className="visitor-schedule-text-4">Accepted for this day only</p>
+                              </div>
+                              {canNavigate && (
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      await onNavigate(delivery);
+                                    } catch (error) {
+                                      toast.error(error instanceof Error ? error.message : 'Navigation start nahi ho saki');
+                                    }
+                                  }}
+                                  className="visitor-schedule-start-navigation"
+                                >
+                                  Start navigation
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     <div className="visitor-schedule-panel-3">
                       <p className="visitor-schedule-choose-what-happens-to-each-service-text">Choose what happens to each service</p>
                       <p className="visitor-schedule-text">
-                        Choose Self, Don&apos;t take, or Service provider from the dropdown.
+                        Choose Self, Don&apos;t take, or Service provider. Choose the same coworker for every service to send one full-shift request; choose one service to transfer only that resident.
                       </p>
                     </div>
 
@@ -309,7 +365,7 @@ export const VisitorSchedule = ({
                       const delivery = deliveries.find((item) => String(item.subscriptionId) === String(sub.id));
                       const phase = delivery ? deliveryPhase(delivery) : null;
                       const canNavigate = selectedDate === today && delivery && onNavigate &&
-                        (phase === 'on_the_way' || (isProviderOnDuty(shifts) && ['started', 'delayed'].includes(phase)));
+                        (phase === 'on_the_way' || ((delivery.isCoverageDelivery || isProviderOnDuty(shifts)) && ['started', 'delayed'].includes(phase)));
                       return (
                         <div key={sub.id} className="visitor-schedule-panel-5">
                           <div>
@@ -415,6 +471,11 @@ export const VisitorSchedule = ({
             providerFlow={providerFlow}
             servicesForDay={servicesForDay}
             alternates={alternates}
+            providerLocation={providerLocation}
+            serviceRadiusKm={serviceRadiusKm}
+            loadNearbyProviders={onLoadNearbyProviders}
+            inviteProvider={onInviteProvider}
+            invitationStatuses={invitationStatuses}
             matchesService={matchesService}
             serviceAlternateIds={serviceAlternateIds}
             cancelProviderFlow={cancelProviderFlow}

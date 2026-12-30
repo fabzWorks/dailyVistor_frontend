@@ -61,6 +61,7 @@ export function subscriptionToUi(s) {
     status: status === 'PAUSED' ? 'Paused' : ['COMPLETED', 'CANCELLED'].includes(status) ? 'Completed' : 'Active',
     cancellationRequestedAt: s.cancellationRequestedAt,
     monthlyRate: Number(s.dailyRate || 0),
+    billingCycle: String(s.billingCycle ?? s.BillingCycle ?? 'MONTHLY').toUpperCase(),
     visitorId: String(s.providerId),
     visitorName: s.providerName || 'Service Provider',
     visitTime: time12(s.visitTime || '07:00'),
@@ -78,6 +79,9 @@ export function alternateToProvider(a) {
     profession: a.serviceName || a.locationNote || 'Coworker',
     linkedUserId: a.linkedUserId,
     relationship: a.locationNote || a.address || '',
+    address: a.address || '',
+    latitude: a.latitude,
+    longitude: a.longitude,
   };
 }
 export function deliveryLabel(d) {

@@ -554,3 +554,27 @@
   width: 1rem;
   color: oklch(70.4% 0.04 256.788);
 }
+
+.visitor-schedule-accepted-coverage-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.visitor-schedule-accepted-coverage-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid #99f6e4;
+  border-radius: 0.9rem;
+  background: #f0fdfa;
+  padding: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .visitor-schedule-accepted-coverage-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

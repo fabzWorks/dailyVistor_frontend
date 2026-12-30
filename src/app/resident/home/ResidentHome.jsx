@@ -31,6 +31,22 @@ export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStatio
         onOpenOosCalendar={onOpenOosCalendar}
         onCancelOos={handleCancelOos}
       />
+      {deliveryProps.oneTimeOrders?.length > 0 && <section className="home-out-of-station-panel" style={{ marginBottom: 20 }}>
+        <h2>Today’s orders and receipts</h2>
+        {deliveryProps.oneTimeOrders.map((order) => {
+          const id = order.requestId ?? order.RequestId;
+          const status = String(order.status ?? order.Status ?? '').toUpperCase();
+          const paymentStatus = String(order.paymentStatus ?? order.PaymentStatus ?? 'UNPAID').toUpperCase();
+          const date = String(order.startDate ?? order.StartDate ?? '').slice(0, 10).replaceAll('-', '');
+          const amount = Number(order.totalAmount ?? order.TotalAmount ?? 0);
+          return <div key={id} style={{ padding: '12px 0', borderTop: '1px solid #e2e8f0' }}>
+            <strong>Milk order #{id}</strong>
+            <p>{orderItemsText(order.notes ?? order.Notes ?? '') || 'Today’s service order'}</p>
+            <p>Rs. {amount.toLocaleString('en-PK', { minimumFractionDigits: 2 })} · {status === 'COMPLETED' ? 'Delivered' : status.toLowerCase()}</p>
+            {paymentStatus === 'PAID' ? <p>Paid · Receipt ORDER-{date}-{String(id).padStart(6, '0')}</p> : status === 'DELIVERED' ? <button type="button" onClick={() => deliveryProps.onMarkCashPaid?.(Number(id))}>Record payment</button> : paymentStatus === 'PAID_PENDING_CONFIRMATION' ? <p>Waiting for provider confirmation</p> : null}
+          </div>;
+        })}
+      </section>}
       <ResidentHomeDeliveries
         {...deliveryProps}
         residentId={sessionUser?.userId}
@@ -38,6 +54,14 @@ export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStatio
       />
     </div>
   );
+}
+
+function orderItemsText(notes) {
+  try {
+    const items = JSON.parse(String(notes).split(' • Note: ')[0]);
+    if (Array.isArray(items)) return items.map((item) => `${item.productName} (${item.quantity} ${item.unit})`).join(', ');
+  } catch {}
+  return notes;
 }
 
 function ResidentHomeHeader({ displayName, displayAddress }) {

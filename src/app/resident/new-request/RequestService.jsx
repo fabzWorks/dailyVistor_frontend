@@ -23,6 +23,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
 
   const initialOption = SERVICE_OPTIONS.find((option) => option.label === initialService);
   const [service, setService] = useState(initialOption?.id || '');
+  const [orderMode, setOrderMode] = useState('monthly');
   const [pickedStartDate, setStartDate] = useState(null);
   const startDate = pickedStartDate ?? projectDateKey();
   const [groups, setGroups] = useState(() => [newGroup()]);
@@ -45,24 +46,28 @@ export function RequestService({ initialService, onClose, sessionUser }) {
   const addGroup = () => setGroups((prev) => [...prev, newGroup()]);
 
   async function findMatchingProviders() {
-    const error = bookingError(service, groups);
+    const error = bookingError(service, orderMode === 'daily' ? [{ ...groups[0], days: ['Today'] }] : groups);
     if (error) {
       toast.error(error);
       return;
     }
-    setFormSnapshot({ service, startDate, groups, notes });
+    const todayShort = new Date(`${projectDateKey()}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' });
+    const requestGroupsForSearch = orderMode === 'daily'
+      ? [{ ...groups[0], days: [todayShort] }]
+      : groups;
+    setFormSnapshot({ service, startDate: orderMode === 'daily' ? projectDateKey() : startDate, groups: requestGroupsForSearch, notes, mode: orderMode });
     if (!sessionUser?.userId) {
       toast.error('Please login again. Resident session is missing.');
       return;
     }
     setSearchingProviders(true);
     try {
-      const deliveryGroups = requestGroups(service, groups);
+      const deliveryGroups = requestGroups(service, requestGroupsForSearch);
       const serviceType = serviceLabel(service);
       const matchesByGroup = await Promise.all(deliveryGroups.map(async (group) => {
         const { providers } = await axios.post('/serviceprovider/find-provider', {
           residentId: sessionUser.userId,
-          startDate,
+          startDate: orderMode === 'daily' ? projectDateKey() : startDate,
           serviceType,
           selectedDays: group.days,
           fromTime: group.from,
@@ -103,6 +108,20 @@ export function RequestService({ initialService, onClose, sessionUser }) {
     setSendingRequest(true);
     try {
       const bookingGroups = requestGroups(formSnapshot.service, formSnapshot.groups);
+      if (formSnapshot.mode === 'daily') {
+        const saved = await axios.post('/servicerequest/one-time', {
+          residentId: sessionUser.userId,
+          providerId: Number(selectedProvider.id),
+          serviceType: serviceLabel(formSnapshot.service),
+          fromTime: bookingGroups[0]?.from,
+          toTime: bookingGroups[0]?.to,
+          items: bookingGroups[0]?.items ?? [],
+          notes: formSnapshot.notes.trim(),
+        });
+        toast.success(`Today's ${serviceLabel(formSnapshot.service)} order sent. Total Rs. ${Number(saved?.totalAmount ?? 0).toLocaleString('en-PK')}; pay cash when delivered.`);
+        setStep('confirm');
+        return;
+      }
       const products = bookingGroups.map((group) =>
         group.items.map((item) => `${item.productName} (${item.quantity})`).join(', '),
       ).join(' | ');
@@ -122,6 +141,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         fromTime: bookingGroups.map((group) => group.from).sort()[0],
         toTime: bookingGroups.map((group) => group.to).sort().at(-1),
         notes: details,
+        billingCycle: formSnapshot.mode.toUpperCase(),
       });
       toast.success(saved?.message || 'Service request saved to database');
       setStep('confirm');
@@ -134,7 +154,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
 
   let content;
   if (step === 'confirm') {
-    content = <RequestSent onClose={onClose} />;
+    content = <RequestSent onClose={onClose} mode={formSnapshot?.mode} />;
   } else if (step === 'summary') {
     content = (
       <BookingSummary
@@ -143,6 +163,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         setStep={setStep}
         onConfirm={sendBooking}
         sendingRequest={sendingRequest}
+        mode={orderMode}
       />
     );
   } else if (step === 'visitors') {
@@ -162,6 +183,8 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         onClose={onClose}
         service={service}
         setService={setService}
+        mode={orderMode}
+        setMode={setOrderMode}
         setGroups={setGroups}
         startDate={startDate}
         setStartDate={setStartDate}
@@ -180,7 +203,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
 }
 
 function RequestDetails({
-  onClose, service, setService, setGroups, startDate, setStartDate, groups,
+  onClose, service, setService, mode, setMode, setGroups, startDate, setStartDate, groups,
   updateGroup, removeGroup, addGroup, notes, setNotes, handleDetailsNext,
 }) {
   return (
@@ -191,13 +214,20 @@ function RequestDetails({
             <ArrowLeft className="request-details-size-arrowleft" />
           </button>
           <div>
-            <h1 className="request-details-new-subscription-title">New Subscription</h1>
-            <p className="request-details-configure-your-service-schedule-text">Configure your service schedule</p>
+            <h1 className="request-details-new-subscription-title">{mode === 'daily' ? "Today's service order" : 'New Service Plan'}</h1>
+            <p className="request-details-configure-your-service-schedule-text">{mode === 'daily' ? 'Choose items for today. Pay cash after delivery.' : 'Choose monthly or weekly service and configure its schedule.'}</p>
           </div>
         </div>
       </div>
 
       <div className="request-details-panel-2">
+        <SettingsCard title="Order type">
+          <div className="request-details-grid">
+            <button type="button" onClick={() => setMode('monthly')} className={`request-details-button-2 ${mode === 'monthly' ? 'request-details-button-3' : 'request-details-button-4'}`}>Monthly</button>
+            <button type="button" onClick={() => setMode('weekly')} className={`request-details-button-2 ${mode === 'weekly' ? 'request-details-button-3' : 'request-details-button-4'}`}>Weekly</button>
+            <button type="button" onClick={() => { setMode('daily'); setStartDate(projectDateKey()); }} className={`request-details-button-2 ${mode === 'daily' ? 'request-details-button-3' : 'request-details-button-4'}`}>Today only</button>
+          </div>
+        </SettingsCard>
         <SettingsCard title="Service Type *">
           <div className="request-details-grid">
             {SERVICE_OPTIONS.map((s) => (
@@ -225,7 +255,7 @@ function RequestDetails({
             ))}
           </div>
         </SettingsCard>
-        <SettingsCard title="Start Date">
+        {mode !== 'daily' && <SettingsCard title="Start Date">
           <div className="request-details-panel-6">
             <Calendar className="request-details-size-calendar" />
             <input
@@ -235,7 +265,7 @@ function RequestDetails({
               className="request-details-date-field"
             />
           </div>
-        </SettingsCard>
+        </SettingsCard>}
 
         <div className="request-details-panel-7">
           <div className="request-details-row-3">
@@ -245,9 +275,7 @@ function RequestDetails({
               {groups.length} group{groups.length !== 1 ? 's' : ''}
             </span>
           </div>
-          <p className="request-details-text">
-            Each group = a set of days sharing the same time &amp; service details. Add multiple groups for different day combinations.
-          </p>
+          {mode !== 'daily' && <p className="request-details-text">Choose the days and time for recurring deliveries. Add another group for a different schedule.</p>}
 
           <AnimatePresence mode="popLayout">
             {groups.map((group, i) => (
@@ -255,15 +283,16 @@ function RequestDetails({
                 key={group.id}
                 group={group}
                 index={i}
-                total={groups.length}
+                total={mode === 'daily' ? 1 : groups.length}
                 service={service}
+                oneTime={mode === 'daily'}
                 onChange={(patch) => updateGroup(group.id, patch)}
                 onRemove={() => removeGroup(group.id)}
               />
             ))}
           </AnimatePresence>
 
-          <motion.button
+          {mode !== 'daily' && <motion.button
             layout
             type="button"
             onClick={addGroup}
@@ -271,7 +300,7 @@ function RequestDetails({
           >
             <Plus className="request-details-size-plus" />
             Add Another Day Group
-          </motion.button>
+          </motion.button>}
         </div>
 
         <SettingsCard title="Additional Notes">
@@ -293,7 +322,7 @@ function RequestDetails({
   );
 }
 
-function GroupCard({ group, index, total, service, onChange, onRemove }) {
+function GroupCard({ group, index, total, service, oneTime = false, onChange, onRemove }) {
   const toggleDay = (d) => onChange({ days: group.days.includes(d) ? group.days.filter((x) => x !== d) : [...group.days, d] });
 
   const toggleMilk = (id) => {
@@ -323,7 +352,7 @@ function GroupCard({ group, index, total, service, onChange, onRemove }) {
           <div className="request-details-row-6">
             <span className="request-details-label-5">{index + 1}</span>
           </div>
-          <span className="request-details-label-6">{group.days.length > 0 ? group.days.join(', ') : 'Select days below'}</span>
+          <span className="request-details-label-6">{oneTime ? 'Today only' : group.days.length > 0 ? group.days.join(', ') : 'Select days below'}</span>
         </div>
         {total > 1 && (
           <button
@@ -337,7 +366,7 @@ function GroupCard({ group, index, total, service, onChange, onRemove }) {
       </div>
 
       <div className="request-details-panel-11">
-        <div>
+        {!oneTime && <div>
           <p className="request-details-select-days-text">Select Days *</p>
           <div className="request-details-row-7">
             {WEEKDAYS.map((d) => {
@@ -354,7 +383,7 @@ function GroupCard({ group, index, total, service, onChange, onRemove }) {
               );
             })}
           </div>
-        </div>
+        </div>}
 
         <div>
           <p className="request-details-time-slot-text">
@@ -557,7 +586,7 @@ function ProductQuantities({ products, quantities, onChange, priceLabel, disable
   );
 }
 
-function RequestSent({ onClose }) {
+function RequestSent({ onClose, mode = 'monthly' }) {
   return (
     <div className="request-sent-column">
       <motion.div
@@ -567,9 +596,9 @@ function RequestSent({ onClose }) {
       >
         <CheckCircle2 className="request-sent-size-checkcircle2" />
       </motion.div>
-      <h2 className="request-sent-request-sent-heading">Request Sent!</h2>
+      <h2 className="request-sent-request-sent-heading">{mode === 'daily' ? 'Order sent!' : 'Request Sent!'}</h2>
       <p className="request-sent-text">
-        Your subscription request has been sent. You will be notified when the provider accepts.
+        {mode === 'daily' ? 'The provider will respond to your order. Pay cash when the service is delivered.' : 'Your service plan request has been sent. You will be notified when the provider accepts.'}
       </p>
       <Button onClick={onClose} className="request-sent-size-back-to-home-button">
         Back to Home

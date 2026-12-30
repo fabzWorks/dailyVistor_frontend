@@ -533,9 +533,21 @@
   align-items: center;
   gap: 0.35rem;
   margin: 0.35rem 0 0.5rem;
-  color: #b45309;
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.resident-delivery-card-provider-shift-status-active {
+  color: #dcfce7;
+}
+
+.resident-delivery-card-provider-shift-status-break,
+.resident-delivery-card-provider-shift-status-upcoming {
+  color: #ffedd5;
+}
+
+.resident-delivery-card-provider-shift-status-ended {
+  color: #fee2e2;
 }
 
 .resident-delivery-card-badge {

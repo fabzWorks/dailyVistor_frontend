@@ -31,6 +31,10 @@
   box-shadow: var(--inset-shadow), var(--inset-ring-shadow), var(--ring-offset-shadow), var(--ring-shadow), var(--shadow);
 }
 
+.coworker-picker-panel-with-map {
+  max-width: 52rem;
+}
+
 .coworker-picker-row-2 {
   display: flex;
   flex-shrink: 0;
@@ -80,6 +84,117 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1rem;
+}
+
+.coworker-picker-nearby-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.coworker-picker-text-3 {
+  color: #172554;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.coworker-picker-radius-label {
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: #f0fdfa;
+  padding: 0.3rem 0.65rem;
+  color: #008f81;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.coworker-picker-nearby-map {
+  height: 15rem;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #dbe4ef;
+  border-radius: 1rem;
+  background: #eef4f8;
+}
+
+.coworker-picker-nearby-message,
+.coworker-picker-nearby-error {
+  padding: 0.75rem 0.25rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.coworker-picker-nearby-error {
+  color: #dc2626;
+}
+
+.coworker-picker-nearby-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.coworker-picker-nearby-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  padding: 0.65rem 0.75rem;
+}
+
+.coworker-picker-nearby-copy {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.coworker-picker-nearby-icon {
+  height: 1rem;
+  width: 1rem;
+  flex-shrink: 0;
+  color: #6d28d9;
+}
+
+.coworker-picker-nearby-copy > div {
+  min-width: 0;
+}
+
+.coworker-picker-nearby-copy .coworker-picker-label-4 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.coworker-picker-nearby-request {
+  flex-shrink: 0;
+  border-radius: 0.7rem;
+  background: #00a990;
+  padding: 0.55rem 0.8rem;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.coworker-picker-nearby-request:disabled {
+  background: #e2e8f0;
+  color: #64748b;
+  cursor: default;
+}
+
+@media (max-width: 640px) {
+  .coworker-picker-panel-with-map {
+    max-width: 100%;
+  }
+
+  .coworker-picker-nearby-map {
+    height: 12rem;
+  }
 }
 
 :where(.coworker-picker-panel-3 > :not(:last-child)) {

@@ -323,7 +323,7 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
           </div>
         </motion.div>
 
-        {live && <SubscriptionPayments key={subscription.id} subscriptionId={subscription.id} onUpdated={onPaymentUpdated} visitor />}
+        {live && subscription.billingCycle !== 'DAILY' && <SubscriptionPayments key={subscription.id} subscriptionId={subscription.id} onUpdated={onPaymentUpdated} visitor />}
 
         <motion.div
           initial={{ opacity: 0, y: 10 }}

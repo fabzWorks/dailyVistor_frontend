@@ -50,7 +50,7 @@ export const VisitorMap = ({ deliveries, position, providerId, providerLocation,
     setLoadingDay(true);
 
     if (selectedDate === today) {
-      setDayDeliveries(deliveries ?? []);
+      setDayDeliveries((deliveries ?? []).filter((delivery) => String(delivery.attendanceDate ?? today).slice(0, 10) === today));
       setLoadingDay(false);
       return () => { cancelled = true; };
     }
@@ -63,7 +63,12 @@ export const VisitorMap = ({ deliveries, position, providerId, providerLocation,
 
     api.get(`/attendance/today/${providerId}`, { params: { date: selectedDate } })
       .then((rows) => {
-        if (!cancelled) setDayDeliveries(deliveryRows(Array.isArray(rows) ? rows : []));
+        if (!cancelled) {
+          const scheduled = deliveryRows(Array.isArray(rows) ? rows : []);
+          const acceptedCoverage = (deliveries ?? []).filter((delivery) =>
+            delivery.isCoverageDelivery && String(delivery.attendanceDate ?? '').slice(0, 10) === selectedDate);
+          setDayDeliveries([...scheduled, ...acceptedCoverage]);
+        }
       })
       .catch(() => {
         if (!cancelled) setDayDeliveries([]);
@@ -98,7 +103,7 @@ export const VisitorMap = ({ deliveries, position, providerId, providerLocation,
     if (!target) return <div className="visitor-map-row-2">This resident does not have a saved map location.</div>;
     const phase = deliveryPhase(job, now);
     const tripStarted = ['NAVIGATING', 'ON_THE_WAY'].includes(String(job.visitStatus ?? '').toUpperCase());
-    const onDuty = isProviderOnDuty(shifts, now);
+    const onDuty = isProviderOnDuty(shifts, now) || Boolean(job.isCoverageDelivery);
     const lateToday = isLateTodayDelivery(job, now);
     const canStart = !tripStarted && phase !== 'arrived' && onDuty && (isDeliveryNavigationOpen(job, now) || lateToday);
     if (!canStart && !tripStarted) {

@@ -37,7 +37,6 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
     setServiceRequests((previous) => {
       const existing = previous.find((item) => item.id === request.id);
       if (!existing) return [request, ...previous];
-      if (existing.status !== 'pending') return previous;
       return previous.map((item) => item.id === request.id ? request : item);
     });
   }, []);
@@ -46,7 +45,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
   const position = useVisitorPosition();
   const { shifts: myShifts, shiftsUnavailable } = useVisitorShifts(sessionUser);
   const providerShifts = myShifts ?? visitorShifts;
-  useVisitorRequests(sessionUser, sendServiceRequest);
+  useVisitorRequests(sessionUser, sendServiceRequest, community.reload);
 
   const [activeTab, setActiveTab] = useState('home');
   const [openOosCalendar, setOpenOosCalendar] = useState(false);
@@ -65,6 +64,8 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           id: String(invitation.invitationId),
           name: invitation.requesterName,
           address: invitation.requesterLocation,
+          latitude: invitation.requesterLatitude,
+          longitude: invitation.requesterLongitude,
           createdAt: invitation.createdAt,
         });
       }
@@ -110,12 +111,17 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
     else throw new Error('Koi active Out of Station record nahi mila.');
   };
   const pendingRequests = serviceRequests.filter((r) => r.status === 'pending');
+  const oneTimeOrders = serviceRequests.filter((r) => r.requestType === 'ONE_TIME' && ['delivered', 'completed'].includes(r.status));
+  const updateOneTimeOrder = async (requestId, action) => {
+    await axios.post(`/servicerequest/${requestId}/${action}`);
+    toast.success(action === 'delivered' ? 'Order marked delivered' : 'Cash payment confirmed; receipt saved');
+  };
 
   const handleNavigate = async (d) => {
     const now = projectNow();
     const isLateToday = isLateTodayDelivery(d, now);
     const tripStarted = ['NAVIGATING', 'ON_THE_WAY'].includes(String(d.visitStatus ?? '').toUpperCase());
-    if (!tripStarted && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended. Navigation cannot start now.');
+    if (!tripStarted && !d.isCoverageDelivery && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended. Navigation cannot start now.');
     if (!tripStarted && !isDeliveryNavigationOpen(d, now) && !isLateToday) throw new Error("Navigate is available during today's delivery window.");
     let lateReason = null;
     if (isLateToday && !tripStarted) {
@@ -134,14 +140,35 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
     const now = projectNow();
     const hasStartedTrip = ['NAVIGATING', 'ON_THE_WAY'].includes(String(d.visitStatus ?? '').toUpperCase());
     const isLateToday = isLateTodayDelivery(d, now);
-    if (!hasStartedTrip && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended.');
+    if (!hasStartedTrip && !d.isCoverageDelivery && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended.');
     if (!isDeliveryNavigationOpen(d, now) && !isLateToday && !hasStartedTrip) throw new Error('This delivery is outside its working window.');
     await community.updateDelivery(d.subscriptionId, 'ARRIVED');
   };
   const handleNear = (d, eta) => community.notifyNear(d.subscriptionId, eta);
 
   const allSubscriptions = community.subscriptions.map(subscriptionToUi);
-  const scheduleClient = allSubscriptions.find((item) => item.id === scheduleClientId);
+  const scheduleClient = allSubscriptions.find((item) => item.id === scheduleClientId)
+    ?? (() => {
+      const delivery = community.deliveries.find((item) => String(item.subscriptionId) === String(scheduleClientId));
+      return delivery ? {
+        id: String(delivery.subscriptionId),
+        residentId: String(delivery.residentId ?? ''),
+        residentName: delivery.residentName || 'Resident',
+        residentAddress: delivery.residentAddress || 'Address not added',
+        serviceType: delivery.serviceName || 'Service',
+        visitorName: sessionUser?.name || 'Service Provider',
+        visitTime: delivery.visitTime,
+        visitEndTime: delivery.visitEndTime,
+        startDate: delivery.attendanceDate,
+        schedule: 'One day',
+        status: 'Active',
+      } : null;
+    })();
+  const handleViewClient = (client) => {
+    setScheduleClientId(String(client.id ?? client.subscriptionId));
+    setOpenOosCalendar(false);
+    setActiveTab('schedule');
+  };
   const liveAlternates = community.alternates.map(alternateToProvider);
   const notifCount = community.unreadCount + pendingRequests.length + alternateRequests.length + community.pendingCoverageCount;
 
@@ -197,6 +224,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           onBack={() => setShowNotifications(false)}
           pendingRequests={pendingRequests}
           alternateRequests={alternateRequests}
+          myLocation={profile?.address}
           sentInvitations={community.pendingSentInvitations}
           coverageNotifications={community.coverageNotifications}
           onDismissCoverage={community.dismissCoverage}
@@ -233,10 +261,15 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
               subscriptions={allSubscriptions}
               deliveries={community.deliveries}
               shifts={providerShifts}
+              providerLocation={profile?.address}
+              serviceRadiusKm={profile?.provider?.serviceRadiusKm}
+              onLoadNearbyProviders={community.loadNearby}
+              onInviteProvider={community.inviteAlternate}
+              invitationStatuses={community.invitationStatuses}
               onNavigate={handleNavigate}
               serviceDayChanges={community.serviceDayChanges}
               servicePauses={community.servicePauses}
-              onViewClient={(subscription) => setScheduleClientId(subscription.id)}
+              onViewClient={handleViewClient}
               onAddAlternate={handleAddAlternate}
               onSaveOutOfStation={saveProviderOos}
               assignments={community.assignedCoverage}
@@ -260,6 +293,10 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
             onStartNavigation={handleNavigate}
             onNear={handleNear}
             onArrived={handleArrivedDelivery}
+            oneTimeOrders={oneTimeOrders}
+            onOneTimeDelivered={(id) => updateOneTimeOrder(id, 'delivered')}
+            onConfirmOneTimePayment={(id) => updateOneTimeOrder(id, 'confirm-payment')}
+            onViewClient={handleViewClient}
           />
         );
       case 'profile':
@@ -460,24 +497,45 @@ function requestForScreen(requestRow, providerName) {
 
   const backendStatus = String(requestRow.status ?? requestRow.Status ?? 'PENDING').toLowerCase();
   let status = 'pending';
-  if (backendStatus === 'accepted' || backendStatus === 'rejected') {
+  if (['accepted', 'rejected', 'delivered', 'completed'].includes(backendStatus)) {
     status = backendStatus;
   }
 
   return {
     id: 'db-' + requestId,
-    residentName: String(requestRow.residentName ?? 'Resident'),
-    residentAddress: String(requestRow.residentAddress ?? ''),
-    serviceLabel: String(requestRow.serviceName ?? 'Service'),
+    residentName: String(requestRow.residentName ?? requestRow.ResidentName ?? 'Resident'),
+    residentContact: String(requestRow.residentContact ?? requestRow.ResidentContact ?? ''),
+    residentAddress: String(requestRow.residentAddress ?? requestRow.ResidentAddress ?? ''),
+    serviceLabel: String(requestRow.serviceName ?? requestRow.ServiceName ?? 'Service'),
     providerName,
-    startDate: String(requestRow.startDate ?? '').slice(0, 10),
+    startDate: String(requestRow.startDate ?? requestRow.StartDate ?? '').slice(0, 10),
     scheduleGroups: getRequestSchedule(requestRow),
     timestamp: new Date(parseProjectTimestamp(requestRow.createdAt) || projectTimeMs()),
-    status,
+    status: backendStatus,
+    requestType: String(requestRow.requestType ?? requestRow.RequestType ?? 'SUBSCRIPTION').toUpperCase(),
+    billingCycle: String(requestRow.billingCycle ?? requestRow.BillingCycle ?? 'MONTHLY').toUpperCase(),
+    totalAmount: Number(requestRow.totalAmount ?? requestRow.TotalAmount ?? 0),
+    paymentStatus: String(requestRow.paymentStatus ?? requestRow.PaymentStatus ?? 'NONE').toUpperCase(),
+    paymentMethod: requestRow.paymentMethod ?? requestRow.PaymentMethod ?? null,
+    paidAt: requestRow.paidAt ?? requestRow.PaidAt ?? null,
+    notes: displayOrderItems(String(requestRow.notes ?? requestRow.Notes ?? '')),
+    residentLatitude: Number(requestRow.residentLatitude ?? requestRow.ResidentLatitude),
+    residentLongitude: Number(requestRow.residentLongitude ?? requestRow.ResidentLongitude),
+    providerLatitude: Number(requestRow.providerLatitude ?? requestRow.ProviderLatitude),
+    providerLongitude: Number(requestRow.providerLongitude ?? requestRow.ProviderLongitude),
   };
 }
 
-function useVisitorRequests(sessionUser, saveServiceRequest) {
+function displayOrderItems(notes) {
+  const itemJson = notes.split(' • Note: ')[0];
+  try {
+    const items = JSON.parse(itemJson);
+    if (Array.isArray(items)) return items.map((item) => `${item.productName} (${item.quantity} ${item.unit})`).join(', ');
+  } catch {}
+  return notes;
+}
+
+function useVisitorRequests(sessionUser, saveServiceRequest, refreshDeliveries) {
   useEffect(function watchVisitorRequests() {
     if (!sessionUser || !sessionUser.userId || sessionUser.role !== 'PROVIDER') {
       return;
@@ -485,6 +543,7 @@ function useVisitorRequests(sessionUser, saveServiceRequest) {
 
     let stopped = false;
     let providerId = 0;
+    const repairedOrders = new Set();
 
     async function loadRequests() {
       if (document.visibilityState === 'hidden') {
@@ -505,11 +564,30 @@ function useVisitorRequests(sessionUser, saveServiceRequest) {
           return;
         }
 
+        let deliveryListChanged = false;
         for (const requestRow of requestRows) {
           const request = requestForScreen(requestRow, sessionUser.name);
           if (request) {
             saveServiceRequest(request);
+
+            const requestId = Number(requestRow.requestId ?? requestRow.RequestId ?? requestRow.request_id);
+            const status = String(requestRow.status ?? requestRow.Status ?? '').toUpperCase();
+            const type = String(requestRow.requestType ?? requestRow.RequestType ?? '').toUpperCase();
+            if (type === 'ONE_TIME' && ['ACCEPTED', 'DELIVERED', 'COMPLETED'].includes(status) && !repairedOrders.has(requestId)) {
+              repairedOrders.add(requestId);
+              try {
+                await axios.post(`/servicerequest/${requestId}/ensure-delivery`);
+                deliveryListChanged = true;
+              } catch (error) {
+                repairedOrders.delete(requestId);
+                // Next poll can retry if the API/server is temporarily unavailable.
+                console.error(`Unable to add accepted daily order ${requestId} to today's route`, error);
+              }
+            }
           }
+        }
+        if (deliveryListChanged && !stopped) {
+          await refreshDeliveries();
         }
       } catch (error) {
         console.error('Unable to load provider service requests', error);
@@ -527,5 +605,5 @@ function useVisitorRequests(sessionUser, saveServiceRequest) {
       document.removeEventListener('visibilitychange', loadRequests);
       window.removeEventListener('focus', loadRequests);
     };
-  }, [sessionUser, saveServiceRequest]);
+  }, [sessionUser, saveServiceRequest, refreshDeliveries]);
 }
