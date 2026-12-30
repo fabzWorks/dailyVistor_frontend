@@ -29,6 +29,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
   const [notes, setNotes] = useState('');
   const [formSnapshot, setFormSnapshot] = useState(null);
   const [matchedVisitors, setMatchedVisitors] = useState([]);
+  const [residentLocation, setResidentLocation] = useState(null);
   const [searchingProviders, setSearchingProviders] = useState(false);
   const [sendingRequest, setSendingRequest] = useState(false);
 
@@ -66,6 +67,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
           selectedDays: group.days,
           fromTime: group.from,
           toTime: group.to,
+          radiusKm: 10,
           selectedProducts: group.items.map((item) => item.productName),
         });
         return new Map(providers.map((provider) => [provider.providerId, provider]));
@@ -77,6 +79,12 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         ...provider,
         priceList: await axios.get(`/catalog/providers/${provider.providerId}/prices`),
       })));
+      const addresses = await axios.get(`/address/user/${sessionUser.userId}`);
+      const residentAddress = Array.isArray(addresses) ? addresses[0] : null;
+      setResidentLocation(residentAddress ? {
+        lat: Number(residentAddress.latitude),
+        lng: Number(residentAddress.longitude),
+      } : null);
       const mapped = providerCards(result, deliveryGroups, serviceType);
       setMatchedVisitors(mapped);
       if (!mapped.length) toast.info('No nearby provider has availability during the requested hours on each selected day and offers the selected products.');
@@ -144,6 +152,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         searchingProviders={searchingProviders}
         selectedVisitor={selectedVisitor}
         setSelectedVisitor={setSelectedVisitor}
+        residentLocation={residentLocation}
         setStep={setStep}
       />
     );

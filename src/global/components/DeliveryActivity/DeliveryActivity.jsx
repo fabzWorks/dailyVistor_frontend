@@ -2,10 +2,11 @@
 
 import { projectNow } from '../../../lib/projectClock';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, Hourglass, Package } from 'lucide-react';
+import { CheckCircle2, Clock, Hourglass, Navigation, Package } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../tabs/tabs';
-import { compareResidentDeliveryProgress, deliveryPhase, minutesOf, time12 } from '../../../lib/deliveryTime';
+import { compareResidentDeliveryProgress, deliveryPhase, isProviderOnDuty, minutesOf, time12 } from '../../../lib/deliveryTime';
 import './DeliveryActivity.css';
 
 const FILTERS = [
@@ -20,7 +21,7 @@ const FILTERS = [
   { id: 'delayed', phases: ['delayed'], label: 'Delayed', icon: Clock, badge: 'delivery-activity-filters-badge-3' },
 ];
 
-export function DeliveryActivity({ deliveries = [], forVisitor = false }) {
+export function DeliveryActivity({ deliveries = [], forVisitor = false, onNavigate, shifts = [] }) {
   const [, setTick] = useState(0);
   useEffect(function refreshDeliveryStatus() {
     const timer = window.setInterval(() => setTick((tick) => tick + 1), 15000);
@@ -28,6 +29,13 @@ export function DeliveryActivity({ deliveries = [], forVisitor = false }) {
   }, []);
 
   const now = projectNow();
+  const startNavigation = async (delivery) => {
+    try {
+      await onNavigate(delivery);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Navigation start nahi ho saki');
+    }
+  };
   const rows = deliveries.map((delivery) => ({
     delivery,
     phase: deliveryPhase(delivery, now),
@@ -60,7 +68,7 @@ export function DeliveryActivity({ deliveries = [], forVisitor = false }) {
                   <p className="delivery-activity-no-deliveries-today-text">No {label.toLowerCase()} deliveries today.</p>
                 </div>
               )}
-              {visible.map(({ delivery }) => (
+              {visible.map(({ delivery, phase }) => (
                 <article
                   key={`${delivery.subscriptionId}-${delivery.attendanceDate}`}
                   className="delivery-activity-card"
@@ -76,6 +84,11 @@ export function DeliveryActivity({ deliveries = [], forVisitor = false }) {
                     <p className="delivery-activity-text-3">
                       {time12(delivery.visitTime)} - {time12(delivery.visitEndTime || delivery.visitTime)}
                     </p>
+                    {forVisitor && onNavigate && (phase === 'on_the_way' || (isProviderOnDuty(shifts, now) && ['started', 'delayed'].includes(phase))) && (
+                      <button type="button" className="delivery-activity-navigate-button" onClick={() => startNavigation(delivery)}>
+                        <Navigation size={15} /> Navigate
+                      </button>
+                    )}
                   </div>
                   <span className={`delivery-activity-label-2 ${badge}`}>{label}</span>
                 </article>

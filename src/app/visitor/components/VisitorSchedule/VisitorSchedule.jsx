@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { MOCK_SUBSCRIPTIONS } from '../../../../lib/mock';
 
 import { expandDays } from '../../../../lib/communityMappers';
+import { deliveryPhase, isProviderOnDuty } from '../../../../lib/deliveryTime';
 
 import { MonthServices } from '@/global/components';
 import { toast } from 'sonner';
@@ -79,6 +80,8 @@ export const VisitorSchedule = ({
   onOosChange,
   onViewClient,
   subscriptions,
+  deliveries = [],
+  onNavigate,
   assignments,
   deliveryRedirects,
   serviceDayChanges,
@@ -303,6 +306,10 @@ export const VisitorSchedule = ({
                     {servicesForDay.map((sub) => {
                       const action = serviceActions[sub.id];
                       const provider = alternates.find((item) => item.id === serviceAlternateIds[sub.id]);
+                      const delivery = deliveries.find((item) => String(item.subscriptionId) === String(sub.id));
+                      const phase = delivery ? deliveryPhase(delivery) : null;
+                      const canNavigate = selectedDate === today && delivery && onNavigate &&
+                        (phase === 'on_the_way' || (isProviderOnDuty(shifts) && ['started', 'delayed'].includes(phase)));
                       return (
                         <div key={sub.id} className="visitor-schedule-panel-5">
                           <div>
@@ -310,6 +317,21 @@ export const VisitorSchedule = ({
                             <p className="visitor-schedule-text-3">
                               {sub.residentName} · {sub.visitTime}
                             </p>
+                          {canNavigate && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await onNavigate(delivery);
+                                } catch (error) {
+                                  toast.error(error instanceof Error ? error.message : 'Navigation start nahi ho saki');
+                                }
+                              }}
+                              className="visitor-schedule-start-navigation"
+                            >
+                              Start navigation
+                            </button>
+                          )}
                           </div>
                           <label className="visitor-schedule-coverage-option-label">
                             Coverage option

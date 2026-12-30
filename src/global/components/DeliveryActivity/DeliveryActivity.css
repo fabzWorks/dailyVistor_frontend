@@ -101,6 +101,20 @@
   color: oklch(55.4% 0.046 257.417);
 }
 
+.delivery-activity-navigate-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  border: 0;
+  border-radius: 9999px;
+  background: #00a18f;
+  padding: 0.45rem 0.75rem;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 .delivery-activity-label-2 {
   border-radius: calc(infinity * 1px);
   padding-inline: 0.625rem;

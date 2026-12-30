@@ -1,8 +1,6 @@
 import { deliveryPhase, minutesOf } from './deliveryTime';
 import { deliveryCoordinates, haversineM } from './geo';
 
-const PRIORITY = { started: 0, on_the_way: 0, arrived: 1, upcoming: 2 };
-
 export function deliveryDistanceM(delivery, position) {
   const destination = deliveryCoordinates(delivery);
   return position && destination ? haversineM(position, destination) : null;
@@ -14,7 +12,6 @@ export function orderTodayDeliveries(deliveries, position, now) {
     phase: deliveryPhase(delivery, now),
     distanceM: deliveryDistanceM(delivery, position),
   })).sort((a, b) =>
-    (PRIORITY[a.phase] ?? 3) - (PRIORITY[b.phase] ?? 3) ||
     (a.distanceM ?? Number.MAX_VALUE) - (b.distanceM ?? Number.MAX_VALUE) ||
     minutesOf(a.delivery.visitTime) - minutesOf(b.delivery.visitTime),
   );

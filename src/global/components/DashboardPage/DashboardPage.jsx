@@ -382,8 +382,8 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     [reload, user?.role],
   );
   const beginTrip = useCallback(
-    async (subscriptionId) => {
-      await axios.post('/attendance/start-trip', undefined, { params: { subscriptionId } });
+    async (subscriptionId, lateReason = null) => {
+      await axios.post('/attendance/start-trip', lateReason ? { lateReason } : null, { params: { subscriptionId } });
       await reload();
     },
     [reload],

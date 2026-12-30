@@ -13,9 +13,9 @@ import { DashboardShell, DeliveryActivity, DashboardPage } from '@/global/compon
 
 import { toast } from 'sonner';
 import { readProviderId, pick, parseShiftDays } from '@/lib/apiHelpers';
-import { projectTimeMs, parseProjectTimestamp } from '@/lib/projectClock';
+import { projectTimeMs, parseProjectTimestamp, projectNow } from '@/lib/projectClock';
 
-import { isDeliveryNavigationOpen } from '@/lib/deliveryTime';
+import { deliveryDateKey, deliveryPhase, isDeliveryNavigationOpen, isProviderOnDuty } from '@/lib/deliveryTime';
 import { subscriptionToUi, alternateToProvider, expandDays, parseGroups } from '@/lib/communityMappers';
 import axios from '@/lib/axios';
 import { usePortalAccess } from '@/lib/usePortalAccess';
@@ -45,6 +45,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
 
   const position = useVisitorPosition();
   const { shifts: myShifts, shiftsUnavailable } = useVisitorShifts(sessionUser);
+  const providerShifts = myShifts ?? visitorShifts;
   useVisitorRequests(sessionUser, sendServiceRequest);
 
   const [activeTab, setActiveTab] = useState('home');
@@ -111,14 +112,30 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
   const pendingRequests = serviceRequests.filter((r) => r.status === 'pending');
 
   const handleNavigate = async (d) => {
-    if (!isDeliveryNavigationOpen(d)) throw new Error("Navigate is available only during the delivery window and your working hours.");
-    await community.beginTrip(d.subscriptionId);
+    const now = projectNow();
+    const isLateToday = deliveryDateKey(now) === String(d.attendanceDate ?? '').slice(0, 10) && deliveryPhase(d, now) === 'delayed';
+    const tripStarted = ['NAVIGATING', 'ON_THE_WAY'].includes(String(d.visitStatus ?? '').toUpperCase());
+    if (!tripStarted && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended. Navigation cannot start now.');
+    if (!tripStarted && !isDeliveryNavigationOpen(d, now) && !isLateToday) throw new Error("Navigate is available during today's delivery window.");
+    let lateReason = null;
+    if (isLateToday && !tripStarted) {
+      lateReason = window.prompt(
+        'You are late. Enter a short reason to send to the resident:',
+        'My earlier delivery took longer than expected. I am on my way now.',
+      )?.trim();
+      if (!lateReason) throw new Error('Please enter a reason before starting late navigation.');
+    }
+    if (!tripStarted) await community.beginTrip(d.subscriptionId, lateReason);
     setNavSubId(d.subscriptionId);
     setShowNotifications(false);
     setActiveTab('map');
   };
   const handleArrivedDelivery = async (d) => {
-    if (!isDeliveryNavigationOpen(d)) throw new Error('This delivery is outside its working window.');
+    const now = projectNow();
+    const hasStartedTrip = ['NAVIGATING', 'ON_THE_WAY'].includes(String(d.visitStatus ?? '').toUpperCase());
+    const isLateToday = deliveryDateKey(now) === String(d.attendanceDate ?? '').slice(0, 10) && deliveryPhase(d, now) === 'delayed';
+    if (!hasStartedTrip && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended.');
+    if (!isDeliveryNavigationOpen(d, now) && !isLateToday && !hasStartedTrip) throw new Error('This delivery is outside its working window.');
     await community.updateDelivery(d.subscriptionId, 'ARRIVED');
   };
   const handleNear = (d, eta) => community.notifyNear(d.subscriptionId, eta);
@@ -214,10 +231,12 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
               outOfStation={outOfStation}
               onOosChange={setOutOfStation}
               subscriptions={allSubscriptions}
+              deliveries={community.deliveries}
+              shifts={providerShifts}
+              onNavigate={handleNavigate}
               serviceDayChanges={community.serviceDayChanges}
               servicePauses={community.servicePauses}
               onViewClient={(subscription) => setScheduleClientId(subscription.id)}
-              shifts={myShifts ?? visitorShifts}
               onAddAlternate={handleAddAlternate}
               onSaveOutOfStation={saveProviderOos}
               assignments={community.assignedCoverage}
@@ -231,9 +250,14 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           <VisitorMap
             deliveries={community.deliveries}
             position={position}
+            providerId={community.providerId}
+            providerLocation={profile?.address}
+            serviceRadiusKm={profile?.provider?.serviceRadiusKm}
             selectedId={navSubId}
             onSelect={setNavSubId}
             visitorName={sessionUser?.name || 'Service Provider'}
+            shifts={providerShifts}
+            onStartNavigation={handleNavigate}
             onNear={handleNear}
             onArrived={handleArrivedDelivery}
           />
@@ -242,7 +266,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
         return narrow(
           <VisitorProfile
             accountProfile={profile}
-            shifts={myShifts}
+            shifts={providerShifts}
             shiftsUnavailable={shiftsUnavailable}
             onProfileChange={onProfileChange}
             alternates={liveAlternates}
@@ -258,7 +282,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           />,
         );
       case 'activity':
-        return <DeliveryActivity deliveries={community.deliveries} forVisitor />;
+        return <DeliveryActivity deliveries={community.deliveries} forVisitor onNavigate={handleNavigate} shifts={providerShifts} />;
       case 'home':
       default:
         return (
@@ -278,6 +302,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
             providerId={community.providerId}
             deliveries={community.deliveries}
             position={position}
+            shifts={providerShifts}
             onNavigate={handleNavigate}
             onArrived={handleArrivedDelivery}
           />

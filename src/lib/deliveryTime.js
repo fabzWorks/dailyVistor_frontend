@@ -14,6 +14,15 @@ const endSecondsOf = (value) => {
   return seconds === 0 ? 24 * 3600 : seconds;
 };
 
+const deliveryEndSecondsOf = (end, start) => {
+  const endSeconds = secondsOf(end);
+  const startSeconds = secondsOf(start);
+  // A morning delivery ending at 00:00 is the noon cutoff in this app's
+  // 12-hour schedule form. Overnight services still end at midnight.
+  if (endSeconds === 0 && startSeconds !== null && startSeconds < 12 * 3600) return 12 * 3600;
+  return endSeconds === 0 ? 24 * 3600 : endSeconds;
+};
+
 export const minutesOf = (value) => Math.floor(secondsOf(value) / 60);
 
 export const time12 = (value) => {
@@ -37,7 +46,7 @@ export function millisecondsUntilDeliveryWindowChanges(deliveries, now = project
     const windows = [{ from: delivery.visitTime, to: delivery.visitEndTime }, ...(delivery.navigationWindows ?? [])];
     for (const { from, to } of windows) {
       const start = secondsOf(from);
-      const end = endSecondsOf(to);
+      const end = deliveryEndSecondsOf(to, from);
       if (start !== null && start > current) next = Math.min(next, start);
       if (end !== null && end > current) next = Math.min(next, end);
     }
@@ -53,8 +62,23 @@ export function isDeliveryNavigationOpen(delivery, now = projectNow()) {
   const windows = delivery.navigationWindows ?? [{ from: delivery.visitTime, to: delivery.visitEndTime }];
   return windows.some(({ from, to }) => {
     const start = secondsOf(from);
-    const end = endSecondsOf(to);
+    const end = deliveryEndSecondsOf(to, from);
     return start !== null && end !== null && start <= current && current < end;
+  });
+}
+
+export function isProviderOnDuty(shifts, now = projectNow()) {
+  if (!Array.isArray(shifts) || shifts.length === 0) return false;
+  const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][now.getDay()];
+  const current = currentSeconds(now);
+  return shifts.some((shift) => {
+    const days = Array.isArray(shift.days) ? shift.days : [];
+    if (!days.includes(day)) return false;
+    const start = secondsOf(shift.from);
+    let end = endSecondsOf(shift.to);
+    if (start === null || end === null) return false;
+    if (end <= start) end += 24 * 3600;
+    return start <= current && current < end;
   });
 }
 
@@ -68,19 +92,13 @@ export function deliveryPhase(d, now = projectNow()) {
   if (date < today) return 'delayed';
   if (date > today) return 'upcoming';
   if (visit === 'ARRIVED') return 'arrived';
+  if (visit === 'ON_THE_WAY') return 'on_the_way';
   const start = secondsOf(d.visitTime);
-  const bookedEnd = endSecondsOf(d.visitEndTime);
-  let lastWorkingEnd = null;
-  for (const window of d.navigationWindows ?? []) {
-    const from = secondsOf(window.from);
-    const to = endSecondsOf(window.to);
-    if (from !== null && to !== null && to > from) {
-      lastWorkingEnd = Math.max(lastWorkingEnd ?? 0, to);
-    }
-  }
-  const end = lastWorkingEnd === null ? bookedEnd ?? start : Math.min(lastWorkingEnd, bookedEnd ?? lastWorkingEnd);
+  const bookedEnd = deliveryEndSecondsOf(d.visitEndTime, d.visitTime);
   const current = currentSeconds(now);
-  if (end !== null && current >= end) return 'delayed';
+  // The booked delivery end is the deadline. Shift/navigation windows control
+  // when navigation is available; they must not mark an active booking delayed.
+  if (bookedEnd !== null && current >= bookedEnd) return 'delayed';
   if (start === null || current < start) return 'upcoming';
 
   if (visit === 'ON_THE_WAY') return 'on_the_way';

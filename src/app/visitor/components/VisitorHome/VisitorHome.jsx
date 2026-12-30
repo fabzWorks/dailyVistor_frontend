@@ -7,13 +7,43 @@ import { motion } from 'motion/react';
 import { toast } from 'sonner';
 
 import { deliveryRows, parseGroups } from '../../../../lib/communityMappers';
-import { PHASE_LABEL, deliveryDateKey, deliveryPhase, isDeliveryNavigationOpen, minutesOf, time12 } from '../../../../lib/deliveryTime';
+import { PHASE_LABEL, deliveryDateKey, deliveryPhase, isDeliveryNavigationOpen, isProviderOnDuty, minutesOf, time12 } from '../../../../lib/deliveryTime';
 import { deliveryDistanceM, orderTodayDeliveries } from '../../../../lib/deliveryOrder';
 import axios from '../../../../lib/axios';
 import './VisitorHome.css';
 
 const DAY_CHIPS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const JS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function currentShiftStatus(shifts, now) {
+  const formatTime = (minutes) => {
+    const hour = Math.floor(minutes / 60) % 24;
+    const minute = minutes % 60;
+    return time12(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
+  };
+  const day = JS_DAYS[now.getDay()];
+  const dayShifts = (shifts ?? [])
+    .filter((shift) => Array.isArray(shift.days) && shift.days.includes(day))
+    .map((shift) => {
+      const from = minutesOf(shift.from);
+      let to = minutesOf(shift.to);
+      if (to <= from) to += 24 * 60;
+      return { label: shift.label || 'Work shift', from, to };
+    })
+    .filter((shift) => Number.isFinite(shift.from) && Number.isFinite(shift.to))
+    .sort((a, b) => a.from - b.from);
+
+  const current = now.getHours() * 60 + now.getMinutes();
+  const active = dayShifts.find((shift) => shift.from <= current && current < shift.to);
+  if (active) return { active: true, detail: `${active.label} until ${formatTime(active.to)}` };
+  if (!dayShifts.length) return { active: false, detail: 'No shift scheduled today' };
+
+  const previous = dayShifts.filter((shift) => shift.to <= current).at(-1);
+  const next = dayShifts.find((shift) => shift.from > current);
+  if (previous && next) return { active: false, detail: `Break · next shift at ${formatTime(next.from)}` };
+  if (next) return { active: false, detail: `Next shift at ${formatTime(next.from)}` };
+  return { active: false, detail: 'Duty hours ended for today' };
+}
 
 function ResidentInstruction({ note, className }) {
   if (!note) return null;
@@ -28,9 +58,14 @@ function ResidentInstruction({ note, className }) {
   );
 }
 
-export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosCalendar, serviceName, providerId, deliveries, position, onNavigate, onArrived }) => {
+export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosCalendar, serviceName, providerId, deliveries, position, shifts, onNavigate, onArrived }) => {
 
   const now = projectNow();
+  const [, refreshShiftStatus] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => refreshShiftStatus((value) => value + 1), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const monday = new Date(todayStart);
   monday.setDate(todayStart.getDate() - ((todayStart.getDay() + 6) % 7));
@@ -47,6 +82,7 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
   const isToday = selectedDate.getTime() === todayStart.getTime();
 
   const weekdayName = selectedDate.toLocaleDateString('en-US', { weekday: 'long' });
+  const shiftStatus = currentShiftStatus(shifts, now);
 
   const [otherDay, setOtherDay] = useState({});
   useEffect(() => {
@@ -90,7 +126,8 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
 
   const currentTask = isToday
     ? rows.find(({ delivery, phase }) =>
-        ['started', 'on_the_way', 'arrived'].includes(phase) && isDeliveryNavigationOpen(delivery, now))
+        ['on_the_way', 'arrived'].includes(phase) ||
+        (phase === 'started' && isDeliveryNavigationOpen(delivery, now) && isProviderOnDuty(shifts, now)))
     : undefined;
   const timeline = rows.filter((row) => row !== currentTask);
 
@@ -178,6 +215,15 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
           <ChevronRight className="visitor-home-size-chevronright" />
         </button>
       )}
+
+      <section className={`visitor-home-shifts-card ${shiftStatus.active ? 'visitor-home-shifts-active' : 'visitor-home-shifts-inactive'}`}>
+        <span className="visitor-home-shifts-indicator" />
+        <div className="visitor-home-shifts-copy">
+          <div className="visitor-home-shifts-heading">Visitor duty</div>
+          <p>{shiftStatus.detail}</p>
+        </div>
+        <strong>{shiftStatus.active ? 'Active' : 'Inactive'}</strong>
+      </section>
 
       <div className="visitor-home-panel-7">
         <div className="visitor-home-row-6">
@@ -321,6 +367,17 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
                       {dist && <span className={`visitor-home-label-18 ${st.cls}`}>{st.text}</span>}
                     </div>
                     <ResidentInstruction note={d.residentNote} className="visitor-home-residentinstruction-2" />
+                    {isToday && phase === 'delayed' && isProviderOnDuty(shifts, now) && (
+                      <div className="visitor-home-late-action">
+                        <p>You are late. Please hurry!</p>
+                        <button
+                          disabled={busy === d.subscriptionId}
+                          onClick={() => run(d.subscriptionId, () => onNavigate(d))}
+                        >
+                          <Navigation className="visitor-home-size-navigation" /> Navigate now
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               );

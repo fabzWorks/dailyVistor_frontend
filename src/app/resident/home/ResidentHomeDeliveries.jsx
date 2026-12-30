@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { expandDays, deliveryRows } from '@/lib/communityMappers';
-import { compareResidentDeliveryProgress, deliveryDateKey, deliveryPhase, time12 } from '@/lib/deliveryTime';
+import { parseShiftDays, pick } from '@/lib/apiHelpers';
+import { compareResidentDeliveryProgress, deliveryDateKey, deliveryPhase, minutesOf, time12 } from '@/lib/deliveryTime';
 import { projectNow } from '@/lib/projectClock';
 import { acceptedChangesOn, serviceDayGroup, serviceDayDate } from '@/lib/serviceDayChanges';
 import axios from '@/lib/axios';
@@ -47,6 +48,36 @@ export function ResidentHomeDeliveries({
   residentId, subscriptions = [], deliveries = [], serviceDayChanges = [],
   onRequestService, onViewSubscription, onDeliveryAction, onSaveNote, outOfStation,
 }) {
+  const [providerShifts, setProviderShifts] = useState({});
+  const [, setClockTick] = useState(0);
+
+  useEffect(() => {
+    const providerIds = [...new Set(subscriptions.map((item) => String(item.visitorId ?? item.providerId ?? '')).filter(Boolean))];
+    if (!providerIds.length) return;
+    let stopped = false;
+    Promise.all(providerIds.map(async (providerId) => {
+      try {
+        const rows = await axios.get(`/shift/provider/${providerId}`);
+        const shifts = Array.isArray(rows) ? rows.map((row) => ({
+          from: String(pick(row, 'startTime', 'StartTime', 'start_time') ?? '06:00').slice(0, 5),
+          to: String(pick(row, 'endTime', 'EndTime', 'end_time') ?? '07:00').slice(0, 5),
+          days: parseShiftDays(pick(row, 'days', 'Days', 'day')),
+        })) : [];
+        return [providerId, shifts];
+      } catch {
+        return [providerId, []];
+      }
+    })).then((results) => {
+      if (!stopped) setProviderShifts(Object.fromEntries(results));
+    });
+    return () => { stopped = true; };
+  }, [subscriptions]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClockTick((value) => value + 1), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const {
     weekDays,
     selectedIndex,
@@ -97,6 +128,7 @@ export function ResidentHomeDeliveries({
 
         visibleDeliveries={visibleDeliveries}
         activeSubscriptions={activeSubscriptions}
+        providerShifts={providerShifts}
         outOfStation={outOfStation}
 
         getProductText={getProductText}
@@ -120,6 +152,38 @@ export function ResidentHomeDeliveries({
 }
 
 const DAYS_STARTING_MONDAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+function providerShiftStatus(shifts, now = projectNow()) {
+  if (!Array.isArray(shifts) || shifts.length === 0) return '';
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const today = days[now.getDay()];
+  const formatMinutes = (minutes) => {
+    const hour = Math.floor(minutes / 60) % 24;
+    const minute = minutes % 60;
+    return time12(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
+  };
+  const todayShifts = shifts
+    .filter((shift) => shift.days.includes(today))
+    .map((shift) => {
+      const from = minutesOf(shift.from);
+      let to = minutesOf(shift.to);
+      if (to <= from) to += 24 * 60;
+      return { from, to };
+    })
+    .filter((shift) => Number.isFinite(shift.from) && Number.isFinite(shift.to))
+    .sort((a, b) => a.from - b.from);
+  if (!todayShifts.length) return 'Visitor has no shift scheduled today.';
+
+  const current = now.getHours() * 60 + now.getMinutes();
+  const active = todayShifts.find((shift) => shift.from <= current && current < shift.to);
+  if (active) return `Visitor is on duty until ${formatMinutes(active.to)}.`;
+
+  const previous = todayShifts.filter((shift) => shift.to <= current).at(-1);
+  const next = todayShifts.find((shift) => shift.from > current);
+  if (previous && next) return `Visitor is on break. Next shift starts at ${formatMinutes(next.from)}.`;
+  if (next) return `Visitor's next shift starts at ${formatMinutes(next.from)}.`;
+  return 'Visitor duty hours have ended for today.';
+}
 
 function getWeekDates(monday) {
   const dates = [];
@@ -385,7 +449,7 @@ function useResidentHomeDeliveryClicks({ onViewSubscription, onDeliveryAction })
   };
 }
 
-function DayDeliveries({ isPast, visibleDeliveries, activeSubscriptions, selectedDay, selectedDateText, onRequestService, selectedDateKey, isToday, getProductText, getTimeRange, outOfStation, handleSubscriptionClick, onSaveNote, handleApproveArrival, handleDeclineArrival }) {
+function DayDeliveries({ isPast, visibleDeliveries, activeSubscriptions, providerShifts, selectedDay, selectedDateText, onRequestService, selectedDateKey, isToday, getProductText, getTimeRange, outOfStation, handleSubscriptionClick, onSaveNote, handleApproveArrival, handleDeclineArrival }) {
   return (
     <div>
         <div className="resident-home-deliveries-row">
@@ -420,6 +484,7 @@ function DayDeliveries({ isPast, visibleDeliveries, activeSubscriptions, selecte
                 selectedDate={selectedDateKey}
                 selectedDateText={selectedDateText}
                 timeRange={getTimeRange(delivery)}
+                providerShiftStatus={isToday ? providerShiftStatus(providerShifts[String(delivery.visitorId ?? delivery.providerId ?? '')]) : ''}
                 outOfStation={outOfStation}
                 onOpen={handleSubscriptionClick}
                 onSaveNote={onSaveNote}
@@ -473,7 +538,7 @@ function DeliveryCoverage({ decision }) {
   );
 }
 
-function LiveDeliveryDetails({ delivery, label, isToday, products, selectedDateText, timeRange, onSaveNote, onApprove, onDecline }) {
+function LiveDeliveryDetails({ delivery, label, isToday, products, selectedDateText, timeRange, providerShiftStatus, onSaveNote, onApprove, onDecline }) {
   let liveDelivery;
   if (isToday) {
     liveDelivery = delivery.record;
@@ -488,6 +553,9 @@ function LiveDeliveryDetails({ delivery, label, isToday, products, selectedDateT
         </span>
       </div>
       <p className="resident-delivery-card-text">{delivery.visitorName}</p>
+      {providerShiftStatus && delivery.visit === 'STARTED' && (
+        <p className="resident-delivery-card-provider-shift-status"><Clock className="resident-delivery-card-size-clock" /> {providerShiftStatus}</p>
+      )}
       {products && <p className="resident-delivery-card-text-2">{products}</p>}
       <div className="resident-delivery-card-panel">
         <p className="resident-delivery-card-text-3">
@@ -553,6 +621,7 @@ function ResidentDeliveryCard({
   selectedDate,
   selectedDateText,
   timeRange,
+  providerShiftStatus,
   outOfStation,
   onOpen,
   onSaveNote,
@@ -581,6 +650,7 @@ function ResidentDeliveryCard({
           products={products}
           selectedDateText={selectedDateText}
           timeRange={timeRange}
+          providerShiftStatus={providerShiftStatus}
           onSaveNote={onSaveNote}
           onApprove={onApprove}
           onDecline={onDecline}
@@ -621,6 +691,10 @@ function ResidentDeliveryCard({
               </div>
               <Badge className={`resident-delivery-card-badge ${badge.color}`}>{badge.label}</Badge>
             </div>
+
+            {providerShiftStatus && !['ON_THE_WAY', 'ARRIVED'].includes(delivery.visit) && (
+              <p className="resident-delivery-card-provider-shift-status"><Clock className="resident-delivery-card-size-clock" /> {providerShiftStatus}</p>
+            )}
 
             <DeliveryCoverage decision={decision} />
 
