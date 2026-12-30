@@ -7,7 +7,7 @@ import { motion } from 'motion/react';
 import { toast } from 'sonner';
 
 import { deliveryRows, parseGroups } from '../../../../lib/communityMappers';
-import { PHASE_LABEL, deliveryDateKey, deliveryPhase, isDeliveryNavigationOpen, isProviderOnDuty, minutesOf, time12 } from '../../../../lib/deliveryTime';
+import { PHASE_LABEL, deliveryDateKey, deliveryPhase, isDeliveryNavigationOpen, isLateTodayDelivery, isProviderOnDuty, minutesOf, time12 } from '../../../../lib/deliveryTime';
 import { deliveryDistanceM, orderTodayDeliveries } from '../../../../lib/deliveryOrder';
 import axios from '../../../../lib/axios';
 import './VisitorHome.css';
@@ -367,7 +367,7 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
                       {dist && <span className={`visitor-home-label-18 ${st.cls}`}>{st.text}</span>}
                     </div>
                     <ResidentInstruction note={d.residentNote} className="visitor-home-residentinstruction-2" />
-                    {isToday && phase === 'delayed' && isProviderOnDuty(shifts, now) && (
+                    {isToday && isLateTodayDelivery(d, now) && isProviderOnDuty(shifts, now) && (
                       <div className="visitor-home-late-action">
                         <p>You are late. Please hurry!</p>
                         <button

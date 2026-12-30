@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 
 import api from '../../../../lib/axios';
 import { projectDateKey, projectNow } from '../../../../lib/projectClock';
-import { deliveryPhase, isDeliveryNavigationOpen, isProviderOnDuty, time12 } from '../../../../lib/deliveryTime';
+import { deliveryPhase, isDeliveryNavigationOpen, isLateTodayDelivery, isProviderOnDuty, time12 } from '../../../../lib/deliveryTime';
 import { NavigationView } from '../NavigationView/NavigationView';
 import { deliveryCoordinates, formatDistance, haversineM } from '../../../../lib/geo';
 import { deliveryToTarget } from '../../../../lib/target';
@@ -99,13 +99,14 @@ export const VisitorMap = ({ deliveries, position, providerId, providerLocation,
     const phase = deliveryPhase(job, now);
     const tripStarted = ['NAVIGATING', 'ON_THE_WAY'].includes(String(job.visitStatus ?? '').toUpperCase());
     const onDuty = isProviderOnDuty(shifts, now);
-    const canStart = !tripStarted && phase !== 'arrived' && onDuty && (isDeliveryNavigationOpen(job, now) || phase === 'delayed');
+    const lateToday = isLateTodayDelivery(job, now);
+    const canStart = !tripStarted && phase !== 'arrived' && onDuty && (isDeliveryNavigationOpen(job, now) || lateToday);
     if (!canStart && !tripStarted) {
       return <div className="visitor-map-row-2">{onDuty ? 'Navigation opens during the delivery window.' : 'Navigation is available during your duty hours.'}</div>;
     }
     return (
       <div className="visitor-map-navigation-actions">
-        {phase === 'delayed' && !tripStarted && onDuty && <p className="visitor-map-late-message">You are late. Please hurry!</p>}
+        {lateToday && !tripStarted && onDuty && <p className="visitor-map-late-message">You are late. Please hurry!</p>}
         {canStart && (
           <button type="button" className="visitor-map-start-navigation" onClick={async () => {
             try {

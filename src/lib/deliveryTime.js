@@ -67,6 +67,13 @@ export function isDeliveryNavigationOpen(delivery, now = projectNow()) {
   });
 }
 
+export function isLateTodayDelivery(delivery, now = projectNow()) {
+  const date = String(delivery.attendanceDate ?? '').slice(0, 10);
+  if (date !== deliveryDateKey(now)) return false;
+  const phase = deliveryPhase(delivery, now);
+  return ['started', 'delayed'].includes(phase) && !isDeliveryNavigationOpen(delivery, now);
+}
+
 export function isProviderOnDuty(shifts, now = projectNow()) {
   if (!Array.isArray(shifts) || shifts.length === 0) return false;
   const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][now.getDay()];

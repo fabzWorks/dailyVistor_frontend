@@ -15,7 +15,7 @@ import { toast } from 'sonner';
 import { readProviderId, pick, parseShiftDays } from '@/lib/apiHelpers';
 import { projectTimeMs, parseProjectTimestamp, projectNow } from '@/lib/projectClock';
 
-import { deliveryDateKey, deliveryPhase, isDeliveryNavigationOpen, isProviderOnDuty } from '@/lib/deliveryTime';
+import { isDeliveryNavigationOpen, isLateTodayDelivery, isProviderOnDuty } from '@/lib/deliveryTime';
 import { subscriptionToUi, alternateToProvider, expandDays, parseGroups } from '@/lib/communityMappers';
 import axios from '@/lib/axios';
 import { usePortalAccess } from '@/lib/usePortalAccess';
@@ -113,7 +113,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
 
   const handleNavigate = async (d) => {
     const now = projectNow();
-    const isLateToday = deliveryDateKey(now) === String(d.attendanceDate ?? '').slice(0, 10) && deliveryPhase(d, now) === 'delayed';
+    const isLateToday = isLateTodayDelivery(d, now);
     const tripStarted = ['NAVIGATING', 'ON_THE_WAY'].includes(String(d.visitStatus ?? '').toUpperCase());
     if (!tripStarted && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended. Navigation cannot start now.');
     if (!tripStarted && !isDeliveryNavigationOpen(d, now) && !isLateToday) throw new Error("Navigate is available during today's delivery window.");
@@ -133,7 +133,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
   const handleArrivedDelivery = async (d) => {
     const now = projectNow();
     const hasStartedTrip = ['NAVIGATING', 'ON_THE_WAY'].includes(String(d.visitStatus ?? '').toUpperCase());
-    const isLateToday = deliveryDateKey(now) === String(d.attendanceDate ?? '').slice(0, 10) && deliveryPhase(d, now) === 'delayed';
+    const isLateToday = isLateTodayDelivery(d, now);
     if (!hasStartedTrip && !isProviderOnDuty(providerShifts, now)) throw new Error('Your duty hours have ended.');
     if (!isDeliveryNavigationOpen(d, now) && !isLateToday && !hasStartedTrip) throw new Error('This delivery is outside its working window.');
     await community.updateDelivery(d.subscriptionId, 'ARRIVED');
