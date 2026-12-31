@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { clsx } from 'clsx';
 import './common.css';
 
@@ -6,6 +6,7 @@ export function cn(...inputs) {
   return clsx(...inputs);
 }
 
+// Parent props come from HomeOutOfStation (src/app/resident/home/ResidentHome.jsx), ResidentDeliveryCard, ResidentVisitorDrawer, ServiceDetailScreen (src/app/resident/home/ResidentDeliveryCards.jsx), BookingSummary (src/app/resident/request-service/RequestSummary.jsx), ProviderPicker (src/app/resident/request-service/ProviderList.jsx), ServiceSelection, Confirmation (src/app/resident/schedule/out-of-station/OutOfStation.jsx).
 export function Initials({ name, className }) {
   const letters = (name ?? '')
     .trim()
@@ -25,6 +26,7 @@ export function Initials({ name, className }) {
   );
 }
 
+// Parent props come from DayDeliveries, ResidentVisitorDrawer (src/app/resident/home/ResidentDeliveryCards.jsx), BookingSummary (src/app/resident/request-service/RequestSummary.jsx), RequestDetails, RequestSent (src/app/resident/request-service/RequestService.jsx), ProviderPicker (src/app/resident/request-service/ProviderList.jsx), Confirmation, ConfirmChanges (src/app/resident/schedule/out-of-station/OutOfStation.jsx).
 export const Button = React.forwardRef(({ className, variant = 'primary', size = 'md', ...props }, ref) => {
   const variants = {
     primary: 'common-variants-primary',
@@ -42,6 +44,7 @@ export const Button = React.forwardRef(({ className, variant = 'primary', size =
   };
 
   return (
+    // Props forwarded to <button> (HTML).
     <button
       ref={ref}
       className={cn(
@@ -55,10 +58,13 @@ export const Button = React.forwardRef(({ className, variant = 'primary', size =
   );
 });
 
+// Parent props come from ProviderPicker (src/app/resident/request-service/ProviderList.jsx).
 export const Card = React.forwardRef(({ className, ...props }, ref) => (
+  // Props forwarded to <div> (HTML).
   <div ref={ref} className={cn('common-panel', className)} {...props} />
 ));
 
+// Parent props come from DayDeliveries, ResidentDeliveryCard (src/app/resident/home/ResidentDeliveryCards.jsx), Confirmation (src/app/resident/schedule/out-of-station/OutOfStation.jsx).
 export const Badge = React.forwardRef(({ className, variant = 'default', ...props }, ref) => {
   const variants = {
     default: 'common-variants-default',
@@ -69,6 +75,7 @@ export const Badge = React.forwardRef(({ className, variant = 'default', ...prop
   };
 
   return (
+    // Props forwarded to <div> (HTML).
     <div
       ref={ref}
       className={cn(
@@ -80,3 +87,4 @@ export const Badge = React.forwardRef(({ className, variant = 'default', ...prop
     />
   );
 });
+

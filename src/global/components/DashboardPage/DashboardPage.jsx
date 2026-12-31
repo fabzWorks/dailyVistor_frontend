@@ -47,6 +47,7 @@ function hasRecords(result) {
     && result.value.every((row) => row && typeof row === 'object' && !Array.isArray(row));
 }
 
+// Parent props come from ResidentPage (src/app/resident/page.jsx), VisitorPage (src/app/visitor/page.jsx).
 export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   const [profile, setProfile] = useState(null);
   const projectCalendar = useProjectCalendarVersion();
@@ -57,6 +58,7 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   const [subscriptions, setSubscriptions] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
   const [serviceDayChanges, setServiceDayChanges] = useState([]);
+  const [extraServiceRequests, setExtraServiceRequests] = useState([]);
   const [, refreshDeliveryPhases] = useState(0);
   const [alternateInvitations, setAlternateInvitations] = useState([]);
   const [coverageRequests, setCoverageRequests] = useState([]);
@@ -95,7 +97,7 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   }, [user?.userId, user?.role]);
 
   const lastSeenNotification = useRef(null);
-  const reloadOrder = useRef({ started: 0, notifications: 0, deliveries: 0, serviceDayChanges: 0, outOfStation: 0, coverage: 0 });
+  const reloadOrder = useRef({ started: 0, notifications: 0, deliveries: 0, serviceDayChanges: 0, extraServiceRequests: 0, outOfStation: 0, coverage: 0 });
 
   useEffect(() => {
     if (!deliveries.length) return;
@@ -130,8 +132,11 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
           user.role === 'RESIDENT' ? axios.get(`/subscriptions/resident/${user.userId}`) : pId ? axios.get(`/subscriptions/provider/${pId}`) : Promise.resolve([]),
           user.role === 'RESIDENT' ? axios.get(`/attendance/resident/${user.userId}`) : pId ? axios.get(`/attendance/today/${pId}`) : Promise.resolve([]),
           axios.get(`/attendance/adjustment-requests/user/${user.userId}`),
+          user.role === 'RESIDENT'
+            ? axios.get(`/extra-service-requests/resident/${user.userId}`)
+            : pId ? axios.get(`/extra-service-requests/provider/${pId}`) : Promise.resolve([]),
         ]);
-        const [n, a, o, inv, coverage, s, d, changes] = results;
+        const [n, a, o, inv, coverage, s, d, changes, extraRequests] = results;
         if (hasRecords(coverage) && requestId > reloadOrder.current.coverage) {
           reloadOrder.current.coverage = requestId;
           setCoverageRequests(coverage.value);
@@ -139,6 +144,10 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
         if (hasRecords(changes) && requestId > reloadOrder.current.serviceDayChanges) {
           reloadOrder.current.serviceDayChanges = requestId;
           setServiceDayChanges(dayChangeRows(changes.value));
+        }
+        if (hasRecords(extraRequests) && requestId > reloadOrder.current.extraServiceRequests) {
+          reloadOrder.current.extraServiceRequests = requestId;
+          setExtraServiceRequests(extraRequests.value);
         }
         if (hasRecords(d) && requestId > reloadOrder.current.deliveries) {
           reloadOrder.current.deliveries = requestId;
@@ -425,6 +434,15 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     await reload();
   }, [serviceDayChanges, reload]);
 
+  const respondToExtraServiceRequest = useCallback(async (requestId, accept) => {
+    if (!providerId) throw new Error('Visitor profile is still loading.');
+    await axios.post(`/extra-service-requests/${requestId}/respond`, {
+      providerId: Number(providerId),
+      accept,
+    });
+    await reload();
+  }, [providerId, reload]);
+
   const dismissCoverage = useCallback((groupKey) => {
     if (!user?.userId) return;
     const key = coverageDismissalKey(user.userId, groupKey);
@@ -435,7 +453,9 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     }
   }, [user?.userId]);
 
-  const unreadCount = useMemo(() => notifications.filter((n) => !Boolean(n.isRead)).length, [notifications]);
+  const unreadCount = useMemo(() => notifications.filter((n) =>
+    !Boolean(n.isRead) && n.title !== 'Extra Service Request',
+  ).length, [notifications]);
   const coverageNotifications = useMemo(
     () => groupCoverageNotifications(coverageRequests, dismissedCoverageKeys, user?.userId),
     [coverageRequests, dismissedCoverageKeys, user?.userId],
@@ -453,8 +473,10 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     subscriptions,
     deliveries,
     serviceDayChanges,
+    extraServiceRequests,
     sendDayChange,
     respondToDayChange,
+    respondToExtraServiceRequest,
     alternateInvitations,
     pendingSentInvitations: alternateInvitations.filter((i) => i.requesterId === Number(user?.userId) && i.status === 'PENDING'),
     invitationStatuses: getInvitationStatuses(alternateInvitations, Number(user?.userId)),
@@ -487,5 +509,6 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     saveNote,
   };
 
+  // Child props go to ResidentApp (src/app/resident/page.jsx) or VisitorApp (src/app/visitor/page.jsx) via Screen.
   return <Screen {...screenProps} sessionUser={user} community={community} profile={profile} onProfileChange={setProfile} />;
 }

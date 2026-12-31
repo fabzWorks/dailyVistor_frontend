@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { projectDateKey, projectTimeMs } from '@/lib/projectClock';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +16,7 @@ import {
 import { notificationEntries } from '@/lib/communityNotifications';
 import { toast } from 'sonner';
 import { time12 } from '@/lib/deliveryTime';
-import { DeliveryInstruction } from '../home/ResidentHomeDeliveries';
+import { DeliveryInstruction } from '../home/DeliveryInstruction';
 import './ResidentNotifications.css';
 
 const FIRST_SEEN_KEY = 'sv_notif_first_seen_v1';
@@ -55,6 +55,7 @@ function useFirstSeen(keys) {
   return times;
 }
 
+// Parent props come from ResidentApp (src/app/resident/page.jsx).
 export const ResidentNotifications = ({
   totalNotifications,
   alternateRequests,
@@ -67,6 +68,7 @@ export const ResidentNotifications = ({
   arrivals,
   onSaveNote,
   onConfirmDelivery,
+  onRateDelivery,
   onAcceptAlternate,
   onRejectAlternate,
   onBack,
@@ -92,11 +94,14 @@ export const ResidentNotifications = ({
   }, [databaseNotifications, arrivals, alternateRequests, coverageNotifications, sentInvitations, firstSeen]);
 
   return (
+    // Child props go to NotificationLayout (src/global/components/NotificationLayout/NotificationLayout.jsx).
     <NotificationLayout onBack={onBack} count={totalNotifications}>
+        {/* Child props go to AnimatePresence (motion/react). */}
         <AnimatePresence initial={false}>
           {entries.map((entry, index) => {
             if (entry.kind === 'db') {
               return (
+                // Child props go to DatabaseNotificationCard (src/global/components/NotificationLayout/NotificationLayout.jsx).
                 <DatabaseNotificationCard
                   key={entry.key}
                   {...notificationMotion}
@@ -109,15 +114,19 @@ export const ResidentNotifications = ({
 
             if (entry.kind === 'arrival') {
               return (
+                // Child props go to motion.div (motion/react).
                 <motion.div key={entry.key} {...notificationMotion}>
-                  <ArrivalAlertCard delivery={entry.data} onSaveNote={onSaveNote} onConfirm={onConfirmDelivery} index={index} />
+                  {/* Child props go to ArrivalAlertCard (ResidentNotifications.jsx). */}
+                  <ArrivalAlertCard delivery={entry.data} onSaveNote={onSaveNote} onConfirm={onConfirmDelivery} onRate={onRateDelivery} index={index} />
                 </motion.div>
               );
             }
 
             if (entry.kind === 'coverage') {
               return (
+                // Child props go to motion.div (motion/react).
                 <motion.div key={entry.key} {...notificationMotion}>
+                  {/* Child props go to CoverageRequestCard (src/global/components/CoverageRequestCard/CoverageRequestCard.jsx). */}
                   <CoverageRequestCard
                     request={entry.data.request}
                     services={entry.data.services}
@@ -131,11 +140,13 @@ export const ResidentNotifications = ({
             }
 
             if (entry.kind === 'sent-invitation') {
+              // Child props go to SentInvitationCard (src/global/components/SentInvitationCard/SentInvitationCard.jsx).
               return <SentInvitationCard key={entry.key} invitation={entry.data} label="Neighbour" onCancel={onCancelInvitation} />;
             }
 
             if (entry.kind === 'alt') {
               return (
+                // Child props go to AlternateRequestCard (src/global/components/AlternateRequestCard/AlternateRequestCard.jsx).
                 <AlternateRequestCard
                   key={entry.key}
                   {...notificationMotion}
@@ -152,12 +163,14 @@ export const ResidentNotifications = ({
         </AnimatePresence>
 
         {entries.length === 0 && (
+          // Child props go to motion.div (motion/react).
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             className="resident-notifications-column"
           >
             <div className="resident-notifications-row">
+              {/* Child props go to Bell (lucide-react). */}
               <Bell className="resident-notifications-size-bell" />
             </div>
             <p className="resident-notifications-no-notifications-text">No notifications</p>
@@ -168,7 +181,8 @@ export const ResidentNotifications = ({
   );
 };
 
-const ArrivalAlertCard = ({ delivery, onSaveNote, onConfirm, index }) => {
+// Parent props come from ResidentNotifications (ResidentNotifications.jsx).
+const ArrivalAlertCard = ({ delivery, onSaveNote, onConfirm, onRate, index }) => {
   const [busy, setBusy] = useState(false);
   const visitor = delivery.providerName || 'Your visitor';
   const arrived = String(delivery.visitStatus).toUpperCase() === 'ARRIVED';
@@ -178,6 +192,7 @@ const ArrivalAlertCard = ({ delivery, onSaveNote, onConfirm, index }) => {
     try {
       await onConfirm(delivery.subscriptionId);
       toast.success('Delivery completed');
+      onRate?.(delivery);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Confirm nahi hui');
     } finally {
@@ -186,6 +201,7 @@ const ArrivalAlertCard = ({ delivery, onSaveNote, onConfirm, index }) => {
   };
 
   return (
+    // Child props go to motion.div (motion/react).
     <motion.div
       initial={{ opacity: 0, x: 20 }}
       animate={{ opacity: 1, x: 0 }}
@@ -196,12 +212,13 @@ const ArrivalAlertCard = ({ delivery, onSaveNote, onConfirm, index }) => {
         <div
           className={`arrival-alert-card-row-2 ${arrived ? 'arrival-alert-card-panel-arrived-2' : 'arrival-alert-card-panel-not-arrived-2'}`}
         >
+          {/* Child props go to Navigation (lucide-react). */}
           <Navigation className={`arrival-alert-card-size-navigation ${arrived ? 'arrival-alert-card-navigation-arrived' : 'arrival-alert-card-navigation-not-arrived'}`} />
         </div>
         <div className="arrival-alert-card-panel-2">
           <p className="arrival-alert-card-text">{arrived ? `${visitor} has arrived` : `${visitor} is on the way`}</p>
           <p className="arrival-alert-card-text-2">
-            {delivery.serviceName} · {time12(delivery.visitTime)} – {time12(delivery.visitEndTime)}
+            {delivery.serviceName} Â· {time12(delivery.visitTime)} â€“ {time12(delivery.visitEndTime)}
           </p>
         </div>
       </div>
@@ -212,13 +229,16 @@ const ArrivalAlertCard = ({ delivery, onSaveNote, onConfirm, index }) => {
           disabled={busy}
           className="arrival-alert-card-ok-delivery-received-button"
         >
+          {/* Child props go to CheckCircle2 (lucide-react). */}
           <CheckCircle2 className="arrival-alert-card-size-checkcircle2" /> OK - delivery received
         </button>
       )}
 
       <div className="arrival-alert-card-panel-3">
+        {/* Child props go to DeliveryInstruction (src/app/resident/home/DeliveryInstruction.jsx). */}
         <DeliveryInstruction delivery={delivery} onSaveNote={onSaveNote} disabled={busy} />
       </div>
     </motion.div>
   );
 };
+

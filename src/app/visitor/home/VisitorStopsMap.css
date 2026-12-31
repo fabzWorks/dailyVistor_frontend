@@ -1,0 +1,73 @@
+.visitor-stops-map-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
+}
+
+.visitor-stops-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+}
+
+.visitor-stops-map-heading h2 {
+  color: #0f172a;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.visitor-stops-map-heading p {
+  margin-top: 0.2rem;
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.visitor-stops-map-navigate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 0.7rem;
+  background: #2563eb;
+  padding: 0.65rem 0.85rem;
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.visitor-stops-map-canvas {
+  height: 19rem;
+  width: 100%;
+  background: #e8eef5;
+}
+
+.visitor-stops-map-empty {
+  position: absolute;
+  inset: 4.25rem 0 0;
+  display: grid;
+  place-items: center;
+  background: rgb(248 250 252 / 72%);
+  color: #475569;
+  font-size: 0.875rem;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .visitor-stops-map-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .visitor-stops-map-navigate {
+    width: 100%;
+  }
+
+  .visitor-stops-map-canvas {
+    height: 16rem;
+  }
+}

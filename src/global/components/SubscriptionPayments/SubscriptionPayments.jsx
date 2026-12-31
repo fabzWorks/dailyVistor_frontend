@@ -9,6 +9,7 @@ import './SubscriptionPayments.css';
 const amount = (value) => Number(value).toLocaleString('en-PK', { style: 'currency', currency: 'PKR' });
 const buttonClass = 'subscription-payments-button';
 
+// Parent props come from ServiceDetailScreen (src/app/resident/home/ResidentHomeDeliveries.jsx), ResidentRecordDetail (src/app/visitor/components/ResidentRecordDetail/ResidentRecordDetail.jsx).
 export function SubscriptionPayments({ subscriptionId, visitor = false, onUpdated }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);

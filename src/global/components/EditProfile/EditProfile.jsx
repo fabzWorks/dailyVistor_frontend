@@ -25,6 +25,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const inputCls =
   'edit-profile-input';
 
+// Parent props come from EditProfile (EditProfile.jsx).
 function SectionLabel({ children, bar }) {
   return (
     <div className="edit-profile-row">
@@ -34,6 +35,7 @@ function SectionLabel({ children, bar }) {
   );
 }
 
+// Parent props come from ResidentProfile (src/app/resident/profile/ResidentProfile.jsx), VisitorProfile (src/app/visitor/components/VisitorProfile/VisitorProfile.jsx).
 export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
   const t =
     theme === 'teal'
@@ -254,6 +256,7 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
     <div className="edit-profile-column">
       <div className={`edit-profile-row-2 ${t.head} edit-profile-panel-2`}>
         <button onClick={onClose} className="edit-profile-button">
+          {/* Child props go to ArrowLeft (lucide-react). */}
           <ArrowLeft className="edit-profile-size-arrowleft" />
         </button>
         <div>
@@ -264,6 +267,7 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
 
       {!original && !loadError && (
         <div className="edit-profile-row-3">
+          {/* Child props go to Loader2 (lucide-react). */}
           <Loader2 className="edit-profile-size-loader2" />
         </div>
       )}
@@ -273,17 +277,21 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
         <form onSubmit={saveChanges} className="edit-profile-form">
           <div className="edit-profile-panel-3">
             <section>
+              {/* Child props go to SectionLabel (EditProfile.jsx). */}
               <SectionLabel bar={t.bar}>Personal details</SectionLabel>
               <div className="edit-profile-panel-4">
                 <div className="edit-profile-panel-5">
+                  {/* Child props go to User (lucide-react). */}
                   <User className="edit-profile-size-user" />
                   <input className={inputCls} placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
                 </div>
                 <div className="edit-profile-panel-5">
+                  {/* Child props go to Mail (lucide-react). */}
                   <Mail className="edit-profile-size-user" />
                   <input type="email" className={inputCls} placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
                 </div>
                 <div className="edit-profile-panel-5">
+                  {/* Child props go to Phone (lucide-react). */}
                   <Phone className="edit-profile-size-user" />
                   <input
                     type="tel"
@@ -312,9 +320,11 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
             </section>
 
             <section>
+              {/* Child props go to SectionLabel (EditProfile.jsx). */}
               <SectionLabel bar={t.bar}>Change password (optional)</SectionLabel>
               <div className="edit-profile-panel-4">
                 <div className="edit-profile-panel-5">
+                  {/* Child props go to Lock (lucide-react). */}
                   <Lock className="edit-profile-size-user" />
                   <input
                     type={showPw ? 'text' : 'password'}
@@ -329,11 +339,12 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
                     onClick={() => setShowPw((s) => !s)}
                     className="edit-profile-button-4"
                   >
-                    {showPw ? <EyeOff className="edit-profile-size-eyeoff" /> : <Eye className="edit-profile-size-eyeoff" />}
+                    {showPw ? /* Child props go to EyeOff (lucide-react). */ <EyeOff className="edit-profile-size-eyeoff" /> : /* Child props go to Eye (lucide-react). */ <Eye className="edit-profile-size-eyeoff" />}
                   </button>
                 </div>
                 {password && (
                   <div className="edit-profile-panel-5">
+                    {/* Child props go to Lock (lucide-react). */}
                     <Lock className="edit-profile-size-user" />
                     <input
                       type={showPw ? 'text' : 'password'}
@@ -349,8 +360,10 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
             </section>
 
             <section>
+              {/* Child props go to SectionLabel (EditProfile.jsx). */}
               <SectionLabel bar={t.bar}>Location</SectionLabel>
               <div className="edit-profile-row-4">
+                {/* Child props go to MapPin (lucide-react). */}
                 <MapPin className="edit-profile-size-mappin" />
                 <span>
                   {location
@@ -361,12 +374,14 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
                     : 'No location saved yet'}
                 </span>
               </div>
+              {/* Child props go to LocationPicker (src/global/components/LocationPicker/LocationPicker.jsx). */}
               <LocationPicker value={location} onChange={setLocation} />
             </section>
 
             {isProvider && original.provider && (
               <>
                 <section>
+                  {/* Child props go to SectionLabel (EditProfile.jsx). */}
                   <SectionLabel bar={t.bar}>Service radius</SectionLabel>
                   <p className="edit-profile-gender-text">Radius (km)</p>
                   <input
@@ -380,6 +395,7 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
                 </section>
 
                 <section>
+                  {/* Child props go to SectionLabel (EditProfile.jsx). */}
                   <SectionLabel bar={t.bar}>Products &amp; prices</SectionLabel>
                   <p className="edit-profile-text-2">Residents only find you for the products you switch on here.</p>
                   <div className="edit-profile-panel-6">
@@ -412,6 +428,7 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
                 </section>
 
                 <section>
+                  {/* Child props go to SectionLabel (EditProfile.jsx). */}
                   <SectionLabel bar={t.bar}>Shifts &amp; service days</SectionLabel>
                   <div className="edit-profile-panel-4">
                     {shifts.map((s) => (
@@ -429,11 +446,13 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
                               onClick={() => removeShift(s.key)}
                               className="edit-profile-button-5"
                             >
+                              {/* Child props go to X (lucide-react). */}
                               <X className="edit-profile-size-eyeoff" />
                             </button>
                           )}
                         </div>
                         <div className="edit-profile-row">
+                          {/* Child props go to Clock (lucide-react). */}
                           <Clock className="edit-profile-size-clock" />
                           <input
                             type="time"
@@ -472,6 +491,7 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
                       onClick={addShift}
                       className="edit-profile-button-7"
                     >
+                      {/* Child props go to Plus (lucide-react). */}
                       <Plus className="edit-profile-size-eyeoff" /> Add shift
                     </button>
                   </div>
@@ -486,7 +506,7 @@ export const EditProfile = ({ userId, theme, onClose, onSaved }) => {
               disabled={saving}
               className={`edit-profile-submit-button ${t.btn}`}
             >
-              {saving ? <Loader2 className="edit-profile-size-loader2-2" /> : <Save className="edit-profile-size-eyeoff" />}
+              {saving ? /* Child props go to Loader2 (lucide-react). */ <Loader2 className="edit-profile-size-loader2-2" /> : /* Child props go to Save (lucide-react). */ <Save className="edit-profile-size-eyeoff" />}
               {saving ? 'Saving…' : 'Save changes'}
             </button>
           </div>

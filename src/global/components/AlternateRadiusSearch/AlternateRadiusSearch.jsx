@@ -41,6 +41,7 @@ export function useAlternateRadiusSearch(enabled, loadNearby, defaultRadiusKm) {
   };
 }
 
+// Parent props come from SearchNeighbours (src/app/resident/profile/SearchNeighbours.jsx), VisitorProfile (src/app/visitor/components/VisitorProfile/VisitorProfile.jsx).
 export function AlternateRadiusSearch({ search, theme }) {
   const id = useId();
   const buttonColor = theme === 'teal' ? 'alternate-radius-search-buttoncolor' : 'alternate-radius-search-buttoncolor-2';
@@ -62,6 +63,7 @@ export function AlternateRadiusSearch({ search, theme }) {
           className="alternate-radius-search-number-field"
         />
         <button type="submit" className={`alternate-radius-search-submit-button ${buttonColor}`}>
+          {/* Child props go to Search (lucide-react). */}
           <Search className="alternate-radius-search-size-search" aria-hidden="true" /> Search
         </button>
       </div>

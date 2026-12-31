@@ -25,6 +25,7 @@ function describeProducts(service) {
     : service.productDetails;
 }
 
+// Parent props come from ResidentNotifications (src/app/resident/notification/ResidentNotifications.jsx), MonthServices (src/global/components/MonthServices/MonthServices.jsx), VisitorNotifications (src/app/visitor/components/VisitorNotifications/VisitorNotifications.jsx).
 export function CoverageRequestCard({ request, services = [request], userId, onAction, onDismiss, assigned = false, notificationTime }) {
   const [busy, setBusy] = useState(false);
   const sent = request.senderId === userId;
@@ -62,6 +63,7 @@ export function CoverageRequestCard({ request, services = [request], userId, onA
 
     return (
       <article className={`${notificationCardClass} coverage-request-card-card`}>
+        {/* Child props go to NotificationCardHeader (src/global/components/NotificationLayout/NotificationLayout.jsx). */}
         <NotificationCardHeader
           icon={sent ? Send : Luggage}
           label={sent ? 'Out of Station Request Sent' : 'Out of Station Request'}
@@ -75,12 +77,14 @@ export function CoverageRequestCard({ request, services = [request], userId, onA
         <p className="coverage-request-card-text">{sent ? `To: ${request.recipientName}` : `From: ${request.senderName}`}</p>
         {formattedDate && (
           <p className="coverage-request-card-text-2">
+            {/* Child props go to CalendarDays (lucide-react). */}
             <CalendarDays aria-hidden="true" className="coverage-request-card-size-calendardays" />
             {formattedDate}
           </p>
         )}
         {sentDateTime && (
           <p className="coverage-request-card-text-2">
+            {/* Child props go to Clock (lucide-react). */}
             <Clock aria-hidden="true" className="coverage-request-card-size-clock" />
             <time dateTime={sentAt.toISOString()}>Sent: {sentDateTime}</time>
           </p>
@@ -107,6 +111,7 @@ export function CoverageRequestCard({ request, services = [request], userId, onA
                 )}
                 {!sent && service.visitTime && service.visitEndTime && (
                   <p className="coverage-request-card-text-3">
+                    {/* Child props go to Clock (lucide-react). */}
                     <Clock aria-hidden="true" className="coverage-request-card-size-calendardays" />
                     <span>{time12(service.visitTime)} &ndash; {time12(service.visitEndTime)}</span>
                   </p>

@@ -18,6 +18,7 @@ const ROLES = [
   { id: 'visitor', label: 'Visitor', icon: Briefcase },
 ];
 
+// Parent props come from LoginPage (src/app/page.jsx).
 export function UnifiedSignup({ onSignedIn, onBack, onGoToLogin }) {
   const [form, setForm] = useState(emptyForm);
   const [pickedLocation, setPickedLocation] = useState(null);
@@ -117,6 +118,7 @@ export function UnifiedSignup({ onSignedIn, onBack, onGoToLogin }) {
       <div className="unified-signup-panel-2">
         <div className="unified-signup-row">
           <button onClick={onBack} className="unified-signup-button">
+            {/* Child props go to ChevronLeft (lucide-react). */}
             <ChevronLeft className="unified-signup-size-chevronleft" />
           </button>
           <div>
@@ -127,11 +129,14 @@ export function UnifiedSignup({ onSignedIn, onBack, onGoToLogin }) {
       </div>
 
       <form onSubmit={createAccount} className="unified-signup-form">
+        {/* Child props go to PersonalInformation (src/app/auth/components/signup/PersonalInformation/PersonalInformation.jsx). */}
         <PersonalInformation form={form} patch={updateForm} />
 
         <div className="unified-signup-panel-3">
+          {/* Child props go to SectionLabel (src/app/auth/components/signup/SignupFields/SignupFields.jsx). */}
           <SectionLabel>Address</SectionLabel>
           <p className="unified-signup-text">Search your address or open the full-screen map and drop a pin.</p>
+          {/* Child props go to LocationPicker (src/global/components/LocationPicker/LocationPicker.jsx). */}
           <LocationPicker value={pickedLocation} onChange={chooseAddress} />
           {form.mapTapped && (
             <div className="unified-signup-grid">
@@ -143,6 +148,7 @@ export function UnifiedSignup({ onSignedIn, onBack, onGoToLogin }) {
         </div>
 
         <div className="unified-signup-panel-3">
+          {/* Child props go to SectionLabel (src/app/auth/components/signup/SignupFields/SignupFields.jsx). */}
           <SectionLabel>Select Role</SectionLabel>
           <div className="unified-signup-grid-2">
             {ROLES.map(({ id, label, icon: Icon }) => (
@@ -154,7 +160,7 @@ export function UnifiedSignup({ onSignedIn, onBack, onGoToLogin }) {
                 aria-pressed={form.role === id}
                 onClick={() => updateForm({ role: id })}
               >
-                <span className="signup-role-icon"><Icon aria-hidden="true" /></span>
+                <span className="signup-role-icon"><Icon /* Child props go to the ROLES icon in UnifiedSignup.jsx (lucide-react). */ aria-hidden="true" /></span>
                 <span className="signup-role-label">{label}</span>
                 <span className="signup-role-dot" aria-hidden="true" />
               </button>
@@ -162,6 +168,7 @@ export function UnifiedSignup({ onSignedIn, onBack, onGoToLogin }) {
           </div>
         </div>
 
+        {/* Child props go to VisitorSignupFields (src/app/auth/components/signup/VisitorSignupFields/VisitorSignupFields.jsx). */}
         <VisitorSignupFields form={form} patch={updateForm} isVisitor={isVisitor} />
 
         <button
@@ -182,7 +189,10 @@ export function UnifiedSignup({ onSignedIn, onBack, onGoToLogin }) {
   );
 }
 
-const MILK_DB_NAMES = { cow: 'Cow Milk', goat: 'Goat Milk', camel: 'Camel Milk', cheese: 'Cheese', butter: 'Butter / Ghee' };
+const MILK_DB_NAMES = {
+  cow: 'Cow Milk', buffalo: 'Buffalo Milk', goat: 'Goat Milk', camel: 'Camel Milk', cheese: 'Cheese', yogurt: 'Yogurt',
+  cowGhee: 'Cow Ghee', buffaloGhee: 'Buffalo Ghee', camelGhee: 'Camel Ghee', goatGhee: 'Goat Ghee',
+};
 const NEWSPAPER_DB_NAMES = { dawn: 'Dawn', thenews: 'The News', jang: 'Jang', express: 'Express', tribune: 'Tribune', geo: 'Geo' };
 const SERVICE_IDS = new Map([['milkman', 1], ['garbage', 2], ['newspaper', 3]]);
 
@@ -193,7 +203,11 @@ function productsToSave(form) {
   if (form.service === 'newspaper') {
     return form.newspaperTypes.map((id) => ({ productName: NEWSPAPER_DB_NAMES[id] ?? id, price: Number(form.newspaperPrice) || 0 }));
   }
-  return [{ productName: 'Garbage Collection', price: Number(form.garbagePrice) || 0 }];
+  const garbageNames = { collection: 'Garbage Collection', recyclable: 'Recyclable Waste', bulk: 'Bulk Waste' };
+  return form.garbageProducts.map((id) => ({
+    productName: garbageNames[id] ?? id,
+    price: Number(form.garbagePrices[id]) || 0,
+  }));
 }
 
 const emptyForm = () => ({
@@ -219,7 +233,8 @@ const emptyForm = () => ({
   productPrices: {},
   newspaperTypes: [],
   newspaperPrice: '',
-  garbagePrice: '',
+  garbageProducts: [],
+  garbagePrices: {},
   timeSlots: [{ id: Date.now(), label: 'Morning Route', from: '06:00', to: '07:00', days: [...DAYS] }],
   serviceRadiusKm: '5',
 });
@@ -257,6 +272,12 @@ function signupError(form) {
     }
     if (form.service === 'newspaper' && !(Number(form.newspaperPrice) > 0)) {
       return 'Set the price per newspaper';
+    }
+    if (form.service === 'garbage' && !form.garbageProducts.length) {
+      return 'Select at least one garbage service';
+    }
+    if (form.service === 'garbage' && form.garbageProducts.some((id) => !(Number(form.garbagePrices[id]) > 0))) {
+      return 'Set a price for every garbage service';
     }
     if (!form.timeSlots.length || form.timeSlots.some((slot) => !slot.label.trim())) {
       return 'Add a name for every shift';

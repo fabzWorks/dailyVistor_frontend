@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { User, MapPin, Phone, ChevronRight, LogOut, Shield, Mail } from 'lucide-react';
-import { EditProfile, useAlternateRadiusSearch } from '@/global/components';
+import { User, MapPin, Phone, ChevronRight, Shield, Mail } from 'lucide-react';
+import { useAlternateRadiusSearch } from '@/global/components';
 import { formatAddress } from '@/lib/communityMappers';
-import { ResidentNeighbours } from './ResidentNeighbours';
+import { ResidentNeighbours } from './SearchNeighbours';
+import { UpdateResidentProfile } from './UpdateResidentProfile';
+import { ResidentLogoutButton } from '../home/ResidentLogoutButton';
 import './ResidentProfile.css';
 
+// Parent props come from ResidentApp (src/app/resident/page.jsx).
 export const ResidentProfile = ({
   sessionUser,
   accountProfile: me,
@@ -42,14 +45,11 @@ export const ResidentProfile = ({
 
   if (step === 'edit' && sessionUser) {
     return (
-      <EditProfile
-        userId={sessionUser.userId}
-        theme="blue"
+      <UpdateResidentProfile
+        sessionUser={sessionUser}
+        onUserChange={onUserChange}
+        onProfileChange={onProfileChange}
         onClose={() => setStep('main')}
-        onSaved={(saved) => {
-          onUserChange({ ...sessionUser, name: saved.name, email: saved.email });
-          onProfileChange(saved);
-        }}
       />
     );
   }
@@ -67,6 +67,7 @@ export const ResidentProfile = ({
 
   if (step === 'discover') {
     return (
+      // Child props go to ResidentNeighbours (src/app/resident/profile/SearchNeighbours.jsx).
       <ResidentNeighbours {...neighbourProps} discovering />
     );
   }
@@ -87,11 +88,13 @@ export const ResidentProfile = ({
           <div className="resident-profile-panel-3">
             <h1 className="resident-profile-title">{profile.name}</h1>
             <div className="resident-profile-row-9">
+              {/* Child props go to MapPin (lucide-react). */}
               <MapPin className="resident-profile-size-mappin" />
               <p className="resident-profile-text-5">{profile.address}</p>
             </div>
             <div className="resident-profile-row-10">
               <span className="resident-profile-resident-label">
+                {/* Child props go to Shield (lucide-react). */}
                 <Shield className="resident-profile-size-shield" /> Resident
               </span>
               <span className="resident-profile-verified-label">Verified</span>
@@ -149,12 +152,14 @@ export const ResidentProfile = ({
                     className={`resident-profile-button-8 ${i < 2 ? 'resident-profile-button-9' : ''}`}
                   >
                     <div className={`resident-profile-panel-9 ${item.bg} resident-profile-row-12`}>
+                      {/* Child props go to item.icon from the quick links in ResidentProfile.jsx (lucide-react). */}
                       <item.icon className="resident-profile-icon" />
                     </div>
                     <div className="resident-profile-panel-10">
                       <p className="resident-profile-text-8">{item.label}</p>
                       <p className="resident-profile-text-9">{item.sub}</p>
                     </div>
+                    {/* Child props go to ChevronRight (lucide-react). */}
                     <ChevronRight className="resident-profile-size-chevronright" />
                   </button>
                 ))}
@@ -172,6 +177,7 @@ export const ResidentProfile = ({
                     { icon: MapPin, label: 'Location', value: formatAddress(me) || 'Not added' },
                   ].map((row) => (
                     <div key={row.label} className="resident-profile-row-13">
+                      {/* Child props go to row.icon from the profile details in ResidentProfile.jsx (lucide-react). */}
                       <row.icon className="resident-profile-icon-2" />
                       <div className="resident-profile-panel-12">
                         <p className="resident-profile-text-10">{row.label}</p>
@@ -183,17 +189,12 @@ export const ResidentProfile = ({
               </div>
             )}
 
-            <button
-              onClick={onLogout}
-              className="resident-profile-sign-out-button"
-            >
-              <LogOut className="resident-profile-icon" />
-              Sign Out
-            </button>
+            <ResidentLogoutButton onLogout={onLogout} />
 
             <p className="resident-profile-smart-visitor-management-v1-0-text">Smart Visitor Management v1.0</p>
           </div>
         ) : (
+          // Child props go to ResidentNeighbours (src/app/resident/profile/SearchNeighbours.jsx).
           <ResidentNeighbours {...neighbourProps} />
         )}
       </div>

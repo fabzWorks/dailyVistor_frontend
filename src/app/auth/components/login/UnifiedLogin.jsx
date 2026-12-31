@@ -5,6 +5,7 @@ import { ChevronLeft, Lock, Mail, ShieldCheck } from 'lucide-react';
 import axios from '../../../../lib/axios';
 import './UnifiedLogin.css';
 
+// Parent props come from LoginPage (src/app/page.jsx).
 export function UnifiedLogin({ onSignedIn, onBack, onGoToSignup }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -42,6 +43,7 @@ export function UnifiedLogin({ onSignedIn, onBack, onGoToSignup }) {
           <div>
             <label htmlFor="login-email">Email Address</label>
             <div>
+              {/* Child props go to Mail (lucide-react). */}
               <Mail aria-hidden="true" />
               <input
                 id="login-email"
@@ -58,6 +60,7 @@ export function UnifiedLogin({ onSignedIn, onBack, onGoToSignup }) {
           <div>
             <label htmlFor="login-password">Password</label>
             <div>
+              {/* Child props go to Lock (lucide-react). */}
               <Lock aria-hidden="true" />
               <input
                 id="login-password"
@@ -90,7 +93,7 @@ export function UnifiedLogin({ onSignedIn, onBack, onGoToSignup }) {
             No account?{' '}
             <button type="button" onClick={onGoToSignup}>Sign Up</button>
           </p>
-          <button type="button" onClick={onBack}><ChevronLeft aria-hidden="true" /> Back</button>
+          <button type="button" onClick={onBack}><ChevronLeft /* Child props go to ChevronLeft (lucide-react). */ aria-hidden="true" /> Back</button>
         </footer>
       </section>
     </div>

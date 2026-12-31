@@ -34,6 +34,7 @@ export default function LoginPage() {
       <div className="login-page-card">
         {screen === 'landing' && (
           <>
+            {/* Child props go to LandingScreen (src/app/auth/components/LandingScreen/LandingScreen.jsx). */}
             <LandingScreen
               onLogin={showLogin}
               onSignup={showSignup}
@@ -48,6 +49,7 @@ export default function LoginPage() {
        
 
         {screen === 'login' && (
+          // Child props go to UnifiedLogin (src/app/auth/components/login/UnifiedLogin.jsx).
           <UnifiedLogin
             onSignedIn={openDashboard}
             onBack={showLanding}
@@ -56,6 +58,7 @@ export default function LoginPage() {
         )}
 
         {screen === 'signup' && (
+          // Child props go to UnifiedSignup (src/app/auth/components/signup/UnifiedSignup.jsx).
           <UnifiedSignup
             onSignedIn={openDashboard}
             onBack={showLanding}

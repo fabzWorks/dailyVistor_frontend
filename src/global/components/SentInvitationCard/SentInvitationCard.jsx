@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import './SentInvitationCard.css';
 
+// Parent props come from ResidentNotifications (src/app/resident/notification/ResidentNotifications.jsx), VisitorNotifications (src/app/visitor/components/VisitorNotifications/VisitorNotifications.jsx).
 export function SentInvitationCard({ invitation, label, onCancel }) {
   const [cancelling, setCancelling] = useState(false);
 

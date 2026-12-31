@@ -4,6 +4,7 @@ import { SectionLabel } from '../SignupFields/SignupFields';
 import { DAYS } from '../signupOptions';
 import './SignupShifts.css';
 
+// Parent props come from VisitorSignupFields (src/app/auth/components/signup/VisitorSignupFields/VisitorSignupFields.jsx).
 export function SignupShifts({ timeSlots, updateTimeSlots }) {
   const addSlot = () =>
     updateTimeSlots([...timeSlots, { id: Date.now(), label: '', from: '07:00', to: '08:00', days: [...DAYS] }]);
@@ -21,6 +22,7 @@ export function SignupShifts({ timeSlots, updateTimeSlots }) {
 
   return (
     <div className="signup-shifts-panel">
+      {/* Child props go to SectionLabel (src/app/auth/components/signup/SignupFields/SignupFields.jsx). */}
       <SectionLabel>Service Time Slots *</SectionLabel>
       <p className="signup-shifts-text">
         Set the days and the time windows when you provide service. Residents can only request days you cover.
@@ -28,6 +30,7 @@ export function SignupShifts({ timeSlots, updateTimeSlots }) {
 
       <div className="signup-shifts-panel-2">
         {timeSlots.map((slot, idx) => (
+          // Child props go to motion.div (motion/react).
           <motion.div
             key={slot.id}
             initial={{ opacity: 0, x: -8 }}
@@ -54,6 +57,7 @@ export function SignupShifts({ timeSlots, updateTimeSlots }) {
                   onClick={() => removeSlot(slot.id)}
                   className="signup-shifts-button"
                 >
+                  {/* Child props go to X (lucide-react). */}
                   <X className="signup-shifts-size-x" />
                 </button>
               )}
@@ -61,6 +65,7 @@ export function SignupShifts({ timeSlots, updateTimeSlots }) {
 
             <div className="signup-shifts-row-3">
               <div className="signup-shifts-panel-5">
+                {/* Child props go to Clock (lucide-react). */}
                 <Clock className="signup-shifts-size-clock" />
                 <input
                   type="time"
@@ -73,6 +78,7 @@ export function SignupShifts({ timeSlots, updateTimeSlots }) {
               <span className="signup-shifts-to-label">to</span>
 
               <div className="signup-shifts-panel-5">
+                {/* Child props go to Clock (lucide-react). */}
                 <Clock className="signup-shifts-size-clock" />
                 <input
                   type="time"
@@ -136,6 +142,7 @@ export function SignupShifts({ timeSlots, updateTimeSlots }) {
         onClick={addSlot}
         className="signup-shifts-button-4"
       >
+        {/* Child props go to Plus (lucide-react). */}
         <Plus className="signup-shifts-size-plus" />
         Add Time Slot
       </button>

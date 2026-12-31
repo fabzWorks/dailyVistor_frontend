@@ -5,13 +5,15 @@ import { useCallback, useState } from 'react';
 import { CalendarDays, Clock, Home, PlusCircle, UserCircle2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { ResidentHome } from './home/ResidentHome';
-import { ServiceDetailScreen } from './home/ResidentHomeDeliveries';
+import { ServiceDetailScreen } from './home/ResidentServiceDetail';
 import { ResidentActivity } from './activity/ResidentActivity';
 import { ResidentSchedule } from './schedule/ResidentSchedule';
 import { ResidentProfile } from './profile/ResidentProfile';
 import { ResidentNotifications } from './notification/ResidentNotifications';
-import { RequestService } from './new-request/RequestService';
-import { OutOfStationScreen, useResidentOutOfStation } from './out-of-station/OutOfStation';
+import { RequestService } from './request-service/RequestService';
+import SpecificRating from './tasks/SpecificRating';
+import { ResidentTasks } from './tasks/ResidentTasks';
+import { OutOfStationScreen, useResidentOutOfStation } from './schedule/out-of-station/OutOfStation';
 import { deliveryPhase } from '@/lib/deliveryTime';
 import { DashboardShell, DashboardPage } from '@/global/components';
 
@@ -35,6 +37,8 @@ const TITLES = {
   notifications: 'Notifications',
   detail: 'Service details',
   request: 'Request a service',
+  rating: 'Rating',
+  tasks: 'Tasks',
 };
 
 export default function ResidentPage() {
@@ -43,13 +47,20 @@ export default function ResidentPage() {
     return null;
   }
 
+  // Child props go to DashboardPage (src/global/components/DashboardPage/DashboardPage.jsx).
   return <DashboardPage Screen={ResidentApp} sessionUser={sessionUser} onUserChange={onUserChange} onLogout={onLogout} />;
 }
 
+// Parent props come from DashboardPage (src/global/components/DashboardPage/DashboardPage.jsx).
 const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserChange, onLogout }) => {
   const [activeTab, setActiveTab] = useState('home');
   const [showRequestFlow, setShowRequestFlow] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [ratingDelivery, setRatingDelivery] = useState(null);
+  const [specificRatingApplied, setSpecificRatingApplied] = useState(() => {
+    try { return typeof window !== 'undefined' && window.localStorage.getItem('resident-specific-rating-applied') === '1'; }
+    catch { return false; }
+  });
   const [selectedServiceType, setSelectedServiceType] = useState(null);
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
   const [openProfileAlternates, setOpenProfileAlternates] = useState(false);
@@ -72,6 +83,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   const selectedSubscription = liveSubscriptions.find((subscription) => subscription.id === selectedSubscriptionId);
   let screen = activeTab;
   if (showNotifications) screen = 'notifications';
+  else if (ratingDelivery) screen = 'rating';
   else if (selectedSubscription) screen = 'detail';
   else if (showRequestFlow) screen = 'request';
 
@@ -80,6 +92,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
 
   function selectTab(tabId) {
     setShowNotifications(false);
+    setRatingDelivery(null);
     setShowRequestFlow(false);
     setSelectedSubscriptionId(null);
     setActiveTab(tabId);
@@ -98,6 +111,19 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   function viewSubscription(subscription) {
     setSelectedSubscriptionId(subscription.id);
   }
+
+  function openRating(delivery) {
+    setShowNotifications(false);
+    setRatingDelivery(delivery);
+  }
+
+  function applySpecificRating() {
+    try { window.localStorage.setItem('resident-specific-rating-applied', '1'); } catch {}
+    setSpecificRatingApplied(true);
+    setActiveTab('home');
+    toast.success('Specific Rating apply ho gaya.');
+  }
+
 
   function startRequest(serviceType) {
     setShowNotifications(false);
@@ -139,6 +165,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     onSaveNote: community.saveNote,
     serviceDayChanges: community.serviceDayChanges,
     onDeliveryAction: community.updateDelivery,
+    onOpenRating: specificRatingApplied ? openRating : undefined,
   };
 
   const narrow = (node) => <div className="resident-app-panel">{node}</div>;
@@ -146,6 +173,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   function renderScreen() {
     if (screen === 'notifications') {
       return (
+        // Child props go to ResidentNotifications (src/app/resident/notification/ResidentNotifications.jsx).
         <ResidentNotifications
           totalNotifications={unreadCount}
           alternateRequests={alternateRequests}
@@ -158,6 +186,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
           arrivals={liveArrivals}
           onSaveNote={community.saveNote}
           onConfirmDelivery={(id) => community.updateDelivery(id, 'APPROVED')}
+          onRateDelivery={specificRatingApplied ? openRating : undefined}
           onAcceptAlternate={(id) => respondToAlternate(id, true)}
           onRejectAlternate={(id) => respondToAlternate(id, false)}
           databaseNotifications={community.notifications}
@@ -170,19 +199,39 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
 
     if (screen === 'detail') {
       return narrow(
+        // Child props go to ServiceDetailScreen (src/app/resident/home/ResidentServiceDetail.jsx).
         <ServiceDetailScreen
           subscription={selectedSubscription}
           residentId={sessionUser?.userId}
           serviceDayChanges={community.serviceDayChanges}
-          onSendDayChange={community.sendDayChange}
           onBack={() => setSelectedSubscriptionId(null)}
           onPaymentUpdated={community.reload}
         />,
       );
     }
 
+    if (screen === 'rating') {
+      const ratingSubscription = community.subscriptions.find((item) => Number(item.subscriptionId) === Number(ratingDelivery?.subscriptionId));
+      return <SpecificRating
+        delivery={ratingDelivery}
+        residentUserId={sessionUser?.userId}
+        providerId={ratingSubscription?.providerId ?? ratingDelivery?.providerId}
+        onClose={() => setRatingDelivery(null)}
+        onSubmitted={() => { void community.reload(); setRatingDelivery(null); }}
+      />;
+    }
+
+    if (screen === 'tasks') {
+      return <ResidentTasks
+        specificRatingApplied={specificRatingApplied}
+        onApplySpecificRating={applySpecificRating}
+        onBack={() => setActiveTab('home')}
+      />;
+    }
+
     if (screen === 'request') {
       return (
+          // Child props go to RequestService (src/app/resident/request-service/RequestService.jsx).
         <RequestService
           initialService={selectedServiceType}
           sessionUser={sessionUser}
@@ -193,15 +242,18 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
 
     switch (screen) {
       case 'status':
+        // Child props go to ResidentActivity (src/app/resident/activity/ResidentActivity.jsx).
         return <ResidentActivity deliveries={community.deliveries} />;
       case 'schedule':
         return (
+          // Child props go to ResidentSchedule (src/app/resident/schedule/ResidentSchedule.jsx).
           <ResidentSchedule
             onViewSubscription={viewSubscription}
             outOfStation={residentOos}
             subscriptions={liveSubscriptions}
             deliveries={community.deliveries}
             serviceDayChanges={community.serviceDayChanges}
+            extraServiceRequests={community.extraServiceRequests}
             servicePauses={community.servicePauses}
             providerReplacements={community.providerReplacements}
             assignments={community.assignedCoverage}
@@ -209,6 +261,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
         );
       case 'out-of-station':
         return (
+          // Child props go to OutOfStationScreen (src/app/resident/schedule/out-of-station/OutOfStation.jsx).
           <OutOfStationScreen
             outOfStation={residentOos}
             onOutOfStationChange={setResidentOos}
@@ -221,6 +274,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
         );
       case 'profile':
         return narrow(
+          // Child props go to ResidentProfile (src/app/resident/profile/ResidentProfile.jsx).
           <ResidentProfile
             accountProfile={profile}
             onProfileChange={onProfileChange}
@@ -240,11 +294,13 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
         );
       case 'home':
       default:
+        // Child props go to ResidentHome (src/app/resident/home/ResidentHome.jsx).
         return <ResidentHome {...homeProps} />;
     }
   }
 
   return (
+    // Child props go to DashboardShell (src/global/components/DashboardShell/DashboardShell.jsx).
     <DashboardShell
       portalLabel="Resident"
       accent="blue"
@@ -254,6 +310,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
       activeId={screen === activeTab && activeTab !== 'out-of-station' ? activeTab : null}
       onSelect={selectTab}
       title={TITLES[screen]}
+      onTitleClick={activeTab === 'home' && !showNotifications ? () => setActiveTab('tasks') : undefined}
       user={{ name: sessionUser?.name || 'Resident', subtitle: 'Resident' }}
       notifCount={unreadCount}
       onOpenNotifications={openNotifications}

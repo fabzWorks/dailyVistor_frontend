@@ -32,9 +32,11 @@ const buttonVariants = cva(
   },
 );
 
+// Parent props come from ProjectClockControl (src/global/components/ProjectClockControl/ProjectClockControl.jsx).
 function Button({ className, variant, size, asChild = false, ...props }) {
   const Comp = asChild ? Slot : 'button';
 
+  // Child props go to Slot (@radix-ui/react-slot) or <button>.
   return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
 }
 

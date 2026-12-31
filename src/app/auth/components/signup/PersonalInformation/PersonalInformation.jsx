@@ -3,6 +3,7 @@ import { User, Mail, Lock, Eye, EyeOff, Phone } from 'lucide-react';
 import { SectionLabel, inputClass } from '../SignupFields/SignupFields';
 import './PersonalInformation.css';
 
+// Parent props come from UnifiedSignup (src/app/auth/components/signup/UnifiedSignup.jsx).
 export function PersonalInformation({ form, patch }) {
   const [showPassword, setShowPassword] = React.useState(false);
   const [showConfirmation, setShowConfirmation] = React.useState(false);
@@ -11,11 +12,13 @@ export function PersonalInformation({ form, patch }) {
 
   return (
     <div className="personal-information-panel">
+      {/* Child props go to SectionLabel (src/app/auth/components/signup/SignupFields/SignupFields.jsx). */}
       <SectionLabel>Personal Information</SectionLabel>
 
       <div>
         <label className="personal-information-full-name-label">Full Name</label>
         <div className="personal-information-panel-2">
+          {/* Child props go to User (lucide-react). */}
           <User className="personal-information-size-user" />
           <input
             type="text"
@@ -30,6 +33,7 @@ export function PersonalInformation({ form, patch }) {
       <div>
         <label className="personal-information-full-name-label">Email Address</label>
         <div className="personal-information-panel-2">
+          {/* Child props go to Mail (lucide-react). */}
           <Mail className="personal-information-size-user" />
           <input
             type="email"
@@ -44,6 +48,7 @@ export function PersonalInformation({ form, patch }) {
       <div>
         <label className="personal-information-full-name-label">Password</label>
         <div className="personal-information-panel-2">
+          {/* Child props go to Lock (lucide-react). */}
           <Lock className="personal-information-size-user" />
           <input
             type={showPassword ? 'text' : 'password'}
@@ -57,7 +62,7 @@ export function PersonalInformation({ form, patch }) {
             onClick={() => setShowPassword((p) => !p)}
             className="personal-information-button"
           >
-            {showPassword ? <EyeOff className="personal-information-size-eyeoff" /> : <Eye className="personal-information-size-eyeoff" />}
+            {showPassword ? /* Child props go to EyeOff (lucide-react). */ <EyeOff className="personal-information-size-eyeoff" /> : /* Child props go to Eye (lucide-react). */ <Eye className="personal-information-size-eyeoff" />}
           </button>
         </div>
       </div>
@@ -65,6 +70,7 @@ export function PersonalInformation({ form, patch }) {
       <div>
         <label className="personal-information-full-name-label">Confirm Password</label>
         <div className="personal-information-panel-2">
+          {/* Child props go to Lock (lucide-react). */}
           <Lock className="personal-information-size-user" />
           <input
             type={showConfirmation ? 'text' : 'password'}
@@ -78,7 +84,7 @@ export function PersonalInformation({ form, patch }) {
             onClick={() => setShowConfirmation((p) => !p)}
             className="personal-information-button"
           >
-            {showConfirmation ? <EyeOff className="personal-information-size-eyeoff" /> : <Eye className="personal-information-size-eyeoff" />}
+            {showConfirmation ? /* Child props go to EyeOff (lucide-react). */ <EyeOff className="personal-information-size-eyeoff" /> : /* Child props go to Eye (lucide-react). */ <Eye className="personal-information-size-eyeoff" />}
           </button>
         </div>
       </div>
@@ -102,6 +108,7 @@ export function PersonalInformation({ form, patch }) {
       <div>
         <label className="personal-information-full-name-label">Contact Number</label>
         <div className="personal-information-panel-2">
+          {/* Child props go to Phone (lucide-react). */}
           <Phone className="personal-information-size-user" />
           <input
             type="tel"

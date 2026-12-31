@@ -14,6 +14,7 @@ const NOMINATIM = 'https://nominatim.openstreetmap.org';
 
 const DEFAULT_CENTER = [33.6844, 73.0479];
 
+// Parent props come from EditProfile (src/global/components/EditProfile/EditProfile.jsx), UnifiedSignup (src/app/auth/components/signup/UnifiedSignup.jsx).
 export default function LocationPicker({ value, onChange }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -184,6 +185,7 @@ export default function LocationPicker({ value, onChange }) {
     <>
       <div className="location-picker-panel">
         <div className="location-picker-row">
+          {/* Child props go to MapPin (lucide-react). */}
           <MapPin className="location-picker-size-mappin" />
 
           <div className="location-picker-panel-2">
@@ -197,6 +199,7 @@ export default function LocationPicker({ value, onChange }) {
             onClick={() => setOpen(true)}
             className="location-picker-button"
           >
+            {/* Child props go to Maximize2 (lucide-react). */}
             <Maximize2 className="location-picker-size-maximize2" />
             Open map
           </button>
@@ -228,11 +231,12 @@ export default function LocationPicker({ value, onChange }) {
                 disabled={searching}
                 className="location-picker-button-2"
               >
-                {searching ? <Loader2 className="location-picker-size-loader2" /> : <Search className="location-picker-size-maximize2" />}
+                {searching ? /* Child props go to Loader2 (lucide-react). */ <Loader2 className="location-picker-size-loader2" /> : /* Child props go to Search (lucide-react). */ <Search className="location-picker-size-maximize2" />}
               </button>
             </div>
 
             <button type="button" onClick={() => setOpen(false)} className="location-picker-button-3" aria-label="Close map">
+              {/* Child props go to X (lucide-react). */}
               <X className="location-picker-size-x" />
             </button>
           </div>

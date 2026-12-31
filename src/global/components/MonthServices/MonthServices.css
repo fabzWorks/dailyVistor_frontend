@@ -233,6 +233,21 @@
   cursor: pointer;
 }
 
+.month-services-extra-service-panel {
+  margin-top: 0.625rem;
+  border-radius: var(--radius);
+  background-color: oklch(97% 0.014 254.604);
+  padding: 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.month-services-extra-service-heading {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+  color: oklch(48.8% 0.243 264.376);
+}
+
 .month-services-row-3 {
   display: flex;
   align-items: flex-start;

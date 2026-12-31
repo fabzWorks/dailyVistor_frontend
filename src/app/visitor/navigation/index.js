@@ -15,4 +15,5 @@ export const TITLES = {
   map: 'Route map',
   profile: 'Profile',
   notifications: 'Notifications',
+  tasks: 'Tasks',
 };

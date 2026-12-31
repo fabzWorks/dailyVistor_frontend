@@ -1,30 +1,16 @@
-'use client';
+﻿'use client';
 
 import { projectNow } from '../../../lib/projectClock';
 import { useState } from 'react';
-import { Clock, MapPin, User } from 'lucide-react';
-
 import { expandDays, WEEK_DAYS } from '../../../lib/communityMappers';
-import { compareResidentDeliveryProgress, deliveryDateKey, deliveryPhase, minutesOf, time12 } from '../../../lib/deliveryTime';
-import { CoverageRequestCard } from '../CoverageRequestCard/CoverageRequestCard';
-import { Calendar } from '../calendar/calendar';
+import { compareResidentDeliveryProgress, deliveryDateKey, deliveryPhase, minutesOf } from '../../../lib/deliveryTime';
 import { acceptedChangesOn, serviceDayDate, serviceDayGroup } from '../../../lib/serviceDayChanges';
 import './MonthServices.css';
+import { ScheduleCalendar } from './ScheduleCalendar';
+import { ScheduledServices } from './ScheduledServices';
 
-const dateLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full' });
-
-function ScheduleDay({ date, activeModifiers }) {
-  return (
-    <>
-      <span aria-hidden="true">{date.getDate()}</span>
-      <span className="month-services-label">
-        {dateLabel.format(date)}{activeModifiers.hasServices && ', services scheduled'}
-      </span>
-    </>
-  );
-}
-
-export const MonthServices = ({ subscriptions, viewer, badges = {}, assignments = [], deliveryRedirects = [], providerReplacements = [], deliveries = [], serviceDayChanges = [], servicePauses = [], onOpen }) => {
+// Parent props come from ResidentSchedule (src/app/resident/schedule/ResidentSchedule.jsx), VisitorSchedule (src/app/visitor/components/VisitorSchedule/VisitorSchedule.jsx).
+export const MonthServices = ({ subscriptions, viewer, badges = {}, assignments = [], deliveryRedirects = [], providerReplacements = [], deliveries = [], serviceDayChanges = [], extraServiceRequests = [], servicePauses = [], onOpen }) => {
   const today = projectNow();
   const [pickedDate, setSelected] = useState(null);
   const selected = pickedDate ?? today;
@@ -34,6 +20,8 @@ export const MonthServices = ({ subscriptions, viewer, badges = {}, assignments 
   const activeSubscriptions = subscriptions.filter((sub) => sub.status === 'Active');
   const activeIds = new Set(activeSubscriptions.map((sub) => String(sub.id)));
   const changesForDay = acceptedChangesOn(serviceDayChanges, selectedKey);
+  const acceptedExtraRequests = extraServiceRequests.filter((request) =>
+    request.status === 'ACCEPTED' && String(request.serviceDate).slice(0, 10) === selectedKey);
   const changedDates = new Set(serviceDayChanges
     .filter((change) => change.status === 'ACCEPTED' && activeIds.has(String(change.subscriptionId)))
     .map(serviceDayDate));
@@ -99,166 +87,28 @@ export const MonthServices = ({ subscriptions, viewer, badges = {}, assignments 
 
   return (
     <div className="month-services-panel">
-      <section aria-label="Monthly schedule" className="month-services-monthly-schedule-section">
-        <div className="month-services-row">
-          <h2 className="month-services-monthly-schedule-heading">Monthly Schedule</h2>
-          {selectedKey !== todayKey && (
-            <button
-              type="button"
-              onClick={() => setSelected(null)}
-              className="month-services-button"
-            >
-              Today
-            </button>
-          )}
-        </div>
-        <Calendar
-          mode="single"
-          required
-          month={selected}
-          selected={selected}
-          onSelect={setSelected}
-          onMonthChange={selectMonth}
-          weekStartsOn={1}
-          showOutsideDays={false}
-          modifiers={{ hasServices }}
-          modifiersClassNames={{
-            hasServices: 'month-services-monthservices-hasservices',
-          }}
-          components={{ DayContent: ScheduleDay }}
-          className="month-services-calendar"
-          classNames={{
-            month: 'month-services-size-month',
-            caption_label: 'month-services-caption-label',
-            table: 'month-services-size-table',
-            head_row: 'month-services-head-row',
-            head_cell: 'month-services-head-cell',
-            row: 'month-services-row-2',
-            cell: 'month-services-cell',
-            day: 'month-services-size-day',
-            day_today: 'month-services-day-today',
-            day_selected: 'month-services-day-selected',
-          }}
-        />
-      </section>
-
-      <div className="month-services-panel-2">
-        <h3 aria-live="polite" className="month-services-heading">
-          {dateLabel.format(selected)}
-          {selectedKey === todayKey && (
-            <span className="month-services-today-label">Today</span>
-          )}
-        </h3>
-
-        {selectedAssignments.length > 0 && (
-          <div className="month-services-panel-3">
-            {selectedAssignments.map((assignment) => <CoverageRequestCard key={assignment.decisionId} request={assignment} assigned />)}
-          </div>
-        )}
-        {list.length === 0 && selectedAssignments.length === 0 ? (
-          <p className="month-services-no-services-scheduled-for-this-date-text">No services scheduled for this date.</p>
-        ) : (
-          <div className="month-services-panel-4">
-            {list.map(({ sub, group, adjusted, canOpen = true }, i) => {
-              const paused = pausedSubscriptions.has(String(sub.id));
-              const redirect = paused && viewer === 'resident' ? undefined : redirects.get(String(sub.id));
-              const replacement = viewer === 'resident' ? redirect : undefined;
-              const name = redirect?.recipientName ?? (viewer === 'provider' ? sub.residentName : sub.visitorName);
-              const address = viewer === 'provider'
-                ? (redirect ? redirect.recipientAddress || 'Delivery address unavailable' : sub.residentAddress)
-                : (replacement ? null : sub.providerAddress);
-              const badge = paused ? 'Paused' : badges[sub.id + ':' + selectedKey] ?? badges[sub.id];
-              const openService = canOpen && onOpen ? () => onOpen(sub) : undefined;
-              const cardStyle = paused ? 'month-services-cardstyle'
-                : replacement ? 'month-services-cardstyle-2' : 'month-services-cardstyle-3';
-              return (
-                <div
-                  key={`${sub.id}-${i}`}
-                  onClick={openService}
-                  className={`month-services-panel-5 ${cardStyle} ${openService ? 'month-services-panel-openservice' : ''}`}
-                >
-                  <div className="month-services-row-3">
-                    <div className="month-services-panel-6">
-                      <p className={`month-services-text ${paused ? 'month-services-text-paused' : replacement ? 'month-services-text-replacement' : 'month-services-text-not-replacement'}`}>{sub.serviceType}</p>
-                      <p className={`month-services-text-2 ${paused ? 'month-services-text-paused-2' : 'month-services-text-not-paused'}`}>
-                        <User className={`month-services-size-user ${paused ? 'month-services-user-paused' : 'month-services-user-not-paused'}`} />
-                        {name}
-                      </p>
-                    </div>
-                    <span className={`month-services-label-2 ${paused ? 'month-services-label-paused' : 'month-services-label-not-paused'}`}>
-                      <Clock className="month-services-size-clock" />
-                      {time12(group.from)} – {time12(group.to)}
-                    </span>
-                  </div>
-                  {redirect && (
-                    <div className="month-services-row-4">
-                      <span className="month-services-label-3">
-                        {replacement ? 'Alternate visitor' : 'Assigned'}
-                      </span>
-                      <p className="month-services-text-3">
-                        {replacement ? `Covering for ${replacement.senderName}` : `Receiving for ${sub.residentName}`}
-                      </p>
-                    </div>
-                  )}
-                  {address && (
-                    <p className="month-services-text-4">
-                      <MapPin className="month-services-size-mappin" />
-                      {address}
-                    </p>
-                  )}
-                  {adjusted ? (
-                    <div className="month-services-panel-7">
-                      <p className="month-services-change-accepted-for-this-date-text">Change accepted for this date</p>
-                      <ul aria-label="Approved quantities" className="month-services-approved-quantities-list">
-                        {group.items.map((item) => (
-                          <li key={item.productId ?? item.productName} className="month-services-item">
-                            <span className="month-services-label-4">{item.productName}</span>
-                            <span className="month-services-label-5">
-                              {item.quantity}{item.unit ? ` ${item.unit}` : ''}
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : group.items.length > 0 && (
-                    <div className="month-services-row-5">
-                      {group.items.map((it) => (
-                        <span
-                          key={it.productName}
-                          className="month-services-label-6"
-                        >
-                          {it.productName} × {it.quantity}{it.unit ? ` ${it.unit}` : ''}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {badge && (
-                    <p className="month-services-text-5">{badge}</p>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-      {cancellations.length > 0 && (
-        <section className="month-services-section">
-          <h3 className="month-services-cancellations-heading">Cancellations</h3>
-          {cancellations.map((sub) => (
-            <button
-              key={sub.id}
-              type="button"
-              onClick={() => onOpen?.(sub)}
-              className="month-services-button-2"
-            >
-              <span className="month-services-label-7">
-                {sub.serviceType} · {viewer === 'provider' ? sub.residentName : sub.visitorName}
-              </span>
-              <span className="month-services-text-3">Awaiting payment clearance</span>
-            </button>
-          ))}
-        </section>
-      )}
+      <ScheduleCalendar
+        selected={selected}
+        selectedKey={selectedKey}
+        todayKey={todayKey}
+        setSelected={setSelected}
+        selectMonth={selectMonth}
+        hasServices={hasServices}
+      />
+      <ScheduledServices
+        selected={selected}
+        selectedKey={selectedKey}
+        todayKey={todayKey}
+        selectedAssignments={selectedAssignments}
+        list={list}
+        extraServiceRequests={acceptedExtraRequests}
+        pausedSubscriptions={pausedSubscriptions}
+        redirects={redirects}
+        viewer={viewer}
+        badges={badges}
+        onOpen={onOpen}
+        cancellations={cancellations}
+      />
     </div>
   );
 };

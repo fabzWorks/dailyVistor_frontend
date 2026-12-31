@@ -38,6 +38,7 @@ export function notificationTimeAgo(time) {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
+// Parent props come from ResidentNotifications (src/app/resident/notification/ResidentNotifications.jsx), VisitorNotifications (src/app/visitor/components/VisitorNotifications/VisitorNotifications.jsx).
 export function NotificationLayout({ onBack, count, children }) {
   return (
     <section className="notification-layout-notifications-section" aria-label="Notifications">
@@ -48,6 +49,7 @@ export function NotificationLayout({ onBack, count, children }) {
           aria-label="Back"
           className="notification-layout-button"
         >
+          {/* Child props go to ArrowLeft (lucide-react). */}
           <ArrowLeft className="notification-layout-size-arrowleft" />
         </button>
         <h1 className="notification-layout-notifications-title">Notifications</h1>
@@ -62,10 +64,12 @@ export function NotificationLayout({ onBack, count, children }) {
   );
 }
 
+// Parent props come from AlternateRequestCard (src/global/components/AlternateRequestCard/AlternateRequestCard.jsx), CoverageRequestCard (src/global/components/CoverageRequestCard/CoverageRequestCard.jsx), DatabaseNotificationCard (NotificationLayout.jsx), VisitorNotifications (src/app/visitor/components/VisitorNotifications/VisitorNotifications.jsx).
 export function NotificationCardHeader({ icon: Icon, label, time, onDismiss, accent = 'notification-layout-accent', unread }) {
   return (
     <div className="notification-layout-row">
       <div className={`notification-layout-row-2 ${accent}`}>
+        {/* Child props go to the lucide-react component passed via the icon prop to NotificationCardHeader (NotificationLayout.jsx). */}
         <Icon aria-hidden="true" className="notification-layout-size-icon" />
         <span>{label}</span>
         {unread && <span className="notification-layout-unread-label" aria-label="Unread" />}
@@ -79,6 +83,7 @@ export function NotificationCardHeader({ icon: Icon, label, time, onDismiss, acc
             aria-label="Dismiss notification"
             className="notification-layout-button-2"
           >
+            {/* Child props go to X (lucide-react). */}
             <X className="notification-layout-size-x" />
           </button>
         )}
@@ -87,6 +92,7 @@ export function NotificationCardHeader({ icon: Icon, label, time, onDismiss, acc
   );
 }
 
+// Parent props come from ResidentNotifications (src/app/resident/notification/ResidentNotifications.jsx), VisitorNotifications (src/app/visitor/components/VisitorNotifications/VisitorNotifications.jsx).
 export function DatabaseNotificationCard({ notification, time, onDismiss, children, ...motionProps }) {
   const isCoverageUpdate = notification.type === 'COVERAGE';
   const isPayment = notification.type?.startsWith('PAYMENT');
@@ -112,7 +118,9 @@ export function DatabaseNotificationCard({ notification, time, onDismiss, childr
   const border = coverageOutcome === 'accepted' ? 'notification-layout-border' : isCoverageUpdate ? 'notification-layout-border-2' : 'notification-layout-border-3';
   const message = visitWindow ? body.slice(0, visitWindow.index + 1) : body;
   return (
+    // Child props go to motion.article (motion/react).
     <motion.article {...motionProps} className={`${notificationCardClass} ${border}`}>
+      {/* Child props go to NotificationCardHeader (NotificationLayout.jsx). */}
       <NotificationCardHeader
         icon={isPayment ? Banknote : isCoverageUpdate ? Luggage : isServiceUpdate ? Settings : Bell}
         label={isPayment ? 'Payment' : isCoverageUpdate ? 'Out of Station Update' : isServiceUpdate ? 'Service Update' : 'Notification'}
@@ -127,12 +135,14 @@ export function DatabaseNotificationCard({ notification, time, onDismiss, childr
         <div className="notification-layout-panel-3">
           {address && (
             <p className="notification-layout-text-2">
+              {/* Child props go to MapPin (lucide-react). */}
               <MapPin aria-hidden="true" className="notification-layout-size-mappin" />
               <span className="notification-layout-label-2">{address}</span>
             </p>
           )}
           {visitWindow && (
             <p className="notification-layout-text-3">
+              {/* Child props go to Clock (lucide-react). */}
               <Clock aria-hidden="true" className="notification-layout-size-clock" />
               <span>{time12(visitWindow[1])} &ndash; {time12(visitWindow[2])}</span>
             </p>

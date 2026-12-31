@@ -1,13 +1,16 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { SectionLabel } from '../SignupFields/SignupFields';
 import { SignupShifts } from '../SignupShifts/SignupShifts';
-import { MILK_PRODUCTS, NEWSPAPER_TYPES, SERVICES } from '../signupOptions';
+import { GARBAGE_PRODUCTS, MILK_PRODUCTS, NEWSPAPER_TYPES, SERVICES } from '../signupOptions';
 import './VisitorSignupFields.css';
 
+// Parent props come from UnifiedSignup (src/app/auth/components/signup/UnifiedSignup.jsx).
 export function VisitorSignupFields({ form, patch, isVisitor }) {
   return (
+    // Child props go to AnimatePresence (motion/react).
     <AnimatePresence>
       {isVisitor && (
+        // Child props go to motion.div (motion/react).
         <motion.div
           key="visitor-extras"
           initial={{ opacity: 0, y: 10 }}
@@ -17,6 +20,7 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
           className="visitor-signup-fields-panel"
         >
           <div className="visitor-signup-fields-panel-2">
+            {/* Child props go to SectionLabel (src/app/auth/components/signup/SignupFields/SignupFields.jsx). */}
             <SectionLabel>Service Radius (km) *</SectionLabel>
             <input
               type="number"
@@ -30,6 +34,7 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
           </div>
 
           <div className="visitor-signup-fields-panel-3">
+            {/* Child props go to SectionLabel (src/app/auth/components/signup/SignupFields/SignupFields.jsx). */}
             <SectionLabel>Service *</SectionLabel>
             <div className="visitor-signup-fields-panel-4">
               {SERVICES.map((s) => (
@@ -50,8 +55,10 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
                     </div>
                   </button>
 
+                  {/* Child props go to AnimatePresence (motion/react). */}
                   <AnimatePresence>
                     {form.service === 'milkman' && s.id === 'milkman' && (
+                      // Child props go to motion.div (motion/react).
                       <motion.div
                         key="milk-opts"
                         initial={{ opacity: 0, height: 0 }}
@@ -84,8 +91,10 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
                             })}
                           </div>
 
+                          {/* Child props go to AnimatePresence (motion/react). */}
                           <AnimatePresence>
                             {form.milkProducts.length > 0 && (
+                              // Child props go to motion.div (motion/react).
                               <motion.div
                                 key="milk-prices"
                                 initial={{ opacity: 0, height: 0 }}
@@ -124,8 +133,10 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
                     )}
                   </AnimatePresence>
 
+                  {/* Child props go to AnimatePresence (motion/react). */}
                   <AnimatePresence>
                     {form.service === 'newspaper' && s.id === 'newspaper' && (
+                      // Child props go to motion.div (motion/react).
                       <motion.div
                         key="np-opts"
                         initial={{ opacity: 0, height: 0 }}
@@ -185,8 +196,10 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
                     )}
                   </AnimatePresence>
 
+                  {/* Child props go to AnimatePresence (motion/react). */}
                   <AnimatePresence>
                     {form.service === 'garbage' && s.id === 'garbage' && (
+                      // Child props go to motion.div (motion/react).
                       <motion.div
                         key="gc-price"
                         initial={{ opacity: 0, height: 0 }}
@@ -195,25 +208,41 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
                         transition={{ duration: 0.2 }}
                         className="visitor-signup-fields-panel-8"
                       >
-                        <div className="visitor-signup-fields-panel-11">
-                          <p className="visitor-signup-fields-pricing-text">Pricing</p>
-                          <div className="visitor-signup-fields-row-3">
-                            <span className="visitor-signup-fields-label-9">🗑️</span>
-                            <span className="visitor-signup-fields-label-6">Charge per Kg</span>
-                            <div className="visitor-signup-fields-row-4">
-                              <span className="visitor-signup-fields-rs-label">Rs.</span>
-                              <input
-                                type="number"
-                                min="0"
-                                inputMode="numeric"
-                                value={form.garbagePrice}
-                                onChange={(e) => patch({ garbagePrice: e.target.value })}
-                                placeholder="0"
-                                className="visitor-signup-fields-number-field-2"
-                              />
-                              <span className="visitor-signup-fields-piece-label">/ kg</span>
-                            </div>
+                        <div className="visitor-signup-fields-panel-9">
+                          <p className="visitor-signup-fields-select-products-multi-select-text">Select garbage services and set prices *</p>
+                          <div className="visitor-signup-fields-row-2">
+                            {GARBAGE_PRODUCTS.map((product) => {
+                              const selected = form.garbageProducts.includes(product.id);
+                              return (
+                                <button key={product.id} type="button"
+                                  onClick={() => {
+                                    const next = selected
+                                      ? form.garbageProducts.filter((id) => id !== product.id)
+                                      : [...form.garbageProducts, product.id];
+                                    const prices = { ...form.garbagePrices };
+                                    if (!selected) prices[product.id] = prices[product.id] ?? '';
+                                    else delete prices[product.id];
+                                    patch({ garbageProducts: next, garbagePrices: prices });
+                                  }}
+                                  className={`visitor-signup-fields-button-4 ${selected ? 'visitor-signup-fields-button-on' : 'visitor-signup-fields-button-not-on'}`}>
+                                  {product.label}
+                                </button>
+                              );
+                            })}
                           </div>
+                          {GARBAGE_PRODUCTS.filter((product) => form.garbageProducts.includes(product.id)).map((product) => (
+                            <div key={product.id} className="visitor-signup-fields-row-3">
+                              <span className="visitor-signup-fields-label-6">{product.label}</span>
+                              <div className="visitor-signup-fields-row-4">
+                                <span className="visitor-signup-fields-rs-label">Rs.</span>
+                                <input type="number" min="0.01" inputMode="decimal"
+                                  value={form.garbagePrices[product.id] ?? ''}
+                                  onChange={(event) => patch({ garbagePrices: { ...form.garbagePrices, [product.id]: event.target.value } })}
+                                  placeholder="0" className="visitor-signup-fields-number-field-2" />
+                                <span className="visitor-signup-fields-piece-label">{product.unit}</span>
+                              </div>
+                            </div>
+                          ))}
                         </div>
                       </motion.div>
                     )}
@@ -223,6 +252,7 @@ export function VisitorSignupFields({ form, patch, isVisitor }) {
             </div>
           </div>
 
+          {/* Child props go to SignupShifts (src/app/auth/components/signup/SignupShifts/SignupShifts.jsx). */}
           <SignupShifts timeSlots={form.timeSlots} updateTimeSlots={(timeSlots) => patch({ timeSlots })} />
         </motion.div>
       )}

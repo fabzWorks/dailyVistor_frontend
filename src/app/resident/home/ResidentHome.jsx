@@ -5,10 +5,11 @@ import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { Initials } from '@/global/components';
 import { formatAddress } from '@/lib/communityMappers';
-import { formatOosDates } from '../out-of-station/OutOfStation';
+import { formatOosDates } from '../schedule/out-of-station/OutOfStation';
 import { ResidentHomeDeliveries } from './ResidentHomeDeliveries';
 import './ResidentHome.css';
 
+// Parent props come from ResidentApp (src/app/resident/page.jsx).
 export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStationChange, onCancelOutOfStation, onOpenOosCalendar, ...deliveryProps }) {
   const displayName = (profile?.name ?? sessionUser?.name ?? '').trim();
   const displayAddress = formatAddress(profile);
@@ -25,12 +26,15 @@ export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStatio
 
   return (
     <div className="resident-home-panel">
+      {/* Child props go to ResidentHomeHeader (ResidentHome.jsx). */}
       <ResidentHomeHeader displayName={displayName} displayAddress={displayAddress} />
+      {/* Child props go to HomeOutOfStation (ResidentHome.jsx). */}
       <HomeOutOfStation
         outOfStation={outOfStation}
         onOpenOosCalendar={onOpenOosCalendar}
         onCancelOos={handleCancelOos}
       />
+      {/* Child props go to ResidentHomeDeliveries (src/app/resident/home/ResidentHomeDeliveries.jsx). */}
       <ResidentHomeDeliveries
         {...deliveryProps}
         residentId={sessionUser?.userId}
@@ -40,6 +44,7 @@ export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStatio
   );
 }
 
+// Parent props come from ResidentHome (ResidentHome.jsx).
 function ResidentHomeHeader({ displayName, displayAddress }) {
   return (
     <header className="resident-home-header">
@@ -49,10 +54,12 @@ function ResidentHomeHeader({ displayName, displayAddress }) {
   );
 }
 
+// Parent props come from ResidentHome (ResidentHome.jsx).
 function HomeOutOfStation({ outOfStation, onOpenOosCalendar, onCancelOos }) {
   return (
     <>
       {outOfStation.active && (
+        // Child props go to motion.div (motion/react).
         <motion.div
           initial={{ opacity: 0, y: -6 }}
           animate={{ opacity: 1, y: 0 }}
@@ -75,11 +82,13 @@ function HomeOutOfStation({ outOfStation, onOpenOosCalendar, onCancelOos }) {
             <div className="home-out-of-station-panel-2">
               {outOfStation.serviceDecisions.map((d) => (
                 <div key={d.subscriptionId + ':' + d.date} className="home-out-of-station-row-3">
+                  {/* Child props go to Initials (src/global/components/common/common.jsx). */}
                   <Initials name={d.visitorName} className="home-out-of-station-size-initials" />
                   <div className="home-out-of-station-panel-3">
                     <p className="home-out-of-station-text-2">{d.serviceType}</p>
                     {d.action === 'alternate' && d.neighbourName ? (
                       <p className="home-out-of-station-text-3">
+                        {/* Child props go to ArrowRight (lucide-react). */}
                         <ArrowRight className="home-out-of-station-size-arrowright" />
                         {d.neighbourName}
                       </p>
@@ -95,12 +104,14 @@ function HomeOutOfStation({ outOfStation, onOpenOosCalendar, onCancelOos }) {
       )}
 
       {onOpenOosCalendar && (
+        // Child props go to OutOfStationButton (ResidentHome.jsx).
         <OutOfStationButton active={outOfStation.active} description="Plan ahead — pause or redirect deliveries" onOpen={onOpenOosCalendar} />
       )}
     </>
   );
 }
 
+// Parent props come from HomeOutOfStation (ResidentHome.jsx).
 function OutOfStationButton({ active, description, onOpen }) {
   return (
     <button
@@ -108,12 +119,14 @@ function OutOfStationButton({ active, description, onOpen }) {
       className="out-of-station-button-button"
     >
       <span className="out-of-station-button-label">
+        {/* Child props go to Calendar (lucide-react). */}
         <CalendarIcon className="out-of-station-button-size-calendaricon" />
       </span>
       <div className="out-of-station-button-panel">
         <p className="out-of-station-button-text">{active ? 'Add more dates' : 'Out of Station'}</p>
         <p className="out-of-station-button-text-2">{description}</p>
       </div>
+      {/* Child props go to ChevronRight (lucide-react). */}
       <ChevronRight className="out-of-station-button-size-chevronright" />
     </button>
   );

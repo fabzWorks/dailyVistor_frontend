@@ -1,15 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import {
-  VisitorHome,
-  VisitorSchedule,
-  ResidentRecordDetail,
-  VisitorMap,
-  VisitorNotifications,
-  VisitorProfile,
-} from './components';
-import { DashboardShell, DeliveryActivity, DashboardPage } from '@/global/components';
+import { VisitorHome } from './home/VisitorHome';
+import { VisitorSchedule } from './schedule/VisitorSchedule';
+import { ResidentRecordDetail } from './schedule/ResidentRecordDetail';
+import { VisitorMap } from './map/VisitorMap';
+import { VisitorNotifications } from './notification/VisitorNotifications';
+import { VisitorProfile } from './profile/VisitorProfile';
+import { VisitorActivity } from './activity/VisitorActivity';
+import { VisitorTasks } from './tasks/VisitorTasks';
+import { DashboardShell, DashboardPage } from '@/global/components';
 
 import { toast } from 'sonner';
 import { readProviderId, pick, parseShiftDays } from '@/lib/apiHelpers';
@@ -28,9 +28,11 @@ export default function VisitorPage() {
     return null;
   }
 
+  // Child props go to DashboardPage (src/global/components/DashboardPage/DashboardPage.jsx).
   return <DashboardPage Screen={VisitorApp} sessionUser={sessionUser} visitorShifts={visitorShifts} onUserChange={onUserChange} onLogout={onLogout} />;
 }
 
+// Parent props come from DashboardPage (src/global/components/DashboardPage/DashboardPage.jsx).
 function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileChange, onUserChange, onLogout }) {
   const [serviceRequests, setServiceRequests] = useState([]);
   const sendServiceRequest = useCallback((request) => {
@@ -109,6 +111,8 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
     else throw new Error('Koi active Out of Station record nahi mila.');
   };
   const pendingRequests = serviceRequests.filter((r) => r.status === 'pending');
+  const pendingExtraServiceRequests = community.extraServiceRequests.filter((request) => request.status === 'PENDING');
+  const notifCount = community.unreadCount + pendingRequests.length + alternateRequests.length + community.pendingCoverageCount + pendingExtraServiceRequests.length;
 
   const handleNavigate = async (d) => {
     if (!isDeliveryNavigationOpen(d)) throw new Error("Navigate is available only during the delivery window and your working hours.");
@@ -126,7 +130,6 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
   const allSubscriptions = community.subscriptions.map(subscriptionToUi);
   const scheduleClient = allSubscriptions.find((item) => item.id === scheduleClientId);
   const liveAlternates = community.alternates.map(alternateToProvider);
-  const notifCount = community.unreadCount + pendingRequests.length + alternateRequests.length + community.pendingCoverageCount;
 
   const handleCancelOos = async () => {
     try {
@@ -168,13 +171,27 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
     }
   }
 
+  async function respondToExtraServiceRequest(id, accepted) {
+    try {
+      await community.respondToExtraServiceRequest(id, accepted);
+      toast.success(accepted ? 'Extra service accept kar di.' : 'Extra service decline kar di.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Extra service request ka jawab save nahi hua.');
+    }
+  }
+
   const narrow = (node) => <div className="visitor-app-panel">{node}</div>;
 
   const screen = showNotifications ? 'notifications' : activeTab;
 
   function renderScreen() {
+    if (screen === 'tasks') {
+      return <VisitorTasks onBack={() => setActiveTab('home')} />;
+    }
+
     if (screen === 'notifications') {
       return (
+        // Child props go to VisitorNotifications (src/app/visitor/notification/VisitorNotifications.jsx).
         <VisitorNotifications
           totalRequests={notifCount}
           onBack={() => setShowNotifications(false)}
@@ -193,6 +210,8 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           databaseNotifications={community.notifications}
           serviceDayChanges={community.serviceDayChanges}
           onReplyToDayChange={community.respondToDayChange}
+          extraServiceRequests={community.extraServiceRequests}
+          onRespondExtraServiceRequest={respondToExtraServiceRequest}
           onPaymentUpdated={community.reload}
           onMarkDatabaseRead={(id) => void community.markRead(id)}
           onDismissDatabaseNotification={(id) => void community.dismiss(id)}
@@ -203,10 +222,11 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
     switch (screen) {
       case 'schedule':
         if (scheduleClient) {
-          return narrow(<ResidentRecordDetail subscription={scheduleClient} onBack={() => setScheduleClientId(null)} onPaymentUpdated={community.reload} />);
+          return narrow(/* Child props go to ResidentRecordDetail (src/app/visitor/schedule/ResidentRecordDetail.jsx). */ <ResidentRecordDetail subscription={scheduleClient} onBack={() => setScheduleClientId(null)} onPaymentUpdated={community.reload} />);
         }
         return (
           <>
+            {/* Child props go to VisitorSchedule (src/app/visitor/schedule/VisitorSchedule.jsx). */}
             <VisitorSchedule
               openOosCalendar={openOosCalendar}
               onOosCalendarOpened={() => setOpenOosCalendar(false)}
@@ -215,6 +235,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
               onOosChange={setOutOfStation}
               subscriptions={allSubscriptions}
               serviceDayChanges={community.serviceDayChanges}
+              extraServiceRequests={community.extraServiceRequests}
               servicePauses={community.servicePauses}
               onViewClient={(subscription) => setScheduleClientId(subscription.id)}
               shifts={myShifts ?? visitorShifts}
@@ -228,6 +249,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
         );
       case 'map':
         return (
+          // Child props go to VisitorMap (src/app/visitor/map/VisitorMap.jsx).
           <VisitorMap
             deliveries={community.deliveries}
             position={position}
@@ -240,6 +262,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
         );
       case 'profile':
         return narrow(
+          // Child props go to VisitorProfile (src/app/visitor/profile/VisitorProfile.jsx).
           <VisitorProfile
             accountProfile={profile}
             shifts={myShifts}
@@ -258,10 +281,11 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           />,
         );
       case 'activity':
-        return <DeliveryActivity deliveries={community.deliveries} forVisitor />;
+        return <VisitorActivity deliveries={community.deliveries} />;
       case 'home':
       default:
         return (
+          // Child props go to VisitorHome (src/app/visitor/home/VisitorHome.jsx).
           <VisitorHome
             sessionUser={sessionUser}
             serviceName={serviceName}
@@ -295,6 +319,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
   const highlightedTab = showNotifications ? null : activeTab;
 
   return (
+    // Child props go to DashboardShell (src/global/components/DashboardShell/DashboardShell.jsx).
     <DashboardShell
       portalLabel="Service Provider"
       accent="teal"
@@ -304,6 +329,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
       activeId={highlightedTab}
       onSelect={selectTab}
       title={TITLES[screen]}
+      onTitleClick={activeTab === 'home' && !showNotifications ? () => setActiveTab('tasks') : undefined}
       user={{ name: sessionUser?.name || 'Service Provider', subtitle: serviceName || 'Service Provider' }}
       notifCount={notifCount}
       onOpenNotifications={() => setShowNotifications(true)}

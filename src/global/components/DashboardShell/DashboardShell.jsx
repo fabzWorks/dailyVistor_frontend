@@ -18,6 +18,7 @@ const ACCENTS = {
   },
 };
 
+// Parent props come from ResidentApp (src/app/resident/page.jsx), VisitorApp (src/app/visitor/page.jsx).
 export const DashboardShell = ({
   portalLabel,
   accent,
@@ -25,6 +26,7 @@ export const DashboardShell = ({
   activeId,
   onSelect,
   title,
+  onTitleClick,
   user,
   notifCount,
   onOpenNotifications,
@@ -40,6 +42,7 @@ export const DashboardShell = ({
       <aside className={`dashboard-shell-aside ${showingNotifications ? 'dashboard-shell-aside-showingnotifications' : 'dashboard-shell-aside-not-showingnotifications'}`}>
         <div className="dashboard-shell-row-2">
           <div className={`dashboard-shell-row-3 ${portalColors.logo}`}>
+            {/* Child props go to ShieldCheck (lucide-react). */}
             <ShieldCheck className="dashboard-shell-size-shieldcheck" />
           </div>
           <div className="dashboard-shell-panel">
@@ -62,6 +65,7 @@ export const DashboardShell = ({
                   isActive ? portalColors.active : 'dashboard-shell-button-not-isactive'
                 }`}
               >
+                {/* Child props go to items[].icon from ResidentApp (src/app/resident/page.jsx) or VisitorApp (src/app/visitor/page.jsx), using lucide-react. */}
                 <Icon className="dashboard-shell-size-shieldcheck" strokeWidth={isActive ? 2.5 : 2} />
                 {item.label}
               </button>
@@ -75,6 +79,7 @@ export const DashboardShell = ({
               aria-label={primaryAction.label}
               className={`dashboard-shell-button-2 ${portalColors.primary}`}
             >
+              {/* Child props go to PlusCircle (lucide-react) from ResidentApp (src/app/resident/page.jsx). */}
               <primaryAction.icon className="dashboard-shell-size-shieldcheck" />
               <span className="dashboard-shell-desktop-action">{primaryAction.label}</span>
               <span className="dashboard-shell-mobile-action">{primaryAction.shortLabel ?? primaryAction.label}</span>
@@ -100,6 +105,7 @@ export const DashboardShell = ({
             onClick={onLogout}
             className="dashboard-shell-logout-button"
           >
+            {/* Child props go to LogOut (lucide-react). */}
             <LogOut className="dashboard-shell-size-logout" />
             Logout
           </button>
@@ -108,8 +114,15 @@ export const DashboardShell = ({
 
       <div className="dashboard-shell-column">
         <header className={`dashboard-shell-header ${showingNotifications ? 'dashboard-shell-header-showingnotifications' : 'dashboard-shell-aside-not-showingnotifications'}`}>
-          <h2 className="dashboard-shell-heading">{title}</h2>
+          {onTitleClick ? (
+            <button type="button" onClick={onTitleClick} className="dashboard-shell-title-button">
+              <span className="dashboard-shell-heading">{title}</span>
+            </button>
+          ) : (
+            <h2 className="dashboard-shell-heading">{title}</h2>
+          )}
           <div className="dashboard-shell-row-5">
+            {/* Child props go to ProjectClockControl (src/global/components/ProjectClockControl/ProjectClockControl.jsx). */}
             <ProjectClockControl compact />
             <button
               type="button"
@@ -117,6 +130,7 @@ export const DashboardShell = ({
               className="dashboard-shell-notifications-button"
               aria-label="Notifications"
             >
+              {/* Child props go to Bell (lucide-react). */}
               <Bell className="dashboard-shell-size-bell" />
               {notifCount > 0 && (
                 <span className="dashboard-shell-label-2">
@@ -130,6 +144,7 @@ export const DashboardShell = ({
               className="dashboard-shell-mobile-logout"
               aria-label="Logout"
             >
+              {/* Child props go to LogOut (lucide-react). */}
               <LogOut className="dashboard-shell-size-logout" />
             </button>
           </div>
@@ -137,7 +152,9 @@ export const DashboardShell = ({
 
         <main className="dashboard-shell-main">
           <div className="dashboard-shell-panel-4">
+            {/* Child props go to AnimatePresence (motion/react). */}
             <AnimatePresence mode="wait">
+              {/* Child props go to motion.div (motion/react). */}
               <motion.div
                 key={pageKey}
                 initial={{ opacity: 0, y: 8 }}

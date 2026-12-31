@@ -20,6 +20,7 @@ const FILTERS = [
   { id: 'delayed', phases: ['delayed'], label: 'Delayed', icon: Clock, badge: 'delivery-activity-filters-badge-3' },
 ];
 
+// Parent props come from VisitorApp (src/app/visitor/page.jsx), ResidentActivity (src/app/resident/activity/ResidentActivity.jsx).
 export function DeliveryActivity({ deliveries = [], forVisitor = false }) {
   const [, setTick] = useState(0);
   useEffect(function refreshDeliveryStatus() {
@@ -44,18 +45,23 @@ export function DeliveryActivity({ deliveries = [], forVisitor = false }) {
   return (
     <section className="delivery-activity-section">
       <h2 className="delivery-activity-today-s-deliveries-heading">Today&apos;s deliveries</h2>
+      {/* Child props go to Tabs (src/global/components/tabs/tabs.jsx). */}
       <Tabs defaultValue="completed">
+        {/* Child props go to TabsList (src/global/components/tabs/tabs.jsx). */}
         <TabsList aria-label="Delivery status">
           {FILTERS.map(({ id, label }) => (
+            // Child props go to TabsTrigger (src/global/components/tabs/tabs.jsx).
             <TabsTrigger key={id} value={id}>{label}</TabsTrigger>
           ))}
         </TabsList>
         {FILTERS.map(({ id, phases, label, icon: Icon, badge }) => {
           const visible = rows.filter((row) => phases.includes(row.phase));
           return (
+            // Child props go to TabsContent (src/global/components/tabs/tabs.jsx).
             <TabsContent key={id} value={id} className="delivery-activity-tabscontent">
               {visible.length === 0 && (
                 <div className="delivery-activity-panel">
+                  {/* Child props go to Package (lucide-react). */}
                   <Package className="delivery-activity-size-package" />
                   <p className="delivery-activity-no-deliveries-today-text">No {label.toLowerCase()} deliveries today.</p>
                 </div>
@@ -66,6 +72,7 @@ export function DeliveryActivity({ deliveries = [], forVisitor = false }) {
                   className="delivery-activity-card"
                 >
                   <span className={`delivery-activity-label ${badge}`}>
+                    {/* Child props go to the FILTERS icon in DeliveryActivity.jsx (lucide-react). */}
                     <Icon className="delivery-activity-size-icon" />
                   </span>
                   <div className="delivery-activity-panel-2">

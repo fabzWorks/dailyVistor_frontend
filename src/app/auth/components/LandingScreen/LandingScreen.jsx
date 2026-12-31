@@ -4,9 +4,11 @@ import { ShieldCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import './LandingScreen.css';
 
+// Parent props come from LoginPage (src/app/page.jsx).
 export const LandingScreen = ({ onLogin, onSignup }) => {
   return (
     <div className="landing-screen">
+      {/* Child props go to motion.div (motion/react). */}
       <motion.div
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
@@ -19,6 +21,7 @@ export const LandingScreen = ({ onLogin, onSignup }) => {
         <h1 className="landing-screen-title">SmartEntry</h1>
         <p className="landing-screen-description">Smart Visitor & Service Management</p>
       </motion.div>
+      {/* Child props go to motion.div (motion/react). */}
       <motion.div
         initial={{ y: 24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

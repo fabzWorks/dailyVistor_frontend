@@ -1,8 +1,10 @@
 import { cn } from '../../../lib/classNames';
 import './input.css';
 
+// Parent props come from ProjectClockControl (src/global/components/ProjectClockControl/ProjectClockControl.jsx).
 function Input({ className, type, ...props }) {
   return (
+    // Props forwarded to <input> (HTML).
     <input
       type={type}
       data-slot="input"

@@ -8,8 +8,10 @@ import { cn } from '../../../lib/classNames';
 import { buttonVariants } from '../button/button';
 import './calendar.css';
 
+// Parent props come from MonthServices (src/global/components/MonthServices/MonthServices.jsx).
 function Calendar({ className, classNames, components, showOutsideDays = true, ...props }) {
   return (
+    // Child props go to DayPicker (react-day-picker).
     <DayPicker
       today={projectNow()}
       showOutsideDays={showOutsideDays}
@@ -46,8 +48,10 @@ function Calendar({ className, classNames, components, showOutsideDays = true, .
         ...classNames,
       }}
       components={{
-        IconLeft: ({ className, ...props }) => <ChevronLeft className={cn('calendar-size-chevronleft', className)} {...props} />,
-        IconRight: ({ className, ...props }) => <ChevronRight className={cn('calendar-size-chevronleft', className)} {...props} />,
+        // Parent props come from DayPicker (react-day-picker) for IconLeft in calendar.jsx.
+        IconLeft: ({ className, ...props }) => /* Child props go to ChevronLeft (lucide-react). */ <ChevronLeft className={cn('calendar-size-chevronleft', className)} {...props} />,
+        // Parent props come from DayPicker (react-day-picker) for IconRight in calendar.jsx.
+        IconRight: ({ className, ...props }) => /* Child props go to ChevronRight (lucide-react). */ <ChevronRight className={cn('calendar-size-chevronleft', className)} {...props} />,
         ...components,
       }}
       {...props}
