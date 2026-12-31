@@ -118,6 +118,8 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
   };
 
   const handleNavigate = async (d) => {
+    const done = ['COMPLETED', 'APPROVED', 'LATE', 'APPROVED_LATE'].includes(String(d.visitStatus ?? '').toUpperCase());
+    if (done) throw new Error('This service is already completed.');
     const now = projectNow();
     const isLateToday = isLateTodayDelivery(d, now);
     const tripStarted = ['NAVIGATING', 'ON_THE_WAY'].includes(String(d.visitStatus ?? '').toUpperCase());

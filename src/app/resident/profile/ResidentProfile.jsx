@@ -1,3 +1,4 @@
+import { CommunityPanel } from '@/global/components/CommunityPanel/CommunityPanel';
 import { useState, useEffect } from 'react';
 import { User, MapPin, Phone, ChevronRight, LogOut, Shield, Mail } from 'lucide-react';
 import { EditProfile, useAlternateRadiusSearch } from '@/global/components';
@@ -182,6 +183,8 @@ export const ResidentProfile = ({
                 </div>
               </div>
             )}
+
+            <CommunityPanel userId={sessionUser.userId} />
 
             <button
               onClick={onLogout}

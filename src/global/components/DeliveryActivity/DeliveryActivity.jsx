@@ -1,4 +1,5 @@
 'use client';
+import { HolidayNotice } from '@/global/components/CommunityPanel/HolidayNotice';
 
 import { projectNow } from '../../../lib/projectClock';
 import { useEffect, useState } from 'react';
@@ -51,6 +52,7 @@ export function DeliveryActivity({ deliveries = [], forVisitor = false, onNaviga
 
   return (
     <section className="delivery-activity-section">
+      <HolidayNotice />
       <h2 className="delivery-activity-today-s-deliveries-heading">Today&apos;s deliveries</h2>
       <Tabs defaultValue="completed">
         <TabsList aria-label="Delivery status">

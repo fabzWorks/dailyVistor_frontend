@@ -1,4 +1,6 @@
 'use client';
+import { LedgerPanel } from '@/global/components/CommunityPanel/LedgerPanel';
+import { HolidayNotice } from '@/global/components/CommunityPanel/HolidayNotice';
 
 import { projectNow } from '../../../../lib/projectClock';
 import { useEffect, useState } from 'react';
@@ -145,6 +147,8 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
 
   return (
     <div className="visitor-home-panel-2">
+      <HolidayNotice />
+      <LedgerPanel compact />
       <div>
         <h1 className="visitor-home-hello-title">Hello, {sessionUser?.name || 'there'} 👋</h1>
         <div className="visitor-home-row">

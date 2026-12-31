@@ -1,3 +1,4 @@
+import { CommunityPanel } from '@/global/components/CommunityPanel/CommunityPanel';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -293,6 +294,8 @@ export const VisitorProfile = ({
                 </div>
               </div>
             )}
+
+            <CommunityPanel userId={sessionUser.userId} provider />
 
             <button
               onClick={onLogout}

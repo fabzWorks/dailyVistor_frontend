@@ -1,3 +1,4 @@
+import { useHolidayDates, holidayStyle } from '@/global/components/CommunityPanel/useHolidayDates';
 import { projectNow } from '../../../../lib/projectClock';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -91,6 +92,7 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
       window.clearInterval(timer);
     };
   }, [id, live, calYear, calMonth, subscriptionId]);
+  const holidayDates = useHolidayDates(subscriptionId);
   const activityRecords = live ? liveRecords : MOCK_ATTENDANCE.filter((a) => a.subscriptionId === subscription.id);
 
   const todayKey = deliveryDateKey(today);
@@ -145,6 +147,8 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
 
     return (
       <div
+        style={holidayDates.has(cell.dateStr) ? holidayStyle : undefined}
+        title={holidayDates.has(cell.dateStr) ? 'Holiday' : undefined}
         key={cell.dateStr}
         aria-current={isToday ? 'date' : undefined}
         aria-label={`${cell.dateStr}${cell.status ? ` ${cell.status}` : ''}`}

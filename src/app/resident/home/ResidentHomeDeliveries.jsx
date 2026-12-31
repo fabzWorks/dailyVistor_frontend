@@ -1,3 +1,4 @@
+import { useHolidayDates, holidayStyle } from '@/global/components/CommunityPanel/useHolidayDates';
 import React, { useEffect, useState, useMemo } from 'react';
 import { expandDays, deliveryRows } from '@/lib/communityMappers';
 import { parseShiftDays, pick } from '@/lib/apiHelpers';
@@ -976,6 +977,7 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
       window.clearInterval(timer);
     };
   }, [id, live, calYear, calMonth, subscriptionId]);
+  const holidayDates = useHolidayDates(subscriptionId);
   const activityRecords = live ? liveRecords : MOCK_ATTENDANCE.filter((a) => a.subscriptionId === subscription.id);
 
   const recordMap = useMemo(() => {
@@ -1083,6 +1085,8 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
 
     return (
       <button
+        style={holidayDates.has(cell.dateStr) ? holidayStyle : undefined}
+        title={holidayDates.has(cell.dateStr) ? 'Holiday' : undefined}
         key={cell.dateStr}
         type="button"
         onClick={() => handleDayClick(cell)}

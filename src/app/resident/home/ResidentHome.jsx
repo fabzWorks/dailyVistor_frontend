@@ -1,4 +1,6 @@
 'use client';
+import { LedgerPanel } from '@/global/components/CommunityPanel/LedgerPanel';
+import { HolidayNotice } from '@/global/components/CommunityPanel/HolidayNotice';
 
 import { ArrowRight, Calendar as CalendarIcon, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -25,6 +27,8 @@ export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStatio
 
   return (
     <div className="resident-home-panel">
+      <HolidayNotice />
+      <LedgerPanel compact />
       <ResidentHomeHeader displayName={displayName} displayAddress={displayAddress} />
       <HomeOutOfStation
         outOfStation={outOfStation}
