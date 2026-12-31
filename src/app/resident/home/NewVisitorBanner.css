@@ -1,0 +1,63 @@
+.new-visitor-banner-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.new-visitor-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid #bfdbfe;
+  border-radius: 1rem;
+  background: linear-gradient(110deg, #eff6ff 0%, #f8faff 100%);
+  padding: 1rem;
+  box-shadow: 0 4px 14px rgb(37 99 235 / 0.08);
+}
+
+.new-visitor-banner-icon {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 0.8rem;
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.new-visitor-banner-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.new-visitor-banner-title {
+  color: #172554;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.new-visitor-banner-message {
+  margin-top: 0.2rem;
+  color: #475569;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.new-visitor-banner-close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.new-visitor-banner-close:hover {
+  background: #dbeafe;
+  color: #1d4ed8;
+}

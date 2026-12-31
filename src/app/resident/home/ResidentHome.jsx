@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { ArrowRight, Calendar as CalendarIcon, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -7,10 +8,13 @@ import { Initials } from '@/global/components';
 import { formatAddress } from '@/lib/communityMappers';
 import { formatOosDates } from '../schedule/out-of-station/OutOfStation';
 import { ResidentHomeDeliveries } from './ResidentHomeDeliveries';
+import { RecommendVisitor } from './RecommendVisitor';
+import { NewVisitorBanner } from './NewVisitorBanner';
 import './ResidentHome.css';
 
 // Parent props come from ResidentApp (src/app/resident/page.jsx).
 export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStationChange, onCancelOutOfStation, onOpenOosCalendar, ...deliveryProps }) {
+  const [showRecommendation, setShowRecommendation] = useState(false);
   const displayName = (profile?.name ?? sessionUser?.name ?? '').trim();
   const displayAddress = formatAddress(profile);
 
@@ -28,6 +32,15 @@ export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStatio
     <div className="resident-home-panel">
       {/* Child props go to ResidentHomeHeader (ResidentHome.jsx). */}
       <ResidentHomeHeader displayName={displayName} displayAddress={displayAddress} />
+      <NewVisitorBanner residentId={sessionUser?.userId} />
+      <button type="button" className="resident-home-recommend-button" onClick={() => setShowRecommendation(true)}>
+        Recommend a visitor to a neighbour
+      </button>
+      {showRecommendation && <RecommendVisitor
+        residentId={sessionUser?.userId}
+        neighbours={deliveryProps.neighbours ?? []}
+        onClose={() => setShowRecommendation(false)}
+      />}
       {/* Child props go to HomeOutOfStation (ResidentHome.jsx). */}
       <HomeOutOfStation
         outOfStation={outOfStation}

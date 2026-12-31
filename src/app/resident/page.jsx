@@ -161,6 +161,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     onCancelOutOfStation: cancelResidentOos,
     onOpenOosCalendar: openOutOfStationCalendar,
     subscriptions: liveSubscriptions,
+    neighbours: liveNeighbours,
     deliveries: community.deliveries,
     onSaveNote: community.saveNote,
     serviceDayChanges: community.serviceDayChanges,

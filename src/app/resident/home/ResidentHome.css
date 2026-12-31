@@ -27,6 +27,20 @@
   padding-bottom: 6rem;
 }
 
+.resident-home-recommend-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  padding: 0.65rem 0.85rem;
+  color: #1d4ed8;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .out-of-station-button-button {
   display: flex;
   width: 100%;
