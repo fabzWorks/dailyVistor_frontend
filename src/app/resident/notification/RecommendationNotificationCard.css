@@ -1,0 +1,25 @@
+.recommendation-notification-card {
+  padding: 20px;
+  border: 1px solid #dbe5f3;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(32, 58, 97, .06);
+}
+
+.recommendation-notification-title { margin: 16px 0 6px; color: #17233b; font-size: 18px; font-weight: 750; }
+.recommendation-notification-message, .recommendation-notification-hint, .recommendation-notification-error { margin: 0 0 14px; color: #64748b; font-size: 14px; line-height: 1.5; }
+.recommendation-notification-error { color: #b42318; }
+.recommendation-notification-provider { display: flex; align-items: center; gap: 13px; margin: 16px 0; padding: 14px; border-radius: 15px; background: #f5f8ff; }
+.recommendation-notification-avatar, .recommendation-notification-avatar-fallback { width: 54px; height: 54px; flex: 0 0 54px; border-radius: 50%; object-fit: cover; }
+.recommendation-notification-provider-info { display: grid; gap: 3px; color: #5b6b84; font-size: 13px; }
+.recommendation-notification-provider-info strong { color: #17233b; font-size: 16px; }
+.recommendation-notification-rating { display: inline-flex; align-items: center; gap: 4px; color: #d89112; }
+.recommendation-notification-details { display: grid; gap: 8px; color: #46566f; font-size: 13px; }
+.recommendation-notification-details p { display: flex; align-items: center; gap: 8px; margin: 0; overflow-wrap: anywhere; }
+.recommendation-notification-details svg { flex: 0 0 auto; color: #3269d8; }
+.recommendation-notification-prices { margin-top: 16px; padding: 13px 15px; border-radius: 14px; background: #f8fafc; color: #26354c; font-size: 13px; }
+.recommendation-notification-prices > strong { display: block; margin-bottom: 7px; }
+.recommendation-notification-prices p { display: flex; justify-content: space-between; gap: 10px; margin: 7px 0 0; }
+.recommendation-notification-prices span { color: #53657f; text-align: right; }
+.recommendation-notification-accept { width: 100%; margin-top: 18px; padding: 12px 16px; border: 0; border-radius: 12px; background: linear-gradient(110deg, #2465e8, #5143e6); color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; }
+.recommendation-notification-accept:disabled { opacity: .65; cursor: wait; }

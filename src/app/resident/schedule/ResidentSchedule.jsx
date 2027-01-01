@@ -11,6 +11,7 @@ export const ResidentSchedule = ({
   serviceDayChanges,
   extraServiceRequests,
   servicePauses,
+  splitServices,
   providerReplacements,
   assignments,
 }) => {
@@ -24,6 +25,7 @@ export const ResidentSchedule = ({
         serviceDayChanges={serviceDayChanges}
         extraServiceRequests={extraServiceRequests}
         servicePauses={servicePauses}
+        splitServices={splitServices}
         providerReplacements={providerReplacements}
         viewer="resident"
         subscriptions={mySubscriptions}

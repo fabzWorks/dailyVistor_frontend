@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { clearSession, readSession, saveSession } from './session';
 import { useProjectClockReady } from './useProjectClock';
+import axios from './axios';
 
 export function usePortalAccess(expectedRole) {
   const router = useRouter();
@@ -25,9 +26,10 @@ export function usePortalAccess(expectedRole) {
     setSession(updatedSession);
   }
 
-  function logoutAndReturnHome() {
+  async function logoutAndReturnHome() {
     clearSession();
     setSession(null);
+    await axios.post('/auth/logout', null, { timeout: 2000 }).catch(() => {});
     router.replace('/');
   }
 

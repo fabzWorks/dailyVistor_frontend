@@ -15,6 +15,10 @@ function DeliveryCoverage({ decision }) {
     return null;
   }
 
+  if (decision.action === 'late') {
+    return <p className="resident-delivery-card-coverage-text">Later delivery approved</p>;
+  }
+
   if (decision.action === 'alternate' && decision.coverageStatus !== 'ACCEPTED') {
     return <p className="resident-delivery-card-coverage-text">Coverage {(decision.coverageStatus || 'PENDING').toLowerCase()}</p>;
   }
@@ -75,6 +79,7 @@ export function UpcomingDelivery(props) {
               <div>
                 <h3 className="resident-delivery-card-heading">{delivery.serviceType}</h3>
                 <p className="resident-delivery-card-text-5">{delivery.visitorName}</p>
+                {delivery.visitorRatingCount > 0 && <p className="resident-delivery-card-rating">★ {delivery.visitorRating.toFixed(1)} / 5 average</p>}
               </div>
               {/* Child props go to Badge (src/global/components/common/common.jsx). */}
               <Badge className={`resident-delivery-card-badge ${badge.color}`}>{badge.label}</Badge>
@@ -86,7 +91,7 @@ export function UpcomingDelivery(props) {
            
 
             {products && <p className="resident-delivery-card-text-6">{products}</p>}
-            {!outOfStation.active && (
+            {(!outOfStation.active || decision?.action === 'late') && (
               <div
                 className={`resident-delivery-card-row-6 ${
                   isDelayed ? 'resident-delivery-card-panel-isdelayed-2' : 'resident-delivery-card-panel-not-isdelayed-2'

@@ -7,6 +7,7 @@ import './OutOfStation.css';
 export function DeliveryOptions({
   datedServices, serviceActions, neighbours, serviceNeighbours, allocationConfirmed,
   onChooseAction, onEditNeighbour,
+  lateTimes, onLateTime, onApplyLateTimeToDates,
 }) {
   return (
     // Child props go to motion.div (motion/react).
@@ -18,7 +19,7 @@ export function DeliveryOptions({
     >
       <div className="out-of-station-delivery-options-panel-2">
         <p className="out-of-station-delivery-options-choose-what-happens-to-each-service-text">Choose what happens to each service</p>
-        <p className="out-of-station-delivery-options-text">Choose Self, Don&apos;t take, or Neighbour from the dropdown.</p>
+        <p className="out-of-station-delivery-options-text">Choose how to receive each delivery on your selected dates.</p>
       </div>
 
       {datedServices.length === 0 && <p className="out-of-station-delivery-options-text-2">No services to manage on the selected dates.</p>}
@@ -57,6 +58,7 @@ export function DeliveryOptions({
                   <option value="self">Self â€” keep at my address</option>
                   <option value="skip">Don&apos;t take â€” pause delivery</option>
                   <option value="alternate">Neighbour â€” redirect delivery</option>
+                  <option value="late">Take this service late</option>
                 </select>
               </div>
 
@@ -69,6 +71,21 @@ export function DeliveryOptions({
                 <p className="out-of-station-delivery-options-text-6">
                   Do not deliver this service on the selected days.
                 </p>
+              )}
+
+              {action === 'late' && (
+                <div className="out-of-station-delivery-options-panel-6">
+                  <label className="out-of-station-delivery-options-delivery-option-label" htmlFor={`late-time-${sub.id}`}>New delivery time</label>
+                  <input id={`late-time-${sub.id}`} type="time" required value={lateTimes[sub.id] ?? ''}
+                    className="out-of-station-delivery-options-select"
+                    onChange={(event) => onLateTime(sub.id, event.target.value)} />
+                  <p className="out-of-station-delivery-options-text">Your provider needs to approve this time.</p>
+                  {lateTimes[sub.id] && datedServices.some((item) => item.subscriptionId === sub.subscriptionId && item.id !== sub.id) && (
+                    <button type="button" className="out-of-station-delivery-options-button" onClick={() => onApplyLateTimeToDates(sub)}>
+                      Use this time on all selected days for this service
+                    </button>
+                  )}
+                </div>
               )}
 
               {action === 'alternate' && allocationConfirmed[sub.id] && (

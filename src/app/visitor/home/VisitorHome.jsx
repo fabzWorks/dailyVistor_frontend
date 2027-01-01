@@ -7,7 +7,8 @@ import { CurrentTask } from './CurrentTask';
 import { DeliveryTimeline } from './DeliveryTimeline';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { VisitorStopsMap } from './VisitorStopsMap';
+import { NewVisitorBanner } from '@/app/resident/home/NewVisitorBanner';
+import { SimpleAd } from '../tasks/simple add';
 
 import { deliveryRows, parseGroups } from '../../../lib/communityMappers';
 import { PHASE_LABEL, deliveryDateKey, deliveryPhase, isDeliveryNavigationOpen, minutesOf } from '../../../lib/deliveryTime';
@@ -19,7 +20,7 @@ const DAY_CHIPS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const JS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 // Parent props come from VisitorApp (src/app/visitor/page.jsx).
-export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosCalendar, serviceName, providerId, deliveries, position, onNavigate, onArrived }) => {
+export const VisitorHome = ({ sessionUser, ad, onCancelOos, outOfStation, onOpenOosCalendar, serviceName, providerId, deliveries, position, onNavigate, onArrived }) => {
 
   const now = projectNow();
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -53,11 +54,12 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
     };
   }, [isToday, providerId, selectedKey, deliveries]);
 
-  const rows = isToday
+  const rows = (isToday
     ? orderTodayDeliveries(deliveries ?? [], position, now)
     : [...(otherDay[selectedKey] ?? [])]
       .sort((a, b) => minutesOf(a.visitTime) - minutesOf(b.visitTime))
-      .map((delivery) => ({ delivery, phase: deliveryPhase(delivery, now), distanceM: deliveryDistanceM(delivery, position) }));
+      .map((delivery) => ({ delivery, phase: deliveryPhase(delivery, now), distanceM: deliveryDistanceM(delivery, position) })))
+    .filter(({ phase }) => !['completed', 'declined', 'skipped'].includes(phase));
   const distanceText = (distanceM) => distanceM == null ? '' : `${(distanceM / 1000).toFixed(3)} km away`;
 
   const productText = (d) => {
@@ -113,6 +115,9 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
           {serviceName && <span className="visitor-home-label-3">{serviceName}</span>}
         </div>
       </div>
+
+      <SimpleAd ad={ad} />
+      <NewVisitorBanner userId={sessionUser?.userId} />
 
       {outOfStation.active && (
         // Child props go to motion.div (motion/react).
@@ -172,8 +177,6 @@ export const VisitorHome = ({ sessionUser, onCancelOos, outOfStation, onOpenOosC
           <ChevronRight className="visitor-home-size-chevronright" />
         </button>
       )}
-
-      <VisitorStopsMap deliveries={deliveries ?? []} onNavigate={onNavigate} />
 
       <div className="visitor-home-panel-7">
         <div className="visitor-home-row-6">

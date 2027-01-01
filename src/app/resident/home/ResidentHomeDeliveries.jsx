@@ -19,7 +19,7 @@ import { MessageSquare, Phone } from 'lucide-react';
 import { DayDeliveries } from './ResidentDeliveryCards';
 import './ResidentHomeDeliveries.css';
 export function ResidentHomeDeliveries({
-  residentId, subscriptions = [], deliveries = [], serviceDayChanges = [],
+  residentId, subscriptions = [], deliveries = [], serviceDayChanges = [], servicePauses = [],
   onRequestService, onViewSubscription, onDeliveryAction, onSaveNote, onOpenRating, outOfStation,
 }) {
   const {
@@ -40,6 +40,7 @@ export function ResidentHomeDeliveries({
     subscriptions,
     deliveries,
     serviceDayChanges,
+    servicePauses,
   });
 
   const {
@@ -144,7 +145,7 @@ function getStartTimeOnDate(date, timeText) {
   return startTime;
 }
 
-function useResidentHomeDays({ residentId, subscriptions, deliveries, serviceDayChanges }) {
+function useResidentHomeDays({ residentId, subscriptions, deliveries, serviceDayChanges, servicePauses }) {
   const activeSubscriptions = [];
   for (const subscription of subscriptions) {
     if (subscription.status === 'Active') {
@@ -202,6 +203,8 @@ function useResidentHomeDays({ residentId, subscriptions, deliveries, serviceDay
   }, [residentId, deliveryDateKey(monday), deliveries.length]);
 
   const changesOnDate = acceptedChangesOn(serviceDayChanges, selectedDateKey);
+  const unscheduled = new Set(servicePauses.filter((period) => period.action === 'LATE'
+    && serviceDayDate(period) === selectedDateKey).map((period) => String(period.subscriptionId)));
   function getScheduleForDay(subscription) {
     const change = changesOnDate.get(String(subscription.id));
     if (change) {
@@ -240,6 +243,8 @@ function useResidentHomeDays({ residentId, subscriptions, deliveries, serviceDay
 
   const visibleDeliveries = [];
   for (const subscription of activeSubscriptions) {
+    if (unscheduled.has(String(subscription.id))) continue;
+
     const days = getScheduledDays(subscription);
     const isScheduledDay = days.length === 0 || days.includes(selectedDay);
     const hasStarted = !subscription.startDate || subscription.startDate <= selectedDateKey;
@@ -381,6 +386,7 @@ function ResidentVisitorDrawer({ selectedSubscription, closeDrawer, handleChatCl
               <div className="resident-visitor-drawer-panel">
                 {/* Child props go to DrawerTitle (src/global/components/drawer/drawer.jsx). */}
                 <DrawerTitle className="resident-visitor-drawer-drawertitle">{selectedSubscription?.visitorName}</DrawerTitle>
+                {selectedSubscription?.visitorRatingCount > 0 && <p className="resident-delivery-card-rating">★ {selectedSubscription.visitorRating.toFixed(1)} / 5 average</p>}
                 {/* Child props go to DrawerDescription (src/global/components/drawer/drawer.jsx). */}
                 <DrawerDescription>{selectedSubscription?.serviceType}</DrawerDescription>
               </div>

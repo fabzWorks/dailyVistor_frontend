@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Phone, Trash2, ChevronRight, Briefcase, Shield, UserPlus, MapPin, User, Mail } from 'lucide-react';
+import { Phone, Trash2, ChevronRight, Briefcase, Shield, UserPlus, MapPin, User, Mail, Star } from 'lucide-react';
 
 import { useAlternateRadiusSearch } from '@/global/components';
 import { formatAddress } from '../../../lib/communityMappers';
@@ -10,6 +10,7 @@ import { UpdateVisitorProfile } from './UpdateVisitorProfile';
 import { SearchCoworkers } from './SearchCoworkers';
 import { AddCoworker } from './AddCoworker';
 import { VisitorLogoutButton } from '../home/VisitorLogoutButton';
+import { PermanentVisitorRemoval } from './permannetcvisitor removed';
 import './VisitorProfile.css';
 
 // Parent props come from VisitorApp (src/app/visitor/page.jsx).
@@ -22,6 +23,7 @@ export const VisitorProfile = ({
   onUserChange,
   alternates = [],
   onLogout,
+  accountRemoval,
   openAddAlternate,
   invitationStatuses,
   onOpenAddAlternateDone,
@@ -39,6 +41,8 @@ export const VisitorProfile = ({
     name: me?.name ?? sessionUser?.name ?? '',
     profession: me?.provider?.serviceName ?? '',
     radiusKm: me?.provider?.serviceRadiusKm ?? 0,
+    averageRating: Number(me?.provider?.rating ?? 0),
+    ratingCount: Number(me?.provider?.ratingCount ?? 0),
   };
   let shiftSummary = shiftsUnavailable ? 'Shifts could not be loaded' : 'Loading shifts…';
   if (Array.isArray(shifts)) {
@@ -110,6 +114,10 @@ export const VisitorProfile = ({
               {/* Child props go to Briefcase (lucide-react). */}
               <Briefcase className="visitor-profile-size-briefcase" />
               <p className="visitor-profile-text-4">{profile.profession}</p>
+            </div>
+            <div className="visitor-profile-average-rating">
+              <Star size={16} fill={profile.ratingCount ? 'currentColor' : 'none'} aria-hidden="true" />
+              <span>{profile.ratingCount ? `${profile.averageRating.toFixed(1)} / 5 average from ${profile.ratingCount} resident rating${profile.ratingCount === 1 ? '' : 's'}` : 'No resident ratings yet'}</span>
             </div>
             <div className="visitor-profile-row-10">
               <span className="visitor-profile-visitor-label">
@@ -208,6 +216,7 @@ export const VisitorProfile = ({
               </div>
             )}
 
+            <PermanentVisitorRemoval accountRemoval={accountRemoval} />
             <VisitorLogoutButton onLogout={onLogout} />
 
             <p className="visitor-profile-smart-visitor-management-v1-0-text">Smart Visitor Management v1.0</p>

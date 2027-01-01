@@ -48,7 +48,7 @@ function getFirstDayOfMonth(year, month) {
 }
 
 // Parent props come from VisitorApp (src/app/visitor/page.jsx).
-export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated }) => {
+export const ResidentRecordDetail = ({ subscription, providerUserId, visitorName, averageRating = 0, ratingCount = 0, onBack, onPaymentUpdated }) => {
   const today = projectNow();
   const [pickedMonth, setPickedMonth] = React.useState(null);
   const calendarDate = pickedMonth ?? today;
@@ -101,14 +101,17 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
     for (const record of activityRecords) {
       if (!record.date.startsWith(monthPrefix) || record.date > todayKey) continue;
       if (record.status === 'Present' || record.status === 'Late') map.set(record.date, 'present');
-      if (record.status === 'Absent' || record.status === 'OutOfStation') map.set(record.date, 'absent');
+      if (record.status === 'Absent') map.set(record.date, 'absent');
+      if (record.status === 'OutOfStation') map.set(record.date, 'outofstation');
     }
     return map;
   }, [activityRecords, monthPrefix, todayKey]);
   const statuses = [...recordMap.values()];
   const presentCount = statuses.filter((status) => status === 'present').length;
   const absentCount = statuses.filter((status) => status === 'absent').length;
+  const oosCount = statuses.filter((status) => status === 'outofstation').length;
   const dailyRate = live ? (billing?.dailyRate ?? 0) : 200;
+  const billableDays = live ? (billing?.presentDays ?? 0) : presentCount;
   const totalPayment = live ? (billing?.totalAmount ?? 0) : presentCount * dailyRate;
 
   const daysInMonth = getDaysInMonth(calYear, calMonth);
@@ -122,7 +125,7 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dateStr = `${monthPrefix}${String(d).padStart(2, '0')}`;
-    const status = dateStr === todayKey ? 'today' : recordMap.get(dateStr);
+    const status = recordMap.get(dateStr) ?? (dateStr === todayKey ? 'today' : undefined);
     calendarCells.push({ day: d, status, dateStr });
   }
 
@@ -135,20 +138,21 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
   const getDayCell = (cell) => {
     if (!cell.day) return <div key={cell.dateStr} />;
 
-    const isToday = cell.status === 'today';
+    const isToday = cell.dateStr === todayKey;
     const isPresent = cell.status === 'present';
     const isAbsent = cell.status === 'absent';
     const styles = {
       today: 'resident-record-detail-styles-today',
       present: 'resident-record-detail-styles-present',
       absent: 'resident-record-detail-styles-absent',
+      outofstation: 'resident-record-detail-styles-out-of-station',
     };
 
     return (
       <div
         key={cell.dateStr}
         aria-current={isToday ? 'date' : undefined}
-        aria-label={`${cell.dateStr}${cell.status ? ` ${cell.status}` : ''}`}
+        aria-label={`${cell.dateStr}${cell.status ? ` ${cell.status === 'outofstation' ? 'Out of Station' : cell.status}` : ''}`}
         className={`resident-record-detail-row ${styles[cell.status] || 'resident-record-detail-panel'}`}
       >
         <span>{cell.day}</span>
@@ -172,6 +176,9 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
           <div className="resident-record-detail-panel-4">
             <h1 className="resident-record-detail-resident-record-title">Resident Record</h1>
             <p className="resident-record-detail-text">{subscription.serviceType}</p>
+            <p className="resident-record-detail-provider-rating">
+              {visitorName || 'Visitor'} · ★ {ratingCount ? `${Number(averageRating).toFixed(1)} / 5 average` : 'No ratings yet'}
+            </p>
           </div>
           <div className="resident-record-detail-row-3">
             <button
@@ -235,6 +242,10 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
               <span className="resident-record-detail-label-2">{absentCount}</span>
               <span className="resident-record-detail-absent-label">Absent</span>
             </div>
+            <div className="resident-record-detail-column resident-record-detail-styles-out-of-station">
+              <strong>{oosCount}</strong>
+              <span>Out of Station</span>
+            </div>
 
           </div>
         </motion.div>
@@ -290,6 +301,10 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
               <div className="resident-record-detail-panel-11" />
               <span className="resident-record-detail-present-label-2">Absent</span>
             </div>
+            <div className="resident-record-detail-row-10">
+              <div className="resident-record-detail-panel-10 resident-record-detail-styles-out-of-station" />
+              <span className="resident-record-detail-present-label-2">Out of Station</span>
+            </div>
 
             <div className="resident-record-detail-row-10">
               <div className="resident-record-detail-panel-12" />
@@ -309,8 +324,8 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
 
           <div className="resident-record-detail-panel-13">
             <div className="resident-record-detail-row-11">
-              <span className="resident-record-detail-present-days-label">Present Days</span>
-              <span className="resident-record-detail-label-4">{presentCount}</span>
+              <span className="resident-record-detail-present-days-label">Billable Days</span>
+              <span className="resident-record-detail-label-4">{billableDays}</span>
             </div>
             <div className="resident-record-detail-row-12">
               <span className="resident-record-detail-present-days-label">Daily Rate</span>
@@ -323,7 +338,7 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
               <div className="resident-record-detail-row-13">
                 <div>
                   <p className="resident-record-detail-text-3">
-                    {presentCount} × {dailyRate > 0 ? `Rs. ${dailyRate.toLocaleString('en-PK')}` : 'Price not set'}
+                    {billableDays} × {dailyRate > 0 ? `Rs. ${dailyRate.toLocaleString('en-PK')}` : 'Price not set'}
                   </p>
                   <p className="resident-record-detail-total-payment-text">Total Payment</p>
                 </div>
@@ -335,7 +350,7 @@ export const ResidentRecordDetail = ({ subscription, onBack, onPaymentUpdated })
           </div>
         </motion.div>
 
-        {live && /* Child props go to SubscriptionPayments (src/global/components/SubscriptionPayments/SubscriptionPayments.jsx). */ <SubscriptionPayments key={subscription.id} subscriptionId={subscription.id} onUpdated={onPaymentUpdated} visitor />}
+        {live && /* Child props go to SubscriptionPayments (src/global/components/SubscriptionPayments/SubscriptionPayments.jsx). */ <SubscriptionPayments key={subscription.id} subscriptionId={subscription.id} providerUserId={providerUserId} onUpdated={onPaymentUpdated} visitor />}
 
         {/* Child props go to motion.div (motion/react). */}
         <motion.div

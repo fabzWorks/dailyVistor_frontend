@@ -59,16 +59,18 @@ export function subscriptionToUi(s) {
     startDate: String(any.startDate ?? '').slice(0, 10),
     schedule: s.schedule || 'Daily',
     status: status === 'PAUSED' ? 'Paused' : ['COMPLETED', 'CANCELLED'].includes(status) ? 'Completed' : 'Active',
-    cancellationRequestedAt: s.cancellationRequestedAt,
+    cancellationEffectiveAt: s.cancellationEffectiveAt,
     monthlyRate: Number(s.dailyRate || 0),
     visitorId: String(s.providerId),
     visitorName: s.providerName || 'Service Provider',
+    visitorRating: Number(s.providerRating ?? 0),
+    visitorRatingCount: Number(s.providerRatingCount ?? 0),
     visitTime: time12(s.visitTime || '07:00'),
     visitEndTime: time12(s.visitEndTime || '07:00'),
   };
 }
 export function alternateToResident(a) {
-  return { id: String(a.alternateId), linkedUserId: a.linkedUserId, name: a.name, phone: a.phone, address: a.address || '', location: a.locationNote || '' };
+  return { id: String(a.alternateId), linkedUserId: a.linkedUserId, name: a.name, phone: a.phone, address: a.address || '', location: a.locationNote || '', status: a.status, alternateType: a.alternateType };
 }
 export function alternateToProvider(a) {
   return {

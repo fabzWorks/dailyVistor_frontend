@@ -17,6 +17,7 @@ import {
   useReadNotifications,
 } from '@/global/components';
 import { ServiceDayResponse } from './ServiceDayResponse';
+import { SplitServiceResponse } from '@/global/components/SplitService/SplitServiceResponse';
 import { notificationEntries, notificationId } from '../../../lib/communityNotifications';
 import './VisitorNotifications.css';
 
@@ -39,8 +40,12 @@ export const VisitorNotifications = ({
   onAccept,
   onReject,
   databaseNotifications = [],
+  splitServices = [],
+  onReplyToSplit,
   serviceDayChanges = [],
   onReplyToDayChange,
+  lateVisitRequests = [],
+  onReplyToLateVisit,
   extraServiceRequests = [],
   onRespondExtraServiceRequest,
   onMarkDatabaseRead,
@@ -49,12 +54,19 @@ export const VisitorNotifications = ({
   useReadNotifications(databaseNotifications, onMarkDatabaseRead);
 
   const entries = useMemo(function buildNotificationList() {
-    const adjustments = serviceDayChanges.map((change) => ({
+    const adjustments = serviceDayChanges.filter((change) => change.status === 'PENDING').map((change) => ({
       kind: 'adjustment',
       key: `adjustment-${change.changeId}`,
       time: toTime(change.createdAt),
       id: change.changeId,
       data: change,
+    }));
+    const lateVisits = lateVisitRequests.map((visit) => ({
+      kind: 'late-visit',
+      key: `late-visit-${visit.oosId}`,
+      time: toTime(visit.createdAt),
+      id: visit.oosId,
+      data: visit,
     }));
     const extraServices = extraServiceRequests.map((request) => ({
       kind: 'extra-service',
@@ -65,14 +77,15 @@ export const VisitorNotifications = ({
     }));
     const list = [
       ...notificationEntries(
-        databaseNotifications.filter((item) => item.title !== 'Service Adjustment Request' && item.title !== 'Extra Service Request'),
+        databaseNotifications.filter((item) => !['Service Adjustment Request', 'Extra Service Request', 'Late Delivery Request'].includes(item.title)),
         alternateRequests, coverageNotifications, sentInvitations, adjustments,
       ),
       ...extraServices,
+      ...lateVisits,
       ...pendingRequests.map((r) => ({ kind: 'req', key: `req-${r.id}`, time: toTime(r.timestamp), id: notificationId(r.id), data: r })),
     ];
     return list.sort((a, b) => b.time - a.time || b.id - a.id);
-  }, [databaseNotifications, alternateRequests, coverageNotifications, sentInvitations, pendingRequests, serviceDayChanges, extraServiceRequests]);
+  }, [databaseNotifications, alternateRequests, coverageNotifications, sentInvitations, pendingRequests, serviceDayChanges, extraServiceRequests, lateVisitRequests]);
 
   return (
     // Child props go to NotificationLayout (src/global/components/NotificationLayout/NotificationLayout.jsx).
@@ -82,6 +95,19 @@ export const VisitorNotifications = ({
           {entries.map((entry) => {
             if (entry.kind === 'extra-service') {
               return <ExtraServiceRequestCard key={entry.key} request={entry.data} onRespond={onRespondExtraServiceRequest} />;
+            }
+            if (entry.kind === 'late-visit') {
+              const visit = entry.data;
+              return (
+                <motion.article key={entry.key} {...notificationMotion} className={notificationCardClass}>
+                  <p className="visitor-notifications-adjustment-request-text">{visit.serviceName} late delivery request</p>
+                  <p className="visitor-notifications-text">{visit.residentName} · {visit.serviceDate.slice(0, 10)}</p>
+                  <ServiceDayResponse change={{
+                    changeId: visit.oosId, status: 'PENDING', visitFrom: visit.lateVisitFrom,
+                    visitTo: visit.lateVisitTo, items: [],
+                  }} onReply={onReplyToLateVisit} />
+                </motion.article>
+              );
             }
             if (entry.kind === 'adjustment') {
               return (
@@ -98,7 +124,10 @@ export const VisitorNotifications = ({
             if (entry.kind === 'db') {
               // Child props go to DatabaseNotificationCard (src/global/components/NotificationLayout/NotificationLayout.jsx).
               return <DatabaseNotificationCard key={entry.key} {...notificationMotion} notification={entry.data}
-                time={entry.time} onDismiss={onDismissDatabaseNotification} />;
+                time={entry.time} onDismiss={onDismissDatabaseNotification}>
+                {entry.data.splitServiceId && <SplitServiceResponse notification={entry.data}
+                  split={splitServices.find((split) => split.splitServiceId === entry.data.splitServiceId)} onReply={onReplyToSplit} />}
+              </DatabaseNotificationCard>;
             }
 
             if (entry.kind === 'coverage') {
@@ -226,6 +255,7 @@ function ExtraServiceRequestCard({ request, onRespond }) {
       <p className="visitor-notifications-text">
         Delivery: {new Date(`${String(request.serviceDate).slice(0, 10)}T00:00:00`).toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric' })}
       </p>
+      {request.recipientName && <p className="visitor-notifications-text">Deliver extra milk to {request.recipientName} · {request.recipientAddress}</p>}
       <ul className="visitor-notifications-panel">
         {(request.items ?? []).map((item) => (
           <li key={`${item.productId}-${item.productName}`} className="visitor-notifications-text-2">

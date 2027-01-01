@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { deliveryDateKey } from '@/lib/deliveryTime';
 import { projectNow } from '@/lib/projectClock';
 import { acceptedChangesOn } from '@/lib/serviceDayChanges';
@@ -121,19 +121,23 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
     };
   }, [id, live, calYear, calMonth, subscriptionId]);
   const activityRecords = live ? liveRecords : MOCK_ATTENDANCE.filter((a) => a.subscriptionId === subscription.id);
+  const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-`;
+  const todayKey = deliveryDateKey(today);
 
   const recordMap = useMemo(() => {
     const map = {};
     activityRecords.forEach((r) => {
-      map[r.date] = r.status;
+      if (r.date.startsWith(monthPrefix) && r.date <= todayKey) map[r.date] = r.status;
     });
     return map;
-  }, [activityRecords]);
+  }, [activityRecords, monthPrefix, todayKey]);
 
-  const presentCount = activityRecords.filter((a) => a.status === 'Present' || a.status === 'Late').length;
-  const absentCount = activityRecords.filter((a) => a.status === 'Absent').length;
-  const oosCount = activityRecords.filter((a) => a.status === 'OutOfStation').length;
+  const statuses = Object.values(recordMap);
+  const presentCount = statuses.filter((status) => status === 'Present' || status === 'Late').length;
+  const absentCount = statuses.filter((status) => status === 'Absent').length;
+  const oosCount = statuses.filter((status) => status === 'OutOfStation').length;
   const dailyRate = live ? (billing?.dailyRate ?? 0) : 200;
+  const billableDays = live ? (billing?.presentDays ?? 0) : presentCount;
   const totalPayment = live ? (billing?.totalAmount ?? 0) : presentCount * dailyRate;
 
   const daysInMonth = getDaysInMonth(calYear, calMonth);
@@ -155,14 +159,14 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
     let status;
     if (cellDate > today) {
       status = 'future';
-    } else if (cellDate.toDateString() === today.toDateString()) {
-      status = 'today';
     } else if (rawStatus === 'Present' || rawStatus === 'Late') {
       status = 'present';
     } else if (rawStatus === 'Absent') {
       status = 'absent';
     } else if (rawStatus === 'OutOfStation') {
       status = 'outofstation';
+    } else if (dateStr === todayKey) {
+      status = 'today';
     } else {
       status = 'future';
     }
@@ -281,6 +285,7 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
             />
             <div className="service-detail-screen-panel-6">
               <h3 className="service-detail-screen-heading">{subscription.visitorName}</h3>
+              {subscription.visitorRatingCount > 0 && <p className="service-detail-screen-provider-rating">★ {subscription.visitorRating.toFixed(1)} / 5 average · {subscription.visitorRatingCount} ratings</p>}
               <div className="service-detail-screen-row-4">
                 {/* Child props go to Clock (lucide-react). */}
                 <Clock className="service-detail-screen-size-clock" />
@@ -483,8 +488,8 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
           <h3 className="service-detail-screen-calendar-month-estimate-heading">Calendar-month estimate</h3>
           <div className="service-detail-screen-panel-15">
             <div className="service-detail-screen-row-13">
-              <span className="service-detail-screen-present-days-label">Present Days</span>
-              <span className="service-detail-screen-label-6">{presentCount}</span>
+              <span className="service-detail-screen-present-days-label">Billable Days</span>
+              <span className="service-detail-screen-label-6">{billableDays}</span>
             </div>
             <div className="service-detail-screen-row-14">
               <span className="service-detail-screen-present-days-label">Daily Rate</span>
@@ -496,7 +501,7 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
               <div className="service-detail-screen-row-15">
                 <div>
                   <p className="service-detail-screen-text-8">
-                    {presentCount} Ã— {dailyRate > 0 ? `Rs. ${dailyRate.toLocaleString('en-PK')}` : 'Price not set'}
+                    {billableDays} × {dailyRate > 0 ? `Rs. ${dailyRate.toLocaleString('en-PK')}` : 'Price not set'}
                   </p>
                   <p className="service-detail-screen-total-payment-text">Total Payment</p>
                 </div>

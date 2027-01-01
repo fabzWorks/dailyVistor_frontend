@@ -20,7 +20,7 @@ function requestDeadline(date, visitTime) {
   return deadline;
 }
 
-export function ExtraServiceRequest({ subscription, date, residentId }) {
+export function ExtraServiceRequest({ subscription, date, residentId, nextDayMilk = false, neighbourId = null, onSent }) {
   const [open, setOpen] = useState(true);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -64,10 +64,12 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
   const currentRequest = requests.find((request) =>
     String(request.subscriptionId) === String(subscription.id)
     && String(request.serviceDate).slice(0, 10) === date
-    && request.status !== 'DECLINED');
+    && request.status !== 'DECLINED'
+    && Boolean(request.recipientName) === nextDayMilk);
 
   const products = useMemo(() => prices
     .filter((price) => Number(price.productId) > 0 && Number(price.price) >= 0 && String(price.productName ?? '').trim())
+    .filter((price) => !nextDayMilk || /milk/i.test(price.productName))
     .map((price) => ({
       id: String(price.productId),
       productId: Number(price.productId),
@@ -76,7 +78,7 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
       step: /^(l|kg)$/i.test(price.unit || '') ? 0.5 : 1,
       def: 1,
       price: Number(price.price),
-    })), [prices]);
+    })), [prices, nextDayMilk]);
   const selectedProducts = products.filter((product) => selectedIds.includes(product.id));
   const total = selectedProducts.reduce((sum, product) => sum + product.price * Number(quantities[product.id] ?? product.def), 0);
 
@@ -113,10 +115,11 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
     if (!selectedProducts.length || saving) return;
     setSaving(true);
     try {
-      const result = await axios.post('/extra-service-requests', {
+      const result = await axios.post(nextDayMilk ? '/extra-service-requests/next-day-milk' : '/extra-service-requests', {
         residentId: Number(residentId),
         subscriptionId: Number(subscription.id),
         serviceDate: date,
+        ...(nextDayMilk && { neighbourId }),
         items: selectedProducts.map((product) => ({
           productId: product.productId,
           quantity: Number(quantities[product.id] ?? product.def),
@@ -126,6 +129,7 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
       setSelectedIds([]);
       setQuantities({});
       toast.success('Extra service request visitor ko bhej di hai');
+      void onSent?.();
     } catch (error) {
       toast.error(error.message || 'Request send nahi hui');
     } finally {
@@ -133,7 +137,9 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
     }
   }
 
-  if (!canRequest && !currentRequest) return null;
+  if (!canRequest && !currentRequest) {
+    return nextDayMilk ? <p role="status">The request window has closed for {date}.</p> : null;
+  }
 
   return (
     <section className="extra-service-request-panel">
@@ -141,6 +147,7 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
         <>
           <h3 className="extra-service-request-heading">Extra service request</h3>
           <p className="extra-service-request-status">{currentRequest.status === 'ACCEPTED' ? 'Visitor ne request accept kar li.' : 'Visitor ke jawab ka intezar hai.'}</p>
+          {currentRequest.recipientName && <p>Deliver to {currentRequest.recipientName} · {currentRequest.recipientAddress}</p>}
           {(currentRequest.items ?? []).map((item) => (
             <article key={`${item.productId}-${item.productName}`} className="extra-service-request-product-card">
               <span className="extra-service-request-product-icon"><Package size={22} aria-hidden="true" /></span>
@@ -162,13 +169,13 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
         <p className="extra-service-request-status">Request window band ho chuki hai. Visitor ke jawab ka intezar hai.</p>
       ) : !open ? (
         <button type="button" className="extra-service-request-open" onClick={() => setOpen(true)}>
-          <Plus size={18} aria-hidden="true" /> Request extra service
+          <Plus size={18} aria-hidden="true" /> {nextDayMilk ? 'Request extra milk' : 'Request extra service'}
         </button>
       ) : (
         <form onSubmit={sendRequest}>
           <div className="extra-service-request-header">
             <div>
-              <h3 className="extra-service-request-heading">Edit Service · {date}</h3>
+              <h3 className="extra-service-request-heading">{nextDayMilk ? 'Extra milk' : 'Edit Service'} · {date}</h3>
               <p className="extra-service-request-status">Visitor se delivery se kam az kam 30 minutes pehle request karein.</p>
             </div>
             <button type="button" className="extra-service-request-cancel" aria-label="Close service editor" onClick={() => setOpen(false)}><X size={20} /></button>
@@ -216,7 +223,9 @@ export function ExtraServiceRequest({ subscription, date, residentId }) {
                 </button>
               </div>
             </>
-          ) : <p className="extra-service-request-status">Visitor ke product/price catalog mein koi product nahi mila. Visitor ko signup ya profile mein apne products aur prices add karne honge.</p>}
+          ) : <p className="extra-service-request-status">{nextDayMilk
+            ? 'Your visitor has no milk products available in their price catalog.'
+            : 'Visitor ke product/price catalog mein koi product nahi mila. Visitor ko signup ya profile mein apne products aur prices add karne honge.'}</p>}
         </form>
       )}
     </section>

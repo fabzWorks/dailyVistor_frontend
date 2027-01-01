@@ -6,6 +6,7 @@ const localHosts = ['localhost', '127.0.0.1', '[::1]'];
 
 const nextConfig = {
   reactStrictMode: true,
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   env: {
     NEXT_PUBLIC_PROJECT_CLOCK_ORIGIN: localHosts.includes(backendOrigin.hostname) ? backendOrigin.origin : '',
   },

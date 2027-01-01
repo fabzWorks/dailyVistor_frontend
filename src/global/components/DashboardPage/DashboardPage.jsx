@@ -26,7 +26,8 @@ function dayChangeRows(rows) {
 }
 
 function decisionsFromPeriods(periods) {
-  return periods.filter(period => period.subscriptionId && ['ACTIVE', 'PENDING'].includes(period.status)).flatMap(period => {
+  return periods.filter(period => period.subscriptionId && (['ACTIVE', 'PENDING'].includes(period.status)
+    || (period.action === 'LATE' && period.status === 'DECLINED'))).flatMap(period => {
     const days = [];
     const end = new Date(`${period.endDate}T00:00:00`);
     for (const day = new Date(`${period.startDate}T00:00:00`); day <= end; day.setDate(day.getDate() + 1)) {
@@ -34,7 +35,7 @@ function decisionsFromPeriods(periods) {
         ...period,
         decisionId: period.oosId,
         serviceDate: deliveryDateKey(day),
-        action: period.action === 'PAUSE' ? 'SKIP' : 'ALTERNATE',
+        action: period.action === 'PAUSE' ? 'SKIP' : period.action,
         coverageStatus: period.action === 'ALTERNATE' ? period.status === 'ACTIVE' ? 'ACCEPTED' : 'PENDING' : null
       });
     }
@@ -58,6 +59,7 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   const [subscriptions, setSubscriptions] = useState([]);
   const [deliveries, setDeliveries] = useState([]);
   const [serviceDayChanges, setServiceDayChanges] = useState([]);
+  const [lateVisits, setLateVisits] = useState([]);
   const [extraServiceRequests, setExtraServiceRequests] = useState([]);
   const [, refreshDeliveryPhases] = useState(0);
   const [alternateInvitations, setAlternateInvitations] = useState([]);
@@ -65,6 +67,7 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   const [dismissedCoverageKeys, setDismissedCoverageKeys] = useState(() => new Set());
   const [outOfStationDecisions, setOutOfStationDecisions] = useState([]);
   const [servicePauses, setServicePauses] = useState([]);
+  const [splitServices, setSplitServices] = useState([]);
 
   useEffect(() => {
     if (!user?.userId) return;
@@ -97,7 +100,7 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
   }, [user?.userId, user?.role]);
 
   const lastSeenNotification = useRef(null);
-  const reloadOrder = useRef({ started: 0, notifications: 0, deliveries: 0, serviceDayChanges: 0, extraServiceRequests: 0, outOfStation: 0, coverage: 0 });
+  const reloadOrder = useRef({ started: 0, notifications: 0, deliveries: 0, serviceDayChanges: 0, lateVisits: 0, splitServices: 0, extraServiceRequests: 0, outOfStation: 0, coverage: 0 });
 
   useEffect(() => {
     if (!deliveries.length) return;
@@ -135,8 +138,18 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
           user.role === 'RESIDENT'
             ? axios.get(`/extra-service-requests/resident/${user.userId}`)
             : pId ? axios.get(`/extra-service-requests/provider/${pId}`) : Promise.resolve([]),
+          axios.get(`/outofstation/late/user/${user.userId}`),
+          axios.get(`/split-service/user/${user.userId}`),
         ]);
-        const [n, a, o, inv, coverage, s, d, changes, extraRequests] = results;
+        const [n, a, o, inv, coverage, s, d, changes, extraRequests, late, splits] = results;
+        if (hasRecords(splits) && requestId > reloadOrder.current.splitServices) {
+          reloadOrder.current.splitServices = requestId;
+          setSplitServices(splits.value);
+        }
+        if (hasRecords(late) && requestId > reloadOrder.current.lateVisits) {
+          reloadOrder.current.lateVisits = requestId;
+          setLateVisits(late.value);
+        }
         if (hasRecords(coverage) && requestId > reloadOrder.current.coverage) {
           reloadOrder.current.coverage = requestId;
           setCoverageRequests(coverage.value);
@@ -269,8 +282,9 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
               subscriptionId: decision.subscriptionId,
               startDate: decision.serviceDate,
               endDate: decision.serviceDate,
-              action: decision.action === 'SKIP' ? 'PAUSE' : 'ALTERNATE',
-              alternateId: decision.alternateId
+              action: decision.action === 'SKIP' ? 'PAUSE' : decision.action,
+              alternateId: decision.alternateId,
+              lateTime: decision.lateTime,
             }
           });
           created.push(period.oosId);
@@ -292,6 +306,8 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
       if (!user) return;
       await axios.delete(`/outofstation/${id}`, { params: { userId: user.userId } });
       reloadOrder.current.outOfStation = reloadOrder.current.started;
+      reloadOrder.current.lateVisits = reloadOrder.current.started;
+      setLateVisits((visits) => visits.filter((visit) => visit.oosId !== id));
       setServicePauses((pauses) => pauses.filter((pause) => pause.oosId !== id));
       setOutOfStationDecisions((decisions) => decisions.filter((decision) => decision.oosId !== id));
       setOutOfStation((v) => v.filter((x) => x.oosId !== id));
@@ -434,6 +450,11 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     await reload();
   }, [serviceDayChanges, reload]);
 
+  const respondToLateVisit = useCallback(async (id, accept) => {
+    await axios.post(`/outofstation/late/${id}/respond`, { providerUserId: user.userId, accept });
+    await reload();
+  }, [user, reload]);
+
   const respondToExtraServiceRequest = useCallback(async (requestId, accept) => {
     if (!providerId) throw new Error('Visitor profile is still loading.');
     await axios.post(`/extra-service-requests/${requestId}/respond`, {
@@ -469,10 +490,26 @@ export function DashboardPage({ Screen, sessionUser: user, ...screenProps }) {
     alternates,
     outOfStation,
     outOfStationDecisions,
-    servicePauses,
+    splitServices,
+    respondToSplit: async (splitServiceId, accept) => {
+      await axios.post(`/split-service/${splitServiceId}/respond`, { userId: Number(user.userId), accept });
+      await reload();
+    },
+    servicePauses: [...servicePauses, ...lateVisits.filter((visit) => visit.status !== 'ACTIVE')
+      .map((visit) => ({ ...visit, action: 'LATE' }))],
     subscriptions,
     deliveries,
-    serviceDayChanges,
+    serviceDayChanges: [...serviceDayChanges, ...lateVisits.filter((visit) => visit.status === 'ACTIVE')
+      .map((visit) => ({
+        ...visit,
+        changeId: visit.oosId,
+        status: 'ACCEPTED',
+        visitFrom: visit.lateVisitFrom,
+        visitTo: visit.lateVisitTo,
+        items: [],
+      }))],
+    lateVisitRequests: lateVisits.filter((visit) => visit.canRespond),
+    respondToLateVisit,
     extraServiceRequests,
     sendDayChange,
     respondToDayChange,

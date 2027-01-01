@@ -113,6 +113,13 @@
   color: oklch(55.4% 0.046 257.417);
 }
 
+.visitor-schedule-rating-summary {
+  margin-top: 0.4rem;
+  color: #c78205;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
 .visitor-schedule-choose-what-happens-to-each-service-text {
   font-size: 0.75rem;
   line-height: var(--leading, calc(1 / 0.75));

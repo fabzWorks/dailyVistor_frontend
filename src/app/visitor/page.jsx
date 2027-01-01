@@ -7,8 +7,10 @@ import { ResidentRecordDetail } from './schedule/ResidentRecordDetail';
 import { VisitorMap } from './map/VisitorMap';
 import { VisitorNotifications } from './notification/VisitorNotifications';
 import { VisitorProfile } from './profile/VisitorProfile';
+import { useVisitorDeparture } from './profile/permannetcvisitor removed';
 import { VisitorActivity } from './activity/VisitorActivity';
 import { VisitorTasks } from './tasks/VisitorTasks';
+import { useSimpleAd } from './tasks/simple add';
 import { DashboardShell, DashboardPage } from '@/global/components';
 
 import { toast } from 'sonner';
@@ -34,6 +36,8 @@ export default function VisitorPage() {
 
 // Parent props come from DashboardPage (src/global/components/DashboardPage/DashboardPage.jsx).
 function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileChange, onUserChange, onLogout }) {
+  const accountRemoval = useVisitorDeparture(sessionUser?.userId, onLogout);
+  const simpleAd = useSimpleAd(sessionUser?.userId, Boolean(accountRemoval.departure?.noticeEndsAt));
   const [serviceRequests, setServiceRequests] = useState([]);
   const sendServiceRequest = useCallback((request) => {
     setServiceRequests((previous) => {
@@ -186,7 +190,8 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
 
   function renderScreen() {
     if (screen === 'tasks') {
-      return <VisitorTasks onBack={() => setActiveTab('home')} />;
+      return <VisitorTasks ad={simpleAd} userId={sessionUser?.userId} subscriptions={allSubscriptions}
+        onRefresh={community.reload} onBack={() => setActiveTab('home')} />;
     }
 
     if (screen === 'notifications') {
@@ -208,8 +213,12 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           onAccept={(id) => respondToRequest(id, true)}
           onReject={(id) => respondToRequest(id, false)}
           databaseNotifications={community.notifications}
+          splitServices={community.splitServices}
+          onReplyToSplit={community.respondToSplit}
           serviceDayChanges={community.serviceDayChanges}
           onReplyToDayChange={community.respondToDayChange}
+          lateVisitRequests={community.lateVisitRequests}
+          onReplyToLateVisit={community.respondToLateVisit}
           extraServiceRequests={community.extraServiceRequests}
           onRespondExtraServiceRequest={respondToExtraServiceRequest}
           onPaymentUpdated={community.reload}
@@ -222,7 +231,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
     switch (screen) {
       case 'schedule':
         if (scheduleClient) {
-          return narrow(/* Child props go to ResidentRecordDetail (src/app/visitor/schedule/ResidentRecordDetail.jsx). */ <ResidentRecordDetail subscription={scheduleClient} onBack={() => setScheduleClientId(null)} onPaymentUpdated={community.reload} />);
+          return narrow(/* Child props go to ResidentRecordDetail (src/app/visitor/schedule/ResidentRecordDetail.jsx). */ <ResidentRecordDetail subscription={scheduleClient} providerUserId={sessionUser?.userId} visitorName={sessionUser?.name} averageRating={profile?.provider?.rating} ratingCount={profile?.provider?.ratingCount} onBack={() => setScheduleClientId(null)} onPaymentUpdated={community.reload} />);
         }
         return (
           <>
@@ -232,11 +241,14 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
               onOosCalendarOpened={() => setOpenOosCalendar(false)}
               alternates={liveAlternates}
               outOfStation={outOfStation}
+              averageRating={profile?.provider?.rating ?? 0}
+              ratingCount={profile?.provider?.ratingCount ?? 0}
               onOosChange={setOutOfStation}
               subscriptions={allSubscriptions}
               serviceDayChanges={community.serviceDayChanges}
               extraServiceRequests={community.extraServiceRequests}
               servicePauses={community.servicePauses}
+              splitServices={community.splitServices}
               onViewClient={(subscription) => setScheduleClientId(subscription.id)}
               shifts={myShifts ?? visitorShifts}
               onAddAlternate={handleAddAlternate}
@@ -256,6 +268,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
             selectedId={navSubId}
             onSelect={setNavSubId}
             visitorName={sessionUser?.name || 'Service Provider'}
+            onNavigate={handleNavigate}
             onNear={handleNear}
             onArrived={handleArrivedDelivery}
           />
@@ -272,6 +285,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
             sessionUser={sessionUser}
             onUserChange={onUserChange}
             onLogout={onLogout}
+            accountRemoval={accountRemoval}
             openAddAlternate={openProfileAlternates}
             onOpenAddAlternateDone={() => setOpenProfileAlternates(false)}
             onDeleteAlternate={community.deleteAlternate}
@@ -288,6 +302,7 @@ function VisitorApp({ sessionUser, visitorShifts, community, profile, onProfileC
           // Child props go to VisitorHome (src/app/visitor/home/VisitorHome.jsx).
           <VisitorHome
             sessionUser={sessionUser}
+            ad={simpleAd}
             serviceName={serviceName}
             onOpenNotifications={() => setShowNotifications(true)}
             onLogout={onLogout}

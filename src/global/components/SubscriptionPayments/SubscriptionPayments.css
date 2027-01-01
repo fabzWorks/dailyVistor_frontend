@@ -69,3 +69,17 @@
 .subscription-payments-button:disabled {
   opacity: 60%;
 }
+
+.subscription-payments-coworker {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  text-align: left;
+}
+
+.subscription-payments-coworker select {
+  border: 1px solid #cbd5e1;
+  border-radius: var(--radius);
+  padding: 0.625rem 0.75rem;
+  background: #fff;
+}

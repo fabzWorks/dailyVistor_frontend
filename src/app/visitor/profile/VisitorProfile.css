@@ -334,6 +334,16 @@
   color: oklch(91% 0.096 180.426);
 }
 
+.visitor-profile-average-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  color: #f0ad1d;
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
 .visitor-profile-row-10 {
   margin-top: 0.5rem;
   display: flex;
@@ -842,3 +852,43 @@
 .visitor-profile-visitorprofile-bg {
   background-color: oklch(98.4% 0.014 180.72);
 }
+.visitor-removal-card {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.visitor-removal-card h2 {
+  font-weight: 700;
+}
+
+.visitor-removal-card p {
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.visitor-removal-action,
+.visitor-removal-field input,
+.visitor-removal-field select {
+  border: 1px solid #cbd5e1;
+  border-radius: 0.625rem;
+  background: #fff;
+  padding: 0.65rem 0.8rem;
+}
+
+.visitor-removal-danger {
+  border-color: #fecaca;
+  color: #b91c1c;
+  font-weight: 650;
+}
+
+.visitor-removal-action:disabled {
+  opacity: 0.55;
+}
+
+.visitor-removal-field {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.7rem;
+  text-align: left;
+}
+

@@ -85,10 +85,13 @@ export const VisitorSchedule = ({
   serviceDayChanges,
   extraServiceRequests,
   servicePauses,
+  splitServices,
   shifts = [],
   onAddAlternate,
   onSaveOutOfStation,
   onCancelOutOfStation,
+  averageRating = 0,
+  ratingCount = 0,
 }) => {
   const allSubs = subscriptions ?? MOCK_SUBSCRIPTIONS;
   const myClients = allSubs.filter((s) => s.status === 'Active');
@@ -429,6 +432,7 @@ export const VisitorSchedule = ({
       <div>
         <h1 className="visitor-schedule-my-schedule-title">My Schedule</h1>
         <p className="visitor-schedule-no-services-scheduled-for-this-day-text">Out of station and your week · build 2026-11-23</p>
+        <p className="visitor-schedule-rating-summary">★ {ratingCount ? `${Number(averageRating).toFixed(1)} / 5 average · ${ratingCount} resident ratings` : 'No resident ratings yet'}</p>
       </div>
 
       {outOfStation.active ? (
@@ -506,6 +510,7 @@ export const VisitorSchedule = ({
         serviceDayChanges={serviceDayChanges}
         extraServiceRequests={extraServiceRequests}
         servicePauses={servicePauses}
+        splitServices={splitServices}
         viewer="provider"
         subscriptions={allSubs}
         assignments={assignments}

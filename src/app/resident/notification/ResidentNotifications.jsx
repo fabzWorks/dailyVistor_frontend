@@ -13,10 +13,13 @@ import {
   notificationMotion,
   useReadNotifications,
 } from '@/global/components';
+import { SplitServiceResponse } from '@/global/components/SplitService/SplitServiceResponse';
 import { notificationEntries } from '@/lib/communityNotifications';
 import { toast } from 'sonner';
 import { time12 } from '@/lib/deliveryTime';
 import { DeliveryInstruction } from '../home/DeliveryInstruction';
+import { RecommendationNotificationCard } from './RecommendationNotificationCard';
+import { VisitorAdvertisementCard } from '../home/NewVisitorBanner';
 import './ResidentNotifications.css';
 
 const FIRST_SEEN_KEY = 'sv_notif_first_seen_v1';
@@ -73,8 +76,13 @@ export const ResidentNotifications = ({
   onRejectAlternate,
   onBack,
   databaseNotifications = [],
+  splitServices = [],
+  onReplyToSplit,
   onMarkDatabaseRead,
   onDismissDatabaseNotification,
+  residentUserId,
+  onAcceptRecommendation,
+  onSelectAdvertisedProvider,
 }) => {
   useReadNotifications(databaseNotifications, onMarkDatabaseRead);
 
@@ -100,6 +108,27 @@ export const ResidentNotifications = ({
         <AnimatePresence initial={false}>
           {entries.map((entry, index) => {
             if (entry.kind === 'db') {
+              if (['SIMPLE_AD', 'TOP_RATED_VISITOR'].includes(entry.data.type)) {
+                return (
+                  <motion.div key={entry.key} {...notificationMotion}>
+                    <VisitorAdvertisementCard announcement={entry.data} userId={residentUserId}
+                      onSelectProvider={onSelectAdvertisedProvider} onDismiss={onDismissDatabaseNotification} />
+                  </motion.div>
+                );
+              }
+              if (entry.data.type === 'RECOMMENDATION') {
+                return (
+                  <RecommendationNotificationCard
+                    key={entry.key}
+                    {...notificationMotion}
+                    notification={entry.data}
+                    residentUserId={residentUserId}
+                    time={entry.time}
+                    onAccept={onAcceptRecommendation}
+                    onDismiss={onDismissDatabaseNotification}
+                  />
+                );
+              }
               return (
                 // Child props go to DatabaseNotificationCard (src/global/components/NotificationLayout/NotificationLayout.jsx).
                 <DatabaseNotificationCard
@@ -108,7 +137,10 @@ export const ResidentNotifications = ({
                   notification={entry.data}
                   time={entry.time}
                   onDismiss={onDismissDatabaseNotification}
-                />
+                >
+                  {entry.data.splitServiceId && <SplitServiceResponse notification={entry.data}
+                    split={splitServices.find((split) => split.splitServiceId === entry.data.splitServiceId)} onReply={onReplyToSplit} />}
+                </DatabaseNotificationCard>
               );
             }
 

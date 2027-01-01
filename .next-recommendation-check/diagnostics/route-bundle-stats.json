@@ -1,0 +1,83 @@
+[
+  {
+    "route": "/resident",
+    "firstLoadUncompressedJsBytes": 1037545,
+    "firstLoadChunkPaths": [
+      ".next-recommendation-check\\static\\chunks\\2r2kx_crqbomz.js",
+      ".next-recommendation-check\\static\\chunks\\3dz97osxyeb7n.js",
+      ".next-recommendation-check\\static\\chunks\\2097sf_3skt8c.js",
+      ".next-recommendation-check\\static\\chunks\\1e_hs6pkxyl-5.js",
+      ".next-recommendation-check\\static\\chunks\\2bsmy76g66sq1.js",
+      ".next-recommendation-check\\static\\chunks\\0n3vw7ejvic0l.js",
+      ".next-recommendation-check\\static\\chunks\\0k1fuxoxr4jm4.js",
+      ".next-recommendation-check\\static\\chunks\\2rv5jvl35qh22.js",
+      ".next-recommendation-check\\static\\chunks\\39_j1bdzreq0m.js",
+      ".next-recommendation-check\\static\\chunks\\1r4tpu9kyu516.js",
+      ".next-recommendation-check\\static\\chunks\\turbopack-2u1d16houkiyo.js"
+    ]
+  },
+  {
+    "route": "/visitor",
+    "firstLoadUncompressedJsBytes": 999468,
+    "firstLoadChunkPaths": [
+      ".next-recommendation-check\\static\\chunks\\2r2kx_crqbomz.js",
+      ".next-recommendation-check\\static\\chunks\\3dz97osxyeb7n.js",
+      ".next-recommendation-check\\static\\chunks\\2097sf_3skt8c.js",
+      ".next-recommendation-check\\static\\chunks\\1e_hs6pkxyl-5.js",
+      ".next-recommendation-check\\static\\chunks\\1souplxo06p4h.js",
+      ".next-recommendation-check\\static\\chunks\\08cmdg4vhnwnh.js",
+      ".next-recommendation-check\\static\\chunks\\0k1fuxoxr4jm4.js",
+      ".next-recommendation-check\\static\\chunks\\2rv5jvl35qh22.js",
+      ".next-recommendation-check\\static\\chunks\\39_j1bdzreq0m.js",
+      ".next-recommendation-check\\static\\chunks\\1r4tpu9kyu516.js",
+      ".next-recommendation-check\\static\\chunks\\turbopack-2u1d16houkiyo.js"
+    ]
+  },
+  {
+    "route": "/",
+    "firstLoadUncompressedJsBytes": 931805,
+    "firstLoadChunkPaths": [
+      ".next-recommendation-check\\static\\chunks\\2r2kx_crqbomz.js",
+      ".next-recommendation-check\\static\\chunks\\3dz97osxyeb7n.js",
+      ".next-recommendation-check\\static\\chunks\\2097sf_3skt8c.js",
+      ".next-recommendation-check\\static\\chunks\\1e_hs6pkxyl-5.js",
+      ".next-recommendation-check\\static\\chunks\\1onj9_itm4aka.js",
+      ".next-recommendation-check\\static\\chunks\\0k1fuxoxr4jm4.js",
+      ".next-recommendation-check\\static\\chunks\\2rv5jvl35qh22.js",
+      ".next-recommendation-check\\static\\chunks\\39_j1bdzreq0m.js",
+      ".next-recommendation-check\\static\\chunks\\1r4tpu9kyu516.js",
+      ".next-recommendation-check\\static\\chunks\\turbopack-2u1d16houkiyo.js"
+    ]
+  },
+  {
+    "route": "/test",
+    "firstLoadUncompressedJsBytes": 906473,
+    "firstLoadChunkPaths": [
+      ".next-recommendation-check\\static\\chunks\\2r2kx_crqbomz.js",
+      ".next-recommendation-check\\static\\chunks\\3dz97osxyeb7n.js",
+      ".next-recommendation-check\\static\\chunks\\2097sf_3skt8c.js",
+      ".next-recommendation-check\\static\\chunks\\1e_hs6pkxyl-5.js",
+      ".next-recommendation-check\\static\\chunks\\0cd1fycwujykx.js",
+      ".next-recommendation-check\\static\\chunks\\0k1fuxoxr4jm4.js",
+      ".next-recommendation-check\\static\\chunks\\2rv5jvl35qh22.js",
+      ".next-recommendation-check\\static\\chunks\\39_j1bdzreq0m.js",
+      ".next-recommendation-check\\static\\chunks\\1r4tpu9kyu516.js",
+      ".next-recommendation-check\\static\\chunks\\turbopack-2u1d16houkiyo.js"
+    ]
+  },
+  {
+    "route": "/_not-found",
+    "firstLoadUncompressedJsBytes": 905016,
+    "firstLoadChunkPaths": [
+      ".next-recommendation-check\\static\\chunks\\2r2kx_crqbomz.js",
+      ".next-recommendation-check\\static\\chunks\\3dz97osxyeb7n.js",
+      ".next-recommendation-check\\static\\chunks\\2097sf_3skt8c.js",
+      ".next-recommendation-check\\static\\chunks\\1e_hs6pkxyl-5.js",
+      ".next-recommendation-check\\static\\chunks\\0k1fuxoxr4jm4.js",
+      ".next-recommendation-check\\static\\chunks\\2rv5jvl35qh22.js",
+      ".next-recommendation-check\\static\\chunks\\39_j1bdzreq0m.js",
+      ".next-recommendation-check\\static\\chunks\\1r4tpu9kyu516.js",
+      ".next-recommendation-check\\static\\chunks\\turbopack-2u1d16houkiyo.js"
+    ]
+  }
+]

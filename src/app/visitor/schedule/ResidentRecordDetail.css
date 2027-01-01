@@ -109,6 +109,13 @@
   color: oklch(93% 0.034 272.788);
 }
 
+.resident-record-detail-provider-rating {
+  margin-top: 0.25rem;
+  color: #c78205;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .resident-record-detail-row-3 {
   display: flex;
   gap: 0.5rem;
@@ -245,7 +252,7 @@
 
 .resident-record-detail-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
@@ -568,4 +575,9 @@
   background-color: oklch(93.6% 0.032 17.717);
   font-weight: 600;
   color: oklch(44.4% 0.177 26.899);
+}
+
+.resident-record-detail-styles-out-of-station {
+  background-color: #ede9fe;
+  color: #5b21b6;
 }

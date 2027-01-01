@@ -36,7 +36,13 @@ export function RecommendVisitor({ residentId, neighbours = [], onClose }) {
         message: message.trim() || null,
       });
       toast.success('Visitor ki recommendation neighbour ko bhej di.');
-      onClose();
+      if (onClose) {
+        onClose();
+      } else {
+        setRecipientId('');
+        setProviderId('');
+        setMessage('');
+      }
     } catch (error) {
       toast.error(error.message || 'Recommendation send nahi hui.');
     } finally {
@@ -44,15 +50,15 @@ export function RecommendVisitor({ residentId, neighbours = [], onClose }) {
     }
   }
 
-  return (
-    <div className="recommend-visitor-overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !sending && onClose()}>
-      <section className="recommend-visitor-dialog" role="dialog" aria-modal="true" aria-labelledby="recommend-visitor-title">
+  const content = (
+      <section className={onClose ? 'recommend-visitor-dialog' : 'recommend-visitor-inline'}
+        role={onClose ? 'dialog' : undefined} aria-modal={onClose ? true : undefined} aria-labelledby="recommend-visitor-title">
         <header className="recommend-visitor-header">
           <div>
             <h2 id="recommend-visitor-title">Recommend a visitor</h2>
             <p>Apne neighbour ko achi rating wala service visitor suggest karein.</p>
           </div>
-          <button type="button" onClick={onClose} disabled={sending} aria-label="Close recommendation"><X size={20} /></button>
+          {onClose && <button type="button" onClick={onClose} disabled={sending} aria-label="Close recommendation"><X size={20} /></button>}
         </header>
         <form onSubmit={submit}>
           <label className="recommend-visitor-field">
@@ -87,6 +93,11 @@ export function RecommendVisitor({ residentId, neighbours = [], onClose }) {
           </button>
         </form>
       </section>
-    </div>
   );
+
+  return onClose ? (
+    <div className="recommend-visitor-overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && !sending && onClose()}>
+      {content}
+    </div>
+  ) : content;
 }

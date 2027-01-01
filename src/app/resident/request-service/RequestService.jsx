@@ -1,7 +1,9 @@
 import { projectDateKey } from '@/lib/projectClock';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import axios from '@/lib/axios';
+import { requestId } from '@/lib/requestId';
+import { expandDays } from '@/lib/communityMappers';
 import { ArrowLeft, Calendar, Clock, Plus, X, Minus, CheckCircle2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Button } from '@/global/components';
@@ -17,20 +19,27 @@ import {
 import { ProviderPicker, providerCards } from './ProviderList';
 import './RequestService.css';
 
+const bookableAdTypes = ['SIMPLE_AD', 'TOP_RATED_VISITOR'];
+
 // Parent props come from ResidentApp (src/app/resident/page.jsx).
-export function RequestService({ initialService, onClose, sessionUser }) {
-  const [step, setStep] = useState('details');
-  const [selectedVisitor, setSelectedVisitor] = useState(null);
+export function RequestService({ initialService, onClose, onRequestSent, sessionUser, recommendedVisitor = null }) {
+  const recommendationSeed = recommendedVisitor ? makeRecommendedBooking(recommendedVisitor) : null;
+  const advertisedBooking = bookableAdTypes.includes(recommendedVisitor?.advertisementType);
+  const [step, setStep] = useState(recommendationSeed ? 'summary' : 'details');
+  const [selectedVisitor, setSelectedVisitor] = useState(recommendationSeed?.provider.id ?? null);
 
   const initialOption = SERVICE_OPTIONS.find((option) => option.label === initialService);
-  const [service, setService] = useState(initialOption?.id || '');
-  const [pickedStartDate, setStartDate] = useState(null);
+  const [service, setService] = useState(recommendationSeed?.service || initialOption?.id || '');
+  const [pickedStartDate, setStartDate] = useState(recommendationSeed?.formSnapshot.startDate ?? null);
   const startDate = pickedStartDate ?? projectDateKey();
-  const [groups, setGroups] = useState(() => [newGroup()]);
-  const [notes, setNotes] = useState('');
-  const [formSnapshot, setFormSnapshot] = useState(null);
-  const [matchedVisitors, setMatchedVisitors] = useState([]);
+  const [groups, setGroups] = useState(() => recommendationSeed?.formSnapshot.groups ?? [newGroup()]);
+  const [notes, setNotes] = useState(recommendationSeed?.formSnapshot.notes ?? '');
+  const [formSnapshot, setFormSnapshot] = useState(recommendationSeed?.formSnapshot ?? null);
+  const [matchedVisitors, setMatchedVisitors] = useState(() => recommendationSeed ? [recommendationSeed.provider] : []);
+  const [providerFilters, setProviderFilters] = useState([]);
   const [searchingProviders, setSearchingProviders] = useState(false);
+  const searchAttempt = useRef(null);
+  const searchInProgress = useRef(false);
   const [sendingRequest, setSendingRequest] = useState(false);
 
   useEffect(() => {
@@ -45,6 +54,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
   const addGroup = () => setGroups((prev) => [...prev, newGroup()]);
 
   async function findMatchingProviders() {
+    if (searchInProgress.current) return;
     const error = bookingError(service, groups);
     if (error) {
       toast.error(error);
@@ -55,36 +65,36 @@ export function RequestService({ initialService, onClose, sessionUser }) {
       toast.error('Please login again. Resident session is missing.');
       return;
     }
+    searchInProgress.current = true;
     setSearchingProviders(true);
     try {
       const deliveryGroups = requestGroups(service, groups);
       const serviceType = serviceLabel(service);
-      const matchesByGroup = await Promise.all(deliveryGroups.map(async (group) => {
-        const { providers } = await axios.post('/serviceprovider/find-provider', {
-          residentId: sessionUser.userId,
-          startDate,
-          serviceType,
+      const search = {
+        residentId: sessionUser.userId,
+        startDate,
+        serviceType,
+        providerId: recommendedVisitor?.isReplacement || advertisedBooking ? Number(recommendedVisitor.providerId) : null,
+        groups: deliveryGroups.map((group) => ({
           selectedDays: group.days,
           fromTime: group.from,
           toTime: group.to,
           selectedProducts: group.items.map((item) => item.productName),
-        });
-        return new Map(providers.map((provider) => [provider.providerId, provider]));
-      }));
-      const firstGroup = matchesByGroup[0];
-      const matchingProviders = [...(firstGroup?.values() ?? [])].filter((provider) =>
-        matchesByGroup.every((group) => group.has(provider.providerId)));
-      const result = await Promise.all(matchingProviders.map(async (provider) => ({
-        ...provider,
-        priceList: await axios.get(`/catalog/providers/${provider.providerId}/prices`),
-      })));
-      const mapped = providerCards(result, deliveryGroups, serviceType);
+        })),
+      };
+      const key = JSON.stringify(search);
+      if (searchAttempt.current?.key !== key) searchAttempt.current = { key, id: requestId() };
+      const { providers } = await axios.post('/serviceprovider/booking-search', { ...search, searchId: searchAttempt.current.id });
+      const mapped = providerCards(providers, deliveryGroups, serviceType, startDate);
+      searchAttempt.current = null;
       setMatchedVisitors(mapped);
+      setSelectedVisitor((current) => mapped.some((provider) => provider.id === current) ? current : null);
       if (!mapped.length) toast.info('No nearby provider has availability during the requested hours on each selected day and offers the selected products.');
       setStep('visitors');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not find providers');
     } finally {
+      searchInProgress.current = false;
       setSearchingProviders(false);
     }
   }
@@ -115,9 +125,13 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         fromTime: bookingGroups.map((group) => group.from).sort()[0],
         toTime: bookingGroups.map((group) => group.to).sort().at(-1),
         notes: details,
+        recommendationId: recommendedVisitor?.serviceStartOn ? recommendedVisitor.recommendationId : undefined,
+        advertisementNotificationId: advertisedBooking
+          ? recommendedVisitor.advertisementNotificationId : undefined,
       });
       toast.success(saved?.message || 'Service request saved to database');
       setStep('confirm');
+      if (onRequestSent) void Promise.resolve().then(onRequestSent).catch(() => {});
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not save service request');
     } finally {
@@ -135,6 +149,7 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         selectedProvider={selectedProvider}
         formSnapshot={formSnapshot}
         setStep={setStep}
+        backStep={recommendedVisitor ? 'details' : 'visitors'}
         onConfirm={sendBooking}
         sendingRequest={sendingRequest}
       />
@@ -147,6 +162,8 @@ export function RequestService({ initialService, onClose, sessionUser }) {
         searchingProviders={searchingProviders}
         selectedVisitor={selectedVisitor}
         setSelectedVisitor={setSelectedVisitor}
+        filters={providerFilters}
+        setFilters={setProviderFilters}
         setStep={setStep}
       />
     );
@@ -631,3 +648,68 @@ const newGroup = () => ({
   papers: [],
   garbageKg: 1,
 });
+
+function makeRecommendedBooking(recommendation) {
+  const advertisedBooking = bookableAdTypes.includes(recommendation.advertisementType);
+  const serviceName = String(recommendation.serviceName ?? '').toLowerCase();
+  const service = serviceName.includes('milk') ? 'milkman'
+    : serviceName.includes('newspaper') ? 'newspaper'
+      : serviceName.includes('garbage') || serviceName.includes('waste') ? 'garbage' : '';
+  if (!service) return null;
+
+  const prices = (recommendation.priceList ?? []).map((item) => ({
+    productName: String(item.productName ?? ''),
+    unit: String(item.unit ?? ''),
+    price: Number(item.price ?? 0),
+  }));
+  const matching = (catalog) => catalog.filter((item) => prices.some((price) => price.productName.toLowerCase() === item.db.toLowerCase()));
+  const catalog = service === 'milkman' ? MILK_PRODUCTS : service === 'newspaper' ? NEWSPAPERS : [];
+  const products = matching(catalog);
+  const product = products[0] ?? (recommendation.isReplacement ? catalog[0] : undefined);
+  if (service !== 'garbage' && !product) return null;
+
+  const shift = recommendation.isReplacement || advertisedBooking ? recommendation.serviceSchedule?.find((item) =>
+    expandDays(item.days).length && item.startTime && item.endTime) : null;
+
+  const group = {
+    ...newGroup(),
+    days: shift ? expandDays(shift.days) : [...WEEKDAYS],
+    from: shift ? String(shift.startTime).slice(0, 5) : '06:00',
+    to: shift ? String(shift.endTime).slice(0, 5) : '07:00',
+    milkProducts: service === 'milkman' ? [product.id] : [],
+    productQtys: service === 'milkman' ? { [product.id]: product.def } : {},
+    papers: service === 'newspaper' ? [product.id] : [],
+    garbageProductName: advertisedBooking && service === 'garbage'
+      ? (prices.find((price) => price.productName === 'Garbage Collection') ?? prices[0])?.productName
+      : undefined,
+  };
+  const today = projectDateKey();
+  const earliestStart = recommendation.serviceStartOn?.slice(0, 10);
+  const startDate = earliestStart && earliestStart > today ? earliestStart : today;
+  const formSnapshot = { service, startDate, groups: [group], notes: '' };
+  const selectedItems = requestGroups(service, [group]).flatMap((entry) => entry.items);
+  const estimatedMonthly = selectedItems.reduce((total, item) => {
+    const price = prices.find((row) => row.productName.toLowerCase() === item.productName.toLowerCase());
+    return total + Number(price?.price ?? 0) * item.quantity * group.days.length * (52 / 12);
+  }, 0);
+  const area = [recommendation.area, recommendation.city].filter(Boolean).join(', ');
+
+  return {
+    service,
+    formSnapshot,
+    provider: {
+      id: String(recommendation.providerId),
+      name: String(recommendation.providerName ?? 'Recommended visitor'),
+      profession: String(recommendation.serviceName),
+      rating: Number(recommendation.rating ?? 0),
+      ratingCount: Number(recommendation.ratingCount ?? 0),
+      distance: advertisedBooking && recommendation.distanceKm != null ? `${Number(recommendation.distanceKm).toFixed(2)} km` : 'Neighbour recommended',
+      recommendationLabel: recommendation.isReplacement ? 'Recommended by your previous provider'
+        : advertisedBooking && recommendation.distanceKm == null ? 'Local visitor advertisement' : undefined,
+      available: true,
+      area,
+      estimatedMonthly,
+      priceList: prices,
+    },
+  };
+}

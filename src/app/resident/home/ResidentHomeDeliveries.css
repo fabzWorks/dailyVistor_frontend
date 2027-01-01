@@ -1863,3 +1863,16 @@
   background: #fff;
   cursor: pointer;
 }
+.resident-delivery-card-rating {
+  margin-top: 0.15rem;
+  color: #c78205;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.service-detail-screen-provider-rating {
+  margin-top: 0.2rem;
+  color: #c78205;
+  font-size: 0.78rem;
+  font-weight: 700;
+}

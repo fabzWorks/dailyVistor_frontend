@@ -22,7 +22,8 @@ export const toUiStatus = (raw) => {
   if (s === 'PRESENT' || s === 'COMPLETED') return 'Present';
   if (s === 'LATE') return 'Late';
   if (s === 'OUTOFSTATION') return 'OutOfStation';
-  return 'Absent';
+  if (s === 'ABSENT' || s === 'DELAYED') return 'Absent';
+  return 'Pending';
 };
 
 export function productPriceChanges(catalog, prices, products) {

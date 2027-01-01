@@ -14,8 +14,8 @@ export function orderTodayDeliveries(deliveries, position, now) {
     phase: deliveryPhase(delivery, now),
     distanceM: deliveryDistanceM(delivery, position),
   })).sort((a, b) =>
-    (PRIORITY[a.phase] ?? 3) - (PRIORITY[b.phase] ?? 3) ||
     (a.distanceM ?? Number.MAX_VALUE) - (b.distanceM ?? Number.MAX_VALUE) ||
+    (PRIORITY[a.phase] ?? 3) - (PRIORITY[b.phase] ?? 3) ||
     minutesOf(a.delivery.visitTime) - minutesOf(b.delivery.visitTime),
   );
 }

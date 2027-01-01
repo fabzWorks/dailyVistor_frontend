@@ -61,7 +61,21 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     try { return typeof window !== 'undefined' && window.localStorage.getItem('resident-specific-rating-applied') === '1'; }
     catch { return false; }
   });
+  const [advertisement, setAdvertisement] = useState(() => {
+    try {
+      if (typeof window === 'undefined') return null;
+      const saved = window.localStorage.getItem('resident-addrating-applied');
+      return saved === '1' ? {} : JSON.parse(saved);
+    } catch {
+      return null;
+    }
+  });
+  const [recommendationApplied, setRecommendationApplied] = useState(() => {
+    try { return typeof window !== 'undefined' && window.localStorage.getItem('resident-recommendation-applied') === '1'; }
+    catch { return false; }
+  });
   const [selectedServiceType, setSelectedServiceType] = useState(null);
+  const [recommendedVisitor, setRecommendedVisitor] = useState(null);
   const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
   const [openProfileAlternates, setOpenProfileAlternates] = useState(false);
   const [residentOos, setResidentOos] = useState({ active: false, selectedDates: [], serviceDecisions: [] });
@@ -117,24 +131,76 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     setRatingDelivery(delivery);
   }
 
-  function applySpecificRating() {
-    try { window.localStorage.setItem('resident-specific-rating-applied', '1'); } catch {}
-    setSpecificRatingApplied(true);
-    setActiveTab('home');
-    toast.success('Specific Rating apply ho gaya.');
+  function applySpecificRating(enabled) {
+    try {
+      if (enabled) window.localStorage.setItem('resident-specific-rating-applied', '1');
+      else window.localStorage.removeItem('resident-specific-rating-applied');
+    } catch {}
+    setSpecificRatingApplied(enabled);
+    if (enabled) {
+      toast.success('Specific Rating apply ho gaya.');
+    } else {
+      toast.success('Specific Rating band ho gaya.');
+    }
+  }
+
+  function applyAddrating(enabled, result) {
+    const next = enabled ? result ?? {} : null;
+    try {
+      if (enabled) window.localStorage.setItem('resident-addrating-applied', JSON.stringify(next));
+      else window.localStorage.removeItem('resident-addrating-applied');
+    } catch {}
+    setAdvertisement(next);
+  }
+
+  function toggleRecommendation(enabled) {
+    try {
+      if (enabled) window.localStorage.setItem('resident-recommendation-applied', '1');
+      else window.localStorage.removeItem('resident-recommendation-applied');
+    } catch {}
+    setRecommendationApplied(enabled);
+    if (enabled) {
+      toast.success('Neighbour Recommendation apply ho gaya.');
+    } else {
+      toast.success('Neighbour Recommendation band ho gaya.');
+    }
   }
 
 
   function startRequest(serviceType) {
     setShowNotifications(false);
     setSelectedSubscriptionId(null);
+    setRecommendedVisitor(null);
     if (serviceType) setSelectedServiceType(serviceType);
+    setShowRequestFlow(true);
+  }
+
+  async function acceptRecommendation(details, notification) {
+    setShowNotifications(false);
+    setSelectedSubscriptionId(null);
+    setSelectedServiceType(details.serviceName);
+    setRecommendedVisitor({ ...details, notificationId: notification.notificationId });
+    setShowRequestFlow(true);
+    if (details.isReplacement) return;
+    try {
+      await community.dismiss(Number(notification.notificationId));
+    } catch {
+      // Booking can continue if deleting the already-opened notification fails.
+    }
+  }
+
+  function openAdvertisedBooking(details, notification) {
+    setShowNotifications(false);
+    setSelectedSubscriptionId(null);
+    setSelectedServiceType(details.serviceName);
+    setRecommendedVisitor({ ...details, advertisementNotificationId: notification.notificationId });
     setShowRequestFlow(true);
   }
 
   const closeRequest = useCallback(() => {
     setShowRequestFlow(false);
     setSelectedServiceType(null);
+    setRecommendedVisitor(null);
   }, []);
 
   function openAddAlternate() {
@@ -154,6 +220,10 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
   const homeProps = {
     sessionUser,
     profile,
+    recommendationApplied,
+    announcements: community.notifications,
+    onSelectAdvertisedProvider: openAdvertisedBooking,
+    onDismissAnnouncement: community.dismiss,
     onRequestService: startRequest,
     onViewSubscription: viewSubscription,
     outOfStation: residentOos,
@@ -165,6 +235,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     deliveries: community.deliveries,
     onSaveNote: community.saveNote,
     serviceDayChanges: community.serviceDayChanges,
+    servicePauses: community.servicePauses,
     onDeliveryAction: community.updateDelivery,
     onOpenRating: specificRatingApplied ? openRating : undefined,
   };
@@ -191,8 +262,13 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
           onAcceptAlternate={(id) => respondToAlternate(id, true)}
           onRejectAlternate={(id) => respondToAlternate(id, false)}
           databaseNotifications={community.notifications}
+          splitServices={community.splitServices}
+          onReplyToSplit={community.respondToSplit}
           onMarkDatabaseRead={(id) => void community.markRead(id)}
           onDismissDatabaseNotification={(id) => void community.dismiss(id)}
+          residentUserId={Number(sessionUser?.userId)}
+          onAcceptRecommendation={acceptRecommendation}
+          onSelectAdvertisedProvider={openAdvertisedBooking}
           onBack={() => setShowNotifications(false)}
         />
       );
@@ -226,6 +302,14 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
       return <ResidentTasks
         specificRatingApplied={specificRatingApplied}
         onApplySpecificRating={applySpecificRating}
+        advertisement={advertisement}
+        onApplyAddrating={applyAddrating}
+        recommendationApplied={recommendationApplied}
+        onToggleRecommendation={toggleRecommendation}
+        residentId={sessionUser?.userId}
+        neighbours={liveNeighbours}
+        subscriptions={liveSubscriptions}
+        onRefresh={community.reload}
         onBack={() => setActiveTab('home')}
       />;
     }
@@ -235,6 +319,10 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
           // Child props go to RequestService (src/app/resident/request-service/RequestService.jsx).
         <RequestService
           initialService={selectedServiceType}
+          recommendedVisitor={recommendedVisitor}
+          onRequestSent={recommendedVisitor?.isReplacement || recommendedVisitor?.advertisementNotificationId
+            ? () => community.dismiss(Number(recommendedVisitor.advertisementNotificationId ?? recommendedVisitor.notificationId))
+            : undefined}
           sessionUser={sessionUser}
           onClose={closeRequest}
         />
@@ -256,6 +344,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
             serviceDayChanges={community.serviceDayChanges}
             extraServiceRequests={community.extraServiceRequests}
             servicePauses={community.servicePauses}
+            splitServices={community.splitServices}
             providerReplacements={community.providerReplacements}
             assignments={community.assignedCoverage}
           />

@@ -23,9 +23,11 @@ axios.interceptors.response.use(
     if (Axios.isCancel(error)) throw error;
     const { status, data } = error.response ?? {};
     const validation = data?.errors && Object.values(data.errors).flat()[0];
-    const fallback = !status || status >= 500
-      ? 'Could not connect to the application backend. Check that ASP.NET and MySQL are running.'
-      : `Backend request failed (${status}).`;
+    const fallback = !status
+      ? 'Could not connect to the application backend. Check that ASP.NET is running.'
+      : status >= 500
+        ? `The backend returned an internal error (${status}). Check the backend log and database schema.`
+        : `Backend request failed (${status}).`;
     const failure = new Error(data?.message || validation || data?.title || fallback);
     failure.status = status;
     throw failure;

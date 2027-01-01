@@ -1,11 +1,11 @@
-import { ArrowLeft, MapPin, Clock, CheckCircle2, Package, Banknote, CalendarDays } from 'lucide-react';
+import { ArrowLeft, MapPin, Clock, CheckCircle2, Package, Banknote, CalendarDays, Star } from 'lucide-react';
 import { Button, Initials } from '@/global/components';
 import { time12 } from '@/lib/deliveryTime';
 import './RequestSummary.css';
 
 // Parent props come from RequestService (src/app/resident/request-service/RequestService.jsx).
 export function BookingSummary({
-  selectedProvider, formSnapshot, setStep, onConfirm, sendingRequest,
+  selectedProvider, formSnapshot, setStep, backStep = 'visitors', onConfirm, sendingRequest,
 }) {
   const serviceLabel = SERVICE_OPTIONS.find((s) => s.id === formSnapshot?.service)?.label ?? '';
   const activeGroups = (formSnapshot?.groups ?? []).filter((g) => g.days.length > 0);
@@ -17,7 +17,7 @@ export function BookingSummary({
   return (
     <div className="booking-summary-column">
       <div className="booking-summary-row">
-        <button onClick={() => setStep('visitors')} className="booking-summary-button">
+        <button onClick={() => setStep(backStep)} className="booking-summary-button">
           {/* Child props go to ArrowLeft (lucide-react). */}
           <ArrowLeft className="booking-summary-size-arrowleft" />
         </button>
@@ -35,10 +35,14 @@ export function BookingSummary({
             <div className="booking-summary-panel-2">
               <p className="booking-summary-text">{selectedProvider.name}</p>
               <p className="booking-summary-text-2">{selectedProvider.profession}</p>
+              <p className="booking-summary-provider-rating">
+                <Star size={14} fill={selectedProvider.ratingCount ? 'currentColor' : 'none'} aria-hidden="true" />
+                {selectedProvider.ratingCount ? `${selectedProvider.rating.toFixed(1)} / 5 average` : 'No ratings yet'}
+              </p>
               <p className="booking-summary-away-text">
                 {/* Child props go to MapPin (lucide-react). */}
                 <MapPin className="booking-summary-size-mappin" />
-                {selectedProvider.distance} away
+                {selectedProvider.recommendationLabel ?? `${selectedProvider.distance} away`}
               </p>
             </div>
             <div className="booking-summary-panel-3">
@@ -162,13 +166,15 @@ export function BookingSummary({
                     <div className="booking-summary-row-10">
                       <span className="booking-summary-label-7">🗑️</span>
                       <div>
-                        <p className="booking-summary-estimated-garbage-text">Estimated Garbage</p>
-                        {priceOf('Garbage Collection') != null && (
-                          <p className="booking-summary-rs-kg-text">@ Rs. {priceOf('Garbage Collection')}/kg</p>
+                        <p className="booking-summary-estimated-garbage-text">{g.garbageProductName || 'Estimated Garbage'}</p>
+                        {priceOf(g.garbageProductName || 'Garbage Collection') != null && (
+                          <p className="booking-summary-rs-kg-text">
+                            @ Rs. {priceOf(g.garbageProductName || 'Garbage Collection')}/{rates?.find((rate) => rate.productName === g.garbageProductName)?.unit || 'kg'}
+                          </p>
                         )}
                       </div>
                     </div>
-                    <p className="booking-summary-text-4">~{g.garbageKg} kg/day</p>
+                    <p className="booking-summary-text-4">{g.garbageProductName ? `Quantity ${g.garbageKg}` : `~${g.garbageKg} kg/day`}</p>
                   </div>
                 )}
               </div>
@@ -240,6 +246,7 @@ export function serviceLabel(serviceId) {
 
 
 export const MILK_PRODUCTS = [
+  { id: 'butterGhee', label: 'Butter / Ghee', db: 'Butter / Ghee', icon: '🧈', unit: 'kg', step: 0.25, def: 0.25 },
   { id: 'cow', label: 'Cow Milk', db: 'Cow Milk', icon: '🥛', unit: 'L', step: 0.5, def: 1 },
   { id: 'buffalo', label: 'Buffalo Milk', db: 'Buffalo Milk', icon: '🥛', unit: 'L', step: 0.5, def: 1 },
   { id: 'goat', label: 'Goat Milk', db: 'Goat Milk', icon: '🥛', unit: 'L', step: 0.5, def: 0.5 },
@@ -271,7 +278,7 @@ function buildItems(service, g) {
   if (service === 'newspaper') {
     return NEWSPAPERS.filter((n) => g.papers.includes(n.id)).map((n) => ({ productName: n.db, quantity: 1 }));
   }
-  if (service === 'garbage') return [{ productName: 'Garbage Collection', quantity: g.garbageKg }];
+  if (service === 'garbage') return [{ productName: g.garbageProductName || 'Garbage Collection', quantity: g.garbageKg }];
   return [];
 }
 

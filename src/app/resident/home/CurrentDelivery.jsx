@@ -18,6 +18,7 @@ function LiveDeliveryDetails({ delivery, label, isToday, products, selectedDateT
         </span>
       </div>
       <p className="resident-delivery-card-text">{delivery.visitorName}</p>
+        {delivery.visitorRatingCount > 0 && <p className="resident-delivery-card-rating">★ {delivery.visitorRating.toFixed(1)} / 5 average</p>}
       {products && <p className="resident-delivery-card-text-2">{products}</p>}
       <div className="resident-delivery-card-panel">
         <p className="resident-delivery-card-text-3">

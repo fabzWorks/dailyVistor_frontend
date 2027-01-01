@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Calendar as CalendarIcon, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { Initials } from '@/global/components';
 import { formatAddress } from '@/lib/communityMappers';
+import { time12 } from '@/lib/deliveryTime';
 import { formatOosDates } from '../schedule/out-of-station/OutOfStation';
 import { ResidentHomeDeliveries } from './ResidentHomeDeliveries';
 import { RecommendVisitor } from './RecommendVisitor';
@@ -13,10 +14,14 @@ import { NewVisitorBanner } from './NewVisitorBanner';
 import './ResidentHome.css';
 
 // Parent props come from ResidentApp (src/app/resident/page.jsx).
-export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStationChange, onCancelOutOfStation, onOpenOosCalendar, ...deliveryProps }) {
+export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStationChange, onCancelOutOfStation, onOpenOosCalendar, recommendationApplied = false, announcements, onSelectAdvertisedProvider, onDismissAnnouncement, ...deliveryProps }) {
   const [showRecommendation, setShowRecommendation] = useState(false);
   const displayName = (profile?.name ?? sessionUser?.name ?? '').trim();
   const displayAddress = formatAddress(profile);
+
+  useEffect(() => {
+    if (!recommendationApplied) setShowRecommendation(false);
+  }, [recommendationApplied]);
 
   async function handleCancelOos() {
     try {
@@ -32,11 +37,12 @@ export function ResidentHome({ sessionUser, profile, outOfStation, onOutOfStatio
     <div className="resident-home-panel">
       {/* Child props go to ResidentHomeHeader (ResidentHome.jsx). */}
       <ResidentHomeHeader displayName={displayName} displayAddress={displayAddress} />
-      <NewVisitorBanner residentId={sessionUser?.userId} />
-      <button type="button" className="resident-home-recommend-button" onClick={() => setShowRecommendation(true)}>
+      <NewVisitorBanner userId={sessionUser?.userId} notifications={announcements}
+        onSelectProvider={onSelectAdvertisedProvider} onDismiss={onDismissAnnouncement} />
+      {recommendationApplied && <button type="button" className="resident-home-recommend-button" onClick={() => setShowRecommendation(true)}>
         Recommend a visitor to a neighbour
-      </button>
-      {showRecommendation && <RecommendVisitor
+      </button>}
+      {recommendationApplied && showRecommendation && <RecommendVisitor
         residentId={sessionUser?.userId}
         neighbours={deliveryProps.neighbours ?? []}
         onClose={() => setShowRecommendation(false)}
@@ -99,7 +105,12 @@ function HomeOutOfStation({ outOfStation, onOpenOosCalendar, onCancelOos }) {
                   <Initials name={d.visitorName} className="home-out-of-station-size-initials" />
                   <div className="home-out-of-station-panel-3">
                     <p className="home-out-of-station-text-2">{d.serviceType}</p>
-                    {d.action === 'alternate' && d.neighbourName ? (
+                    {d.action === 'late' ? (
+                      <p className="home-out-of-station-text-3">
+                        {d.date} · {time12(d.lateTime)} · {d.lateStatus === 'ACTIVE' ? 'Approved'
+                          : d.lateStatus === 'DECLINED' ? 'Declined, unscheduled' : 'Awaiting provider approval'}
+                      </p>
+                    ) : d.action === 'alternate' && d.neighbourName ? (
                       <p className="home-out-of-station-text-3">
                         {/* Child props go to ArrowRight (lucide-react). */}
                         <ArrowRight className="home-out-of-station-size-arrowright" />

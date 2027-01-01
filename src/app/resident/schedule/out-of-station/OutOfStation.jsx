@@ -14,7 +14,7 @@ import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { Badge, Button, Initials } from '@/global/components';
 import { expandDays, subscriptionToUi } from '@/lib/communityMappers';
-import { deliveryDateKey, time12 } from '@/lib/deliveryTime';
+import { deliveryDateKey, minutesOf, time12 } from '@/lib/deliveryTime';
 import { projectNow } from '@/lib/projectClock';
 import './OutOfStation.css';
 import { DeliveryOptions } from './DeliveryOptions';
@@ -62,6 +62,8 @@ export function OutOfStationScreen({
   const [oosPickedDates, setOosPickedDates] = useState([]);
 
   const [serviceActions, setServiceActions] = useState({});
+  const [lateTimes, setLateTimes] = useState({});
+  const [saving, setSaving] = useState(false);
   const [serviceNeighbours, setServiceNeighbours] = useState({});
   const [allocationConfirmed, setAllocationConfirmed] = useState({});
   const [neighbourFlow, setNeighbourFlow] = useState(null);
@@ -136,11 +138,23 @@ export function OutOfStationScreen({
 
   const alternateServices = datedServices.filter((s) => serviceActions[s.id] === 'alternate');
 
+  function applyLateTimeToDates(service) {
+    const dates = datedServices.filter((item) => item.subscriptionId === service.subscriptionId);
+    setServiceActions((current) => ({ ...current, ...Object.fromEntries(dates.map((item) => [item.id, 'late'])) }));
+    setLateTimes((current) => ({ ...current, ...Object.fromEntries(dates.map((item) => [item.id, current[service.id]])) }));
+  }
+
   const handleSubmit = () => {
-    if (oosPickedDates.length === 0) return;
+    if (saving || oosPickedDates.length === 0) return;
     const unassigned = alternateServices.find((s) => !allocationConfirmed[s.id]);
     if (unassigned) {
       toast.error(`Choose and confirm a neighbour for ${unassigned.serviceType}`);
+      return;
+    }
+    const invalidLate = datedServices.find((service) => serviceActions[service.id] === 'late'
+      && (!lateTimes[service.id] || minutesOf(lateTimes[service.id]) <= minutesOf(service.visitTime)));
+    if (invalidLate) {
+      toast.error(`Choose a time after the regular start for ${invalidLate.serviceType} on ${invalidLate.date}.`);
       return;
     }
     confirmOos();
@@ -148,7 +162,7 @@ export function OutOfStationScreen({
 
   const confirmOos = async () => {
     const decisions = datedServices
-      .filter((s) => serviceActions[s.id] === 'skip' || serviceActions[s.id] === 'alternate')
+      .filter((s) => ['skip', 'alternate', 'late'].includes(serviceActions[s.id]))
       .map((s) => {
         const action = serviceActions[s.id];
         const selectedIds = action === 'alternate' ? (serviceNeighbours[s.id] ?? []) : [];
@@ -160,6 +174,7 @@ export function OutOfStationScreen({
           serviceType: s.serviceType,
           visitorName: s.visitorName,
           action,
+          lateTime: action === 'late' ? lateTimes[s.id] : null,
           neighbourId: selectedNeighbours[0]?.id ?? null,
           neighbourName: selectedNeighbours.map((nb) => nb.name).join(', ') || null,
           neighbourPhone: selectedNeighbours.map((nb) => nb.phone).join(', ') || null,
@@ -174,6 +189,7 @@ export function OutOfStationScreen({
       return;
     }
 
+    setSaving(true);
     try {
       if (onSaveOutOfStation) await onSaveOutOfStation(oosPickedDates, decisions);
       else onOutOfStationChange?.({ active: true, selectedDates: oosPickedDates, serviceDecisions: decisions });
@@ -181,6 +197,8 @@ export function OutOfStationScreen({
       toast.success('Out of Station database mein save ho gaya');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Out of Station save nahi ho saka');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -219,6 +237,9 @@ export function OutOfStationScreen({
               neighbours={neighbours}
               serviceNeighbours={serviceNeighbours}
               allocationConfirmed={allocationConfirmed}
+              lateTimes={lateTimes}
+              onLateTime={(id, time) => setLateTimes((current) => ({ ...current, [id]: time }))}
+              onApplyLateTimeToDates={applyLateTimeToDates}
               onChooseAction={chooseDeliveryAction}
               onEditNeighbour={(subId) => setNeighbourFlow({ subId, step: 'select' })}
             />
@@ -227,7 +248,7 @@ export function OutOfStationScreen({
 
         {oosPickedDates.length > 0 && (
           // Child props go to ConfirmChanges (OutOfStation.jsx).
-          <ConfirmChanges datedServices={datedServices} serviceActions={serviceActions} onSubmit={handleSubmit} />
+          <ConfirmChanges datedServices={datedServices} serviceActions={serviceActions} onSubmit={handleSubmit} saving={saving} />
         )}
 
         {neighbourFlow && (
@@ -251,6 +272,7 @@ export function OutOfStationScreen({
     <Confirmation
       datedServices={datedServices}
       serviceActions={serviceActions}
+      lateTimes={lateTimes}
       oosPickedDates={oosPickedDates}
       serviceNeighbours={serviceNeighbours}
       neighbours={neighbours}
@@ -535,11 +557,12 @@ function NeighbourSelection({
 // Confirmation
 // Parent props come from OutOfStationScreen (OutOfStation.jsx).
 function Confirmation({
-  datedServices, serviceActions, oosPickedDates, serviceNeighbours, neighbours, onAddAlternate, handleDone,
+  datedServices, serviceActions, lateTimes, oosPickedDates, serviceNeighbours, neighbours, onAddAlternate, handleDone,
 }) {
   const selfList = datedServices.filter((s) => serviceActions[s.id] === 'self');
   const skipList = datedServices.filter((s) => serviceActions[s.id] === 'skip');
   const altList = datedServices.filter((s) => serviceActions[s.id] === 'alternate');
+  const lateList = datedServices.filter((s) => serviceActions[s.id] === 'late');
 
   return (
     <div className="out-of-station-confirmation-column">
@@ -654,7 +677,18 @@ function Confirmation({
           </div>
         )}
 
-        {selfList.length === 0 && skipList.length === 0 && altList.length === 0 && (
+        {!!lateList.length && (
+          <section className="out-of-station-confirmation-panel-3">
+            <h2 className="out-of-station-confirmation-paused-services-text">Late delivery requests sent</h2>
+            <ul className="out-of-station-confirmation-panel-5">
+              {lateList.map((s) => (
+                <li key={s.id}>{s.serviceType} · {s.date} · {time12(lateTimes[s.id])} · Awaiting provider approval</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {selfList.length === 0 && skipList.length === 0 && altList.length === 0 && lateList.length === 0 && (
           <div className="out-of-station-confirmation-row-6">
             {/* Child props go to AlertTriangle (lucide-react). */}
             <AlertTriangle className="out-of-station-confirmation-size-alerttriangle" />
@@ -687,8 +721,9 @@ function Confirmation({
 }
 
 // Parent props come from OutOfStationScreen (OutOfStation.jsx).
-function ConfirmChanges({ datedServices, serviceActions, onSubmit }) {
+function ConfirmChanges({ datedServices, serviceActions, onSubmit, saving }) {
   const anyActionSet = datedServices.some((service) => serviceActions[service.id]);
+  const lateCount = datedServices.filter((service) => serviceActions[service.id] === 'late').length;
   return (
     // Child props go to motion.div (motion/react).
     <motion.div
@@ -703,8 +738,9 @@ function ConfirmChanges({ datedServices, serviceActions, onSubmit }) {
         </p>
       )}
       {/* Child props go to Button (src/global/components/common/common.jsx). */}
-      <Button onClick={onSubmit} className="out-of-station-confirmation-size-submit-button">
-        Submit
+      {lateCount > 0 && <p className="out-of-station-confirmation-self-skipped-with-neighbour-text">{lateCount} late delivery request(s)</p>}
+      <Button onClick={onSubmit} disabled={saving} className="out-of-station-confirmation-size-submit-button">
+        {saving ? 'Saving…' : 'Submit'}
       </Button>
     </motion.div>
   );
@@ -712,7 +748,10 @@ function ConfirmChanges({ datedServices, serviceActions, onSubmit }) {
 
 // Saved Out of Station dates and delivery decisions
 function getActivePeriods(periods) {
-  return periods.filter((period) => ['ACTIVE', 'PENDING'].includes(String(period.status).toUpperCase()));
+  const today = deliveryDateKey(projectNow());
+  return periods.filter((period) => period.action === 'LATE'
+    ? period.endDate >= today && ['ACTIVE', 'PENDING', 'DECLINED'].includes(period.status)
+    : ['ACTIVE', 'PENDING'].includes(String(period.status).toUpperCase()));
 }
 
 export function useResidentOutOfStation(community, setResidentOos) {
@@ -747,7 +786,9 @@ export function useResidentOutOfStation(community, setResidentOos) {
           coverageStatus: row.coverageStatus,
           serviceType: ui.serviceType,
           visitorName: ui.visitorName,
-          action: String(row.action).toUpperCase() === 'SKIP' ? 'skip' : 'alternate',
+          action: row.action === 'LATE' ? 'late' : row.action === 'SKIP' ? 'skip' : 'alternate',
+          lateTime: row.lateVisitFrom,
+          lateStatus: row.status,
           neighbourId: alt ? String(alt.alternateId) : null,
           neighbourName: alt?.name ?? null,
           neighbourPhone: alt?.phone ?? null,
@@ -764,7 +805,8 @@ export function useResidentOutOfStation(community, setResidentOos) {
     const serviceDecisions = decisions.map((d) => ({
       subscriptionId: Number(d.subscriptionId),
       serviceDate: d.date,
-      action: d.action === 'skip' ? 'SKIP' : 'ALTERNATE',
+      action: d.action === 'late' ? 'LATE' : d.action === 'skip' ? 'SKIP' : 'ALTERNATE',
+      lateTime: d.lateTime,
       alternateId: d.neighbourId ? Number(d.neighbourId) : null,
     }));
     await saveOutOfStation({

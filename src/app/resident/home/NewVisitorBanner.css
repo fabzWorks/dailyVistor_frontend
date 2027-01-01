@@ -31,6 +31,13 @@
   flex: 1;
 }
 
+.new-visitor-banner-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
 .new-visitor-banner-title {
   color: #172554;
   font-size: 0.95rem;
@@ -60,4 +67,34 @@
 .new-visitor-banner-close:hover {
   background: #dbeafe;
   color: #1d4ed8;
+}
+
+.new-visitor-banner-details {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  color: #334155;
+  font-size: 0.85rem;
+}
+
+.new-visitor-banner-detail-line,
+.new-visitor-banner-product-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.new-visitor-banner-product-row {
+  justify-content: space-between;
+}
+
+.new-visitor-banner-subscribe {
+  justify-self: start;
+  border-radius: 0.65rem;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 650;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.3rem;
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Star, X } from 'lucide-react';
 import { toast } from 'sonner';
 import axios from '@/lib/axios';
+import { ResidentTaskCard } from './ResidentTaskCard';
 import './SpecificRating.css';
 
 const ALL_CRITERIA = [
@@ -25,6 +26,10 @@ export default function SpecificRating({ delivery, residentUserId, providerId, o
   const [ratings, setRatings] = useState({ timeRating: 0, qualityRating: 0, quantityRating: 0, behaviourRating: 0 });
   const [review, setReview] = useState('');
   const [saving, setSaving] = useState(false);
+  const selectedRatings = criteria.map(([key]) => ratings[key]).filter((value) => value > 0);
+  const currentAverage = selectedRatings.length
+    ? selectedRatings.reduce((total, value) => total + value, 0) / selectedRatings.length
+    : null;
 
   async function submit(event) {
     event.preventDefault();
@@ -35,7 +40,7 @@ export default function SpecificRating({ delivery, residentUserId, providerId, o
     setSaving(true);
     try {
       const specificRatings = Object.fromEntries(criteria.map(([key]) => [key, ratings[key]]));
-      await axios.post('/specificRating', {
+      const result = await axios.post('/specificRating', {
         subscriptionId: Number(delivery.subscriptionId),
         providerId: Number(providerId ?? delivery.providerId),
         residentUserId: Number(residentUserId),
@@ -43,8 +48,11 @@ export default function SpecificRating({ delivery, residentUserId, providerId, o
         ...specificRatings,
         review: review.trim() || null,
       });
-      toast.success('Aap ki rating submit ho gayi.');
-      onSubmitted?.();
+      const average = Number(result?.averageRating);
+      toast.success(Number.isFinite(average) && average > 0
+        ? `Rating submit. Visitor ki overall average ab ${average.toFixed(1)} / 5 hai.`
+        : 'Aap ki rating submit ho gayi.');
+      onSubmitted?.(result);
       onClose();
     } catch (error) {
       toast.error(error.message || 'Rating submit nahi hui.');
@@ -83,6 +91,10 @@ export default function SpecificRating({ delivery, residentUserId, providerId, o
               </fieldset>
             ))}
           </div>
+          <div className="resident-rating-live-average" aria-live="polite">
+            <span>This delivery&apos;s current average</span>
+            <strong>{currentAverage == null ? '— / 5' : `${currentAverage.toFixed(1)} / 5`}</strong>
+          </div>
           <label className="resident-rating-review">
             Review (optional)
             <textarea value={review} onChange={(event) => setReview(event.target.value)} maxLength={255} rows={3} placeholder="Share a short note" />
@@ -98,14 +110,14 @@ export default function SpecificRating({ delivery, residentUserId, providerId, o
 
 export function SpecificRatingTask({ applied, onApply }) {
   return (
-    <section className="specific-rating-task-card">
-      <div>
-        <h2>Specific Rating</h2>
-        <p>Delivery receive confirm karne ke baad service ke mutabiq rating popup dikhayega.</p>
-      </div>
-      <button type="button" onClick={onApply} disabled={applied}>
-        {applied ? 'Specific Rating Applied' : 'Apply Specific Rating'}
-      </button>
-    </section>
+    <ResidentTaskCard
+      title="Specific Rating"
+      description="Delivery receive confirm karne ke baad service ke mutabiq rating popup dikhayega."
+      applied={applied}
+      onToggle={() => onApply?.(!applied)}
+      buttonText={applied ? 'End Specific Rating' : 'Apply Specific Rating'}
+    >
+      <p role="status">Specific Rating active hai. Delivery confirm karne par us service ke rating options khulenge.</p>
+    </ResidentTaskCard>
   );
 }
