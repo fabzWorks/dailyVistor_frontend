@@ -28,7 +28,7 @@ function DeliveryCoverage({ decision }) {
         {/* Child props go to ArrowRight (lucide-react). */}
         <ArrowRight className="resident-delivery-card-size-arrowright" />
         <span className="resident-delivery-card-label">
-          â†’ {decision.neighbourName} Â· {decision.neighbourPhone}
+          → {decision.neighbourName} · {decision.neighbourPhone}
         </span>
       </div>
     );
@@ -37,7 +37,7 @@ function DeliveryCoverage({ decision }) {
     <div className="resident-delivery-card-row-2">
       {/* Child props go to AlertTriangle (lucide-react). */}
       <AlertTriangle className="resident-delivery-card-size-alerttriangle" />
-      <span className="resident-delivery-card-service-paused-out-of-station-label">Service paused â€” out of station</span>
+      <span className="resident-delivery-card-service-paused-out-of-station-label">Service paused — out of station</span>
     </div>
   );
 }
@@ -100,7 +100,7 @@ export function UpcomingDelivery(props) {
                 {/* Child props go to Clock (lucide-react). */}
                 <Clock className="resident-delivery-card-size-clock" />
                 <span className="resident-delivery-card-label-4">
-                  {selectedDateText} â€¢ {timeRange}
+                  {selectedDateText} · {timeRange}
                 </span>
               </div>
             )}

@@ -237,7 +237,7 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
     serviceDayChanges: community.serviceDayChanges,
     servicePauses: community.servicePauses,
     onDeliveryAction: community.updateDelivery,
-    onOpenRating: specificRatingApplied ? openRating : undefined,
+    onOpenRating: openRating,
   };
 
   const narrow = (node) => <div className="resident-app-panel">{node}</div>;
@@ -258,7 +258,9 @@ const ResidentApp = ({ sessionUser, community, profile, onProfileChange, onUserC
           arrivals={liveArrivals}
           onSaveNote={community.saveNote}
           onConfirmDelivery={(id) => community.updateDelivery(id, 'APPROVED')}
-          onRateDelivery={specificRatingApplied ? openRating : undefined}
+          // Rating should be available after every confirmed delivery. The Tasks
+          // switch only controls the optional task/ad flow, not delivery ratings.
+          onRateDelivery={openRating}
           onAcceptAlternate={(id) => respondToAlternate(id, true)}
           onRejectAlternate={(id) => respondToAlternate(id, false)}
           databaseNotifications={community.notifications}

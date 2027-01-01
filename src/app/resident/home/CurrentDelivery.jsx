@@ -24,7 +24,7 @@ function LiveDeliveryDetails({ delivery, label, isToday, products, selectedDateT
         <p className="resident-delivery-card-text-3">
           {/* Child props go to Clock (lucide-react). */}
           <Clock className="resident-delivery-card-size-clock" />
-          {selectedDateText} â€¢ {timeRange}
+          {selectedDateText} · {timeRange}
         </p>
         <p className="resident-delivery-card-text-3">
           {/* Child props go to Package (lucide-react). */}

@@ -1,12 +1,14 @@
 # Smart Visitor Management App
 
+Current source paths aur feature walkthroughs ke liye [Project Notes Index](../Notes/00_Notes_Index.md) kholein. [Resident Tasks](src/app/resident/tasks/README.md) aur [Visitor Tasks](src/app/visitor/tasks/README.md) ki file-by-file guides bhi available hain.
+
 Ye project residents ko daily service providers se connect karta hai. Misal ke taur par resident doodh, newspaper ya garbage collection ke liye request bhej sakta hai. Provider, jise app mein **Visitor** bhi kehte hain, request accept karta hai, apni deliveries dekhta hai aur visit ka status update karta hai. Resident delivery confirm kar sakta hai, schedule dekh sakta hai aur payment report kar sakta hai.
 
 Browser mein **Next.js, React aur plain CSS** se screens banti hain. **Axios** frontend se ASP.NET Core API ko request bhejta hai. Backend **MySQL** mein records read aur save karta hai. Maps ke liye **Leaflet** use hota hai.
 
 ## Project chalana
 
-Frontend ke liye Node.js **20.9 ya newer** chahiye. Backend ke liye **.NET 9 SDK** aur running MySQL chahiye. Backend is frontend folder ka sibling project hai.
+Frontend ke liye Node.js **20.9 ya newer** chahiye. Backend ke liye **.NET 10 SDK** aur running MySQL 8 chahiye. Backend is frontend folder ka sibling project hai. Database setup [migrations notes](../Notes/06_Database_And_API_Notes.md) mein hai.
 
 1. MySQL start karein aur backend ke `DefaultConnection` ko apne database se connect karein. Connection backend ke `appsettings.json` ya `ConnectionStrings__DefaultConnection` environment variable se set hoti hai.
 2. Is frontend folder se pehle terminal mein backend start karein.
@@ -18,8 +20,8 @@ Frontend ke liye Node.js **20.9 ya newer** chahiye. Backend ke liye **.NET 9 SDK
 3. Doosre terminal mein isi frontend folder se ye commands chalayein.
 
    ```powershell
-   npm install
-   npm run dev
+   npm.cmd ci
+   npm.cmd run dev
    ```
 
 4. Browser mein `http://localhost:3000` kholein. API aur database connection ke liye `http://localhost:3000/api/catalog/services` check karein. Login form se API check karne ke liye `http://localhost:3000/test` kholein.

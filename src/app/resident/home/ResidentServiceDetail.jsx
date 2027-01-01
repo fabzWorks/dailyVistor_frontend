@@ -36,7 +36,7 @@ function getFirstDayOfMonth(year, month) {
 
 const SERVICE_VARIANTS = {
   'Milk Delivery': {
-    units: ['L', 'Â½L'],
+    units: ['L', '½L'],
     variants: ['Full Cream', 'Low Fat', 'Skimmed'],
     defaultQty: 1,
     defaultUnit: 'L',
@@ -290,7 +290,7 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
                 {/* Child props go to Clock (lucide-react). */}
                 <Clock className="service-detail-screen-size-clock" />
                 <span className="service-detail-screen-text-2">
-                  {subscription.visitTime} â€“ {subscription.visitEndTime}
+                  {subscription.visitTime} – {subscription.visitEndTime}
                 </span>
               </div>
               <p className="service-detail-screen-text-3">{subscription.residentAddress}</p>
@@ -423,7 +423,7 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
                       <div className="service-detail-screen-panel-4">
                         <p className="service-detail-screen-text-5">{subscription.serviceType}</p>
                         <p className="service-detail-screen-text-6">
-                          {subscription.visitorName} Â· {subscription.visitTime}
+                          {subscription.visitorName} · {subscription.visitTime}
                         </p>
                       </div>
                       <span className="service-detail-screen-done-label">Done</span>
@@ -446,7 +446,7 @@ export const ServiceDetailScreen = ({ subscription, residentId, serviceDayChange
                     {/* Child props go to X (lucide-react). */}
                     <XIcon className="service-detail-screen-size-xicon-3" />
                     <div>
-                      <p className="service-detail-screen-absent-text">{subscription.serviceType} â€” Absent</p>
+                      <p className="service-detail-screen-absent-text">{subscription.serviceType} — Absent</p>
                       <p className="service-detail-screen-did-not-show-up-text">{subscription.visitorName} did not show up</p>
                     </div>
                   </div>

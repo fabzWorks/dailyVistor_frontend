@@ -416,7 +416,7 @@ function ResidentVisitorDrawer({ selectedSubscription, closeDrawer, handleChatCl
               <p>
                 Service Time:{' '}
                 <span className="resident-visitor-drawer-label">
-                  {selectedSubscription?.visitTime} â€“ {selectedSubscription?.visitEndTime}
+                  {selectedSubscription?.visitTime} – {selectedSubscription?.visitEndTime}
                 </span>
               </p>
               <p>
